@@ -1098,8 +1098,12 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
 
     def part(parent: GameObject, name: str, position: Vec2, size: Vec2,
              depth: float, color: str, yaw: float = 0.0, pitch: float = 0.0,
-             roll: float = 0.0) -> GameObject:
-        """A mesh child: the building blocks of the player, spikes and flag."""
+             roll: float = 0.0, shadow: bool = False) -> GameObject:
+        """A mesh child: the building blocks of the player, spikes and flag.
+
+        Parts do not cast their own shadows by default: a dozen overlapping
+        blobs under one character read as a smudge instead of a body.
+        """
         obj = scene.create_object(name, parent)
         obj.transform.position = position
         mesh = obj.add_component(MeshRenderer)
@@ -1109,6 +1113,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         mesh.yaw = yaw
         mesh.pitch = pitch
         mesh.roll = roll
+        mesh.shadow = shadow
         return obj
 
     # -- the plaza -----------------------------------------------------------
@@ -1137,15 +1142,15 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         rail.transform.position_z = z
 
     # -- the route -----------------------------------------------------------
-    # Each deck overlaps the next by a few centimetres: a player can never drop
-    # into a crack between two terraces and get stuck under the level.
+    # The decks meet edge to edge: no crack to fall through and no protruding
+    # lip, so each step reads as one clean terrace edge.
     decks = (
-        ("Deck A", -12.5, 5.0, -0.4, "#6a8daf"),
-        ("Deck B", -8.0, 4.4, -1.0, "#7c9cba"),
-        ("Deck C", -3.5, 4.8, -1.6, "#5f82a4"),
-        ("Deck D", 1.0, 5.4, -2.2, "#83a3c0"),
-        ("Deck E", 6.0, 4.8, -2.8, "#698daf"),
-        ("Deck F", 11.0, 5.8, -3.4, "#88a8c5"),
+        ("Deck A", -12.5, 4.2, -0.4, "#6a8daf"),
+        ("Deck B", -8.0, 4.8, -1.0, "#7c9cba"),
+        ("Deck C", -3.5, 4.2, -1.6, "#5f82a4"),
+        ("Deck D", 1.0, 4.8, -2.2, "#83a3c0"),
+        ("Deck E", 6.0, 5.2, -2.8, "#698daf"),
+        ("Deck F", 11.0, 4.8, -3.4, "#88a8c5"),
     )
     for name, x, width, top, shade in decks:
         # Each deck is a solid terrace from the ground up to its own top, so the
@@ -1233,7 +1238,11 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     model.transform.position = Vec2(0.0, -0.19)
     part(model, "Leg Left", Vec2(-0.09, 0.23), Vec2(0.12, 0.16), 0.16, "#3c7bb0")
     part(model, "Leg Right", Vec2(0.09, 0.23), Vec2(0.12, 0.16), 0.16, "#3c7bb0")
-    part(model, "Torso", Vec2(0.0, 0.02), Vec2(0.42, 0.30), 0.30, "#79c9ff")
+    # The torso is the one part that casts a shadow, so the character reads as
+    # a single body on the deck instead of a pile of dark blobs.
+    torso = part(model, "Torso", Vec2(0.0, 0.02), Vec2(0.42, 0.30), 0.30, "#79c9ff",
+                 shadow=True)
+    torso.get_component(MeshRenderer).shadow_strength = 0.3
     part(model, "Chest Plate", Vec2(0.22, 0.02), Vec2(0.03, 0.18), 0.20, "#5fb0e8")
     part(model, "Shoulder Left", Vec2(-0.28, 0.06), Vec2(0.16, 0.14), 0.24, "#5fb0e8")
     part(model, "Shoulder Right", Vec2(0.28, 0.06), Vec2(0.16, 0.14), 0.24, "#5fb0e8")
@@ -1307,8 +1316,8 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
             # A thin cylinder turned to stand upright: a real coin, not a sprite.
             coin_mesh = coin.add_component(MeshRenderer)
             coin_mesh.mesh = "cylinder"
-            coin_mesh.size = Vec2(0.5, 0.08)
-            coin_mesh.depth = 0.5
+            coin_mesh.size = Vec2(0.56, 0.12)
+            coin_mesh.depth = 0.56
             coin_mesh.roll = 90.0
             coin_mesh.segments = 18
             coin_mesh.color = Color.from_hex("#ffd257")
@@ -1330,18 +1339,18 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         spike.transform.position = Vec2(x, top - 0.31)
         spike.tag = "Hazard"
         # Three pyramids in a row: triangular spikes with real volume.
-        for index, offset in enumerate((-0.5, 0.0, 0.5)):
+        for index, offset in enumerate((-0.55, 0.0, 0.55)):
             tooth = part(spike, f"Spike {index + 1}", Vec2(offset, 0.0),
-                         Vec2(0.5, 0.62), 0.5, "#d7e6f5", yaw=45.0)
+                         Vec2(0.42, 0.62), 0.42, "#d7e6f5", yaw=45.0)
             tooth_mesh = tooth.get_component(MeshRenderer)
             tooth_mesh.mesh = "pyramid"
             tooth_mesh.shadow = False
         # One small trigger per tooth: only the spike you actually touch hurts.
-        for offset in (-0.5, 0.0, 0.5):
+        for offset in (-0.55, 0.0, 0.55):
             collider = spike.add_component(BoxCollider)
-            collider.size = Vec2(0.34, 0.3)
+            collider.size = Vec2(0.3, 0.3)
             collider.offset = Vec2(offset, 0.0)
-            collider.depth = 0.5
+            collider.depth = 0.42
             collider.is_trigger = True
         spike_script = spike.add_component(VisualScript)
         spike_script.graph = _deep_copy(hazard_graph)

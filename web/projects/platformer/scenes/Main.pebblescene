@@ -18,7 +18,7 @@
   "render_mode": "2d",
   "objects": [
     {
-      "id": "efbe1485f856",
+      "id": "b29ed08ddaaf",
       "name": "Background",
       "active": true,
       "tag": "Untagged",
@@ -26,7 +26,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "2642431f63e6",
+          "id": "156bcad6d854",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -45,7 +45,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "70bcb4e7f0fc",
+          "id": "88278cb1ed98",
           "enabled": true,
           "sprite": "assets/background.png",
           "color": {
@@ -79,7 +79,7 @@
         },
         {
           "type": "Script",
-          "id": "18cbca195b80",
+          "id": "4ad6337eb083",
           "enabled": true,
           "script": "scripts/parallax.py",
           "values": {
@@ -91,7 +91,7 @@
       "children": []
     },
     {
-      "id": "491fd38fe9fa",
+      "id": "13a28f3ce5ec",
       "name": "Ground",
       "active": true,
       "tag": "Untagged",
@@ -99,7 +99,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "dbf90cceebaa",
+          "id": "86c3daf3fa24",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -118,7 +118,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "1c80a4bdf95e",
+          "id": "0ef3017b713b",
           "enabled": true,
           "sprite": "assets/dirt.png",
           "color": {
@@ -152,7 +152,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "139eb4441a31",
+          "id": "e5cd1a84c843",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -172,7 +172,7 @@
       ],
       "children": [
         {
-          "id": "557ddd065138",
+          "id": "ad89a2083ee4",
           "name": "Grass Top",
           "active": true,
           "tag": "Untagged",
@@ -180,7 +180,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "268217ecd002",
+              "id": "5840991ea9b2",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -199,7 +199,7 @@
             },
             {
               "type": "SpriteRenderer",
-              "id": "11eb7a6a92b9",
+              "id": "7882dd1c4a82",
               "enabled": true,
               "sprite": "assets/grass_strip.png",
               "color": {
@@ -237,7 +237,7 @@
       ]
     },
     {
-      "id": "9d100804d027",
+      "id": "32d2c946123e",
       "name": "Platform A",
       "active": true,
       "tag": "Untagged",
@@ -245,7 +245,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "af01d831c2be",
+          "id": "4dd6c2a66f60",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -264,7 +264,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "5b0f7939c893",
+          "id": "d216379e2b1c",
           "enabled": true,
           "sprite": "assets/platform.png",
           "color": {
@@ -298,7 +298,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "9cb50315415c",
+          "id": "c10a711c4273",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -319,7 +319,7 @@
       "children": []
     },
     {
-      "id": "73148ca22ba4",
+      "id": "7fe569338ed1",
       "name": "Platform B",
       "active": true,
       "tag": "Untagged",
@@ -327,7 +327,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "5b226217680e",
+          "id": "f6c535d05fa5",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -346,7 +346,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "9121204d5328",
+          "id": "0a0c3c63e397",
           "enabled": true,
           "sprite": "assets/platform.png",
           "color": {
@@ -380,7 +380,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "3f23e0e4d10d",
+          "id": "3fbf5102b401",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -401,7 +401,7 @@
       "children": []
     },
     {
-      "id": "1b141fa92bd8",
+      "id": "b4528be26403",
       "name": "Platform C",
       "active": true,
       "tag": "Untagged",
@@ -409,7 +409,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "cc915b8e63e9",
+          "id": "1426d141fb6b",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -428,7 +428,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "51d747c9470a",
+          "id": "cae0834f0c70",
           "enabled": true,
           "sprite": "assets/platform.png",
           "color": {
@@ -462,7 +462,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "5170dad2deed",
+          "id": "9e902512a5d3",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -483,7 +483,7 @@
       "children": []
     },
     {
-      "id": "ccfbb0abceee",
+      "id": "51815ded96f3",
       "name": "Platform D",
       "active": true,
       "tag": "Untagged",
@@ -491,7 +491,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "caa50ef8b43b",
+          "id": "eb8a123aede1",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -510,7 +510,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "f821b6ed5d0b",
+          "id": "4fbbb588d6da",
           "enabled": true,
           "sprite": "assets/platform.png",
           "color": {
@@ -544,7 +544,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "6a6cb74b11a5",
+          "id": "2a34ee5ab361",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -565,7 +565,7 @@
       "children": []
     },
     {
-      "id": "cc4d8c4c6dc4",
+      "id": "61ca81226e3c",
       "name": "Player",
       "active": true,
       "tag": "Player",
@@ -573,7 +573,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "6345e6915ab1",
+          "id": "a0b3fc8dcbdc",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -592,7 +592,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "0e93df53dc9f",
+          "id": "2fc687cebfa6",
           "enabled": true,
           "sprite": "assets/player.png",
           "color": {
@@ -626,7 +626,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "3316325335a3",
+          "id": "a259aeef39ba",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -645,7 +645,7 @@
         },
         {
           "type": "RigidBody",
-          "id": "3c8852510dbe",
+          "id": "79806f49def5",
           "enabled": true,
           "body_type": "dynamic",
           "mass": 1.0,
@@ -665,7 +665,7 @@
         },
         {
           "type": "Script",
-          "id": "5d2c95cd61a3",
+          "id": "8cd710e339f1",
           "enabled": true,
           "script": "scripts/player.py",
           "values": {
@@ -677,7 +677,7 @@
       ],
       "children": [
         {
-          "id": "821d5a45fb7d",
+          "id": "0e7ba38afd77",
           "name": "Dust",
           "active": true,
           "tag": "Untagged",
@@ -685,7 +685,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "f940234cdc87",
+              "id": "ddb4e61ff992",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -704,7 +704,7 @@
             },
             {
               "type": "ParticleEmitter",
-              "id": "edfc615b4475",
+              "id": "bf889d28a764",
               "enabled": true,
               "texture": "assets/particle.png",
               "emitting": false,
@@ -751,7 +751,7 @@
       ]
     },
     {
-      "id": "e7af7e65b49e",
+      "id": "d053aeb5cc0c",
       "name": "Main Camera",
       "active": true,
       "tag": "Untagged",
@@ -759,7 +759,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "901dd7d40e25",
+          "id": "998dd9fe93fb",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -778,7 +778,7 @@
         },
         {
           "type": "Camera",
-          "id": "4360856b160d",
+          "id": "085bd8ae1bf8",
           "enabled": true,
           "primary": true,
           "background": {
@@ -798,7 +798,7 @@
           "pitch": 18.0,
           "first_person": false,
           "target": {
-            "$ref": "cc4d8c4c6dc4"
+            "$ref": "61ca81226e3c"
           },
           "target_offset": {
             "$vec2": [
@@ -817,7 +817,7 @@
       "children": []
     },
     {
-      "id": "58f5352f3783",
+      "id": "47eb8d14dc64",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -825,7 +825,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "623974dd0e40",
+          "id": "bd7a9d100769",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -844,7 +844,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "49d34651d4c2",
+          "id": "b4aa837518d8",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -878,7 +878,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "dc18b87adc47",
+          "id": "d8b39e300dc1",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -892,7 +892,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "97464c85d6ec",
+          "id": "209f190e368a",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -1033,7 +1033,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "5d5c452179ba",
+          "id": "adbc7d2a0200",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.4,
@@ -1044,7 +1044,7 @@
       "children": []
     },
     {
-      "id": "20d595ba2b48",
+      "id": "a75f937b3c93",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -1052,7 +1052,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "8281c8bf9754",
+          "id": "4f32763b9fd7",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1071,7 +1071,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "cc3f5c894144",
+          "id": "912de1799999",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -1105,7 +1105,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "54246929c361",
+          "id": "ba3cb43395bb",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -1119,7 +1119,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "379c41b28564",
+          "id": "b705406d645d",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -1260,7 +1260,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "f77ccafeb106",
+          "id": "e01a0889b940",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.53,
@@ -1271,7 +1271,7 @@
       "children": []
     },
     {
-      "id": "ea549851e012",
+      "id": "e58e5e274668",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -1279,7 +1279,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "e38c281d7c9e",
+          "id": "61e89072a275",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1298,7 +1298,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "0a385413d00d",
+          "id": "3998b1c81d01",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -1332,7 +1332,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "6e7f019393c1",
+          "id": "1078bd239234",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -1346,7 +1346,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "4c0169851dee",
+          "id": "150a2d815f2a",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -1487,7 +1487,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "c9620d815280",
+          "id": "5deb476c63ba",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.66,
@@ -1498,7 +1498,7 @@
       "children": []
     },
     {
-      "id": "962876a272ae",
+      "id": "47691a5f227c",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -1506,7 +1506,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "bfc1edaa45dd",
+          "id": "1958dfd8f545",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1525,7 +1525,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "31dd1dec78e6",
+          "id": "f21b74029e8b",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -1559,7 +1559,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "f6a3cd7d4dca",
+          "id": "22d62294fb3b",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -1573,7 +1573,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "0038ea49e942",
+          "id": "982c23cfe00f",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -1714,7 +1714,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "a64f2ae1a39d",
+          "id": "16907f1427ec",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.79,
@@ -1725,7 +1725,7 @@
       "children": []
     },
     {
-      "id": "2d17077bd41b",
+      "id": "e3db023dc897",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -1733,7 +1733,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "774ce6280ab4",
+          "id": "b6d93eec5c31",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1752,7 +1752,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "52247049634e",
+          "id": "1eb34e0a03f0",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -1786,7 +1786,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "045434058691",
+          "id": "68e90ab430b0",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -1800,7 +1800,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "fd2fac572c9c",
+          "id": "ac7021f5ac30",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -1941,7 +1941,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "c059ea34d6f7",
+          "id": "477ca41cd3f2",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.92,
@@ -1952,7 +1952,7 @@
       "children": []
     },
     {
-      "id": "d2295cc51f68",
+      "id": "7c283e7b7b51",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -1960,7 +1960,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "bfea1c546985",
+          "id": "1cb3952adba2",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1979,7 +1979,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "98287e6e6a36",
+          "id": "97051e850e35",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -2013,7 +2013,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "79506ed6bad0",
+          "id": "e4a132704a8e",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -2027,7 +2027,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "266c9b3b51e7",
+          "id": "dea8e4492709",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -2168,7 +2168,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "df46ec43b422",
+          "id": "6708d9d8ddc3",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.05,
@@ -2179,7 +2179,7 @@
       "children": []
     },
     {
-      "id": "ec081377accb",
+      "id": "cd6208a6f0f3",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -2187,7 +2187,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "6472c098c856",
+          "id": "4d737bd42260",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2206,7 +2206,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "5421f9fd38cf",
+          "id": "594289839b70",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -2240,7 +2240,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "870f1bdb354c",
+          "id": "88bb8cf59e66",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -2254,7 +2254,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "5637b4d51d57",
+          "id": "3867d9ab58dd",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -2395,7 +2395,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "523c0771386b",
+          "id": "527a71402e30",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.1799999999999997,
@@ -2406,7 +2406,7 @@
       "children": []
     },
     {
-      "id": "801ee849e969",
+      "id": "4b47cf46ce6e",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -2414,7 +2414,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "5892b29b16a5",
+          "id": "3554e522e35d",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2433,7 +2433,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "4e36a7400b96",
+          "id": "44d3539224b6",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -2467,7 +2467,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "5e8683e2f0de",
+          "id": "024f88921499",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -2481,7 +2481,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "a60122dc2d3f",
+          "id": "696fddf5b7bd",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -2622,7 +2622,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "a0f08b52dbc0",
+          "id": "19afdb191210",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.31,
@@ -2633,7 +2633,7 @@
       "children": []
     },
     {
-      "id": "ad177505a9c6",
+      "id": "f635a37c3b15",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -2641,7 +2641,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "eff14611fe45",
+          "id": "5e065d958eff",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2660,7 +2660,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "fc771c5b07ad",
+          "id": "c944d9e068c6",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -2694,7 +2694,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "b3aaf1f36090",
+          "id": "6849c55611bc",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -2708,7 +2708,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "a9e0c24a87de",
+          "id": "263546578eba",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -2849,7 +2849,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "3d667f9ea240",
+          "id": "2653c24d9364",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.44,
@@ -2860,7 +2860,7 @@
       "children": []
     },
     {
-      "id": "14f2d79f88dc",
+      "id": "5730cfbd45c3",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -2868,7 +2868,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "c2c974a59408",
+          "id": "8cd0f08fe9a7",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2887,7 +2887,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "6eabdd1bd96d",
+          "id": "d3f41a5feaf9",
           "enabled": true,
           "sprite": "assets/coin.png",
           "color": {
@@ -2921,7 +2921,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "9b75de9d91b8",
+          "id": "59904d9ab358",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -2935,7 +2935,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "b1801fee53ad",
+          "id": "045b2053c507",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -3076,7 +3076,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "0195020aaab2",
+          "id": "c81b03225178",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.57,
@@ -3087,7 +3087,7 @@
       "children": []
     },
     {
-      "id": "77b662dbca9e",
+      "id": "18046546170a",
       "name": "Spikes",
       "active": true,
       "tag": "Hazard",
@@ -3095,7 +3095,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "b848d364fa83",
+          "id": "8ffd3ad3badf",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -3114,7 +3114,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "e1fe4a114c80",
+          "id": "dc8c6dec6e79",
           "enabled": true,
           "sprite": "assets/spike.png",
           "color": {
@@ -3148,7 +3148,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "fb05a9f8e0bb",
+          "id": "58079104b4ab",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -3167,7 +3167,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "3b6d88eff6dd",
+          "id": "038d29ad84f6",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -3286,7 +3286,7 @@
       "children": []
     },
     {
-      "id": "819b34619b0a",
+      "id": "42c0f9e61d84",
       "name": "Spikes",
       "active": true,
       "tag": "Hazard",
@@ -3294,7 +3294,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "9aacd43a0f36",
+          "id": "f9909d98cc63",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -3313,7 +3313,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "4faf1872e9da",
+          "id": "821dfa8da036",
           "enabled": true,
           "sprite": "assets/spike.png",
           "color": {
@@ -3347,7 +3347,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "cd23215facdf",
+          "id": "96a1974e6760",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -3366,7 +3366,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "aecbfbec4c62",
+          "id": "92b78c27e818",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -3485,7 +3485,7 @@
       "children": []
     },
     {
-      "id": "d095bf107379",
+      "id": "7c2b0afa0099",
       "name": "Goal",
       "active": true,
       "tag": "Goal",
@@ -3493,7 +3493,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "b5c7a9ef297e",
+          "id": "81096bbc9c00",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -3512,7 +3512,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "eac649ea4a8a",
+          "id": "92771ad315f8",
           "enabled": true,
           "sprite": "assets/flag.png",
           "color": {
@@ -3546,7 +3546,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "4ff5d53e1d9c",
+          "id": "ed67db8e4e73",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -3565,7 +3565,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "d473c72425cf",
+          "id": "0c3d2d5a0fd9",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -3661,7 +3661,7 @@
       "children": []
     },
     {
-      "id": "be621309723b",
+      "id": "98331f0c4436",
       "name": "Fireflies",
       "active": true,
       "tag": "Untagged",
@@ -3669,7 +3669,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "9e7ab54f3086",
+          "id": "15cc64b8adb6",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -3688,7 +3688,7 @@
         },
         {
           "type": "ParticleEmitter",
-          "id": "e13c03e927f7",
+          "id": "a6d25f27c5b7",
           "enabled": true,
           "texture": "assets/particle.png",
           "emitting": true,
@@ -3733,7 +3733,7 @@
       "children": []
     },
     {
-      "id": "5836aeff7277",
+      "id": "75047e584450",
       "name": "HUD",
       "active": true,
       "tag": "Untagged",
@@ -3741,7 +3741,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "1739505f177b",
+          "id": "486279a1eff5",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -3760,7 +3760,7 @@
         },
         {
           "type": "Canvas",
-          "id": "cc88fc747b41",
+          "id": "2f0a29a85417",
           "enabled": true,
           "reference": {
             "$vec2": [
@@ -3775,7 +3775,7 @@
       ],
       "children": [
         {
-          "id": "3795bcbdc6d3",
+          "id": "688c025bfe23",
           "name": "Score Text",
           "active": true,
           "tag": "Untagged",
@@ -3783,7 +3783,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "0d081d4a2377",
+              "id": "87d8a9598d62",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -3802,7 +3802,7 @@
             },
             {
               "type": "UIText",
-              "id": "28e8dbb7a740",
+              "id": "e71bbbf09651",
               "enabled": true,
               "anchor": "top_left",
               "offset": {
@@ -3841,7 +3841,7 @@
           "children": []
         },
         {
-          "id": "13c3020433d6",
+          "id": "c813f8f8a1b3",
           "name": "Hint Text",
           "active": true,
           "tag": "Untagged",
@@ -3849,7 +3849,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "069b5b06fba7",
+              "id": "6f90422fd230",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -3868,7 +3868,7 @@
             },
             {
               "type": "UIText",
-              "id": "afc07bb4799f",
+              "id": "b6bf6a282d54",
               "enabled": true,
               "anchor": "bottom_left",
               "offset": {

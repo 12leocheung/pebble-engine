@@ -351,7 +351,7 @@ test("each spike tooth has its own small trigger", () => {
   const spikes = scene.allObjects().find((object) => object.name === "Spikes");
   const triggers = spikes.components.filter((comp) => comp.typeName === "BoxCollider");
   assert.equal(triggers.length, 3);
-  assert.deepEqual(triggers.map((comp) => comp.offset.x), [-0.5, 0, 0.5]);
+  assert.deepEqual(triggers.map((comp) => comp.offset.x), [-0.55, 0, 0.55]);
   assert.ok(triggers.every((comp) => comp.size.x < 0.5 && comp.is_trigger));
 
   // Walking into a tooth sends the player back to the start of the level.
