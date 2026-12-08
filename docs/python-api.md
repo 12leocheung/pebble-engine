@@ -279,14 +279,21 @@ body.add_force(Vec2(2, 0))          # short impulse, handy for wind and jets
 
 | Type | Fields |
 | --- | --- |
-| `BoxCollider` | `size` (`Vec2`, local units), `offset`, `is_trigger` |
-| `CircleCollider` | `radius`, `offset`, `is_trigger` |
+| `BoxCollider` | `size` (`Vec2`, local units), `offset`, `is_trigger`, `depth` |
+| `CircleCollider` | `radius`, `offset`, `is_trigger`, `depth` |
 
 Both expose `world_center()`, `bounds()`, `contains_point(p)`, `size_vec()`, and boxes add
 `world_points()`, circles `world_radius()`. Shape size is independent of the sprite: you
 can have a 2x2 collider under a 64x64 image and the image is not scaled.
 
 `offset` is in the object's local space, so it follows rotation and scale.
+
+`depth` limits **trigger** events to the same depth band: physics is 2D, so two triggers
+overlapping in XY still fire only when their objects are within half of each other's
+depth in Z. Leave it at `0` on either side for the plain 2D behaviour, where overlapping
+in XY is enough. The 3D Blocks template sets a depth on the player, the coins, the stats
+and the spikes, so you can walk past them in third person and only touch what you line up
+with.
 
 ### Raycasts
 

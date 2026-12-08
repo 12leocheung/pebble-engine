@@ -1243,6 +1243,9 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     part(model, "Back Light", Vec2(-0.30, 0.02), Vec2(0.02, 0.08), 0.10, "#b6e8ff")
     body_collider = player.add_component(BoxCollider)
     body_collider.size = Vec2(0.52, 0.64)
+    # Depth-aware triggers: coins and spikes only fire when you are lined up
+    # with them, so you can walk past them in third person.
+    body_collider.depth = 0.6
     body = player.add_component(RigidBody)
     body.freeze_rotation = True
     body.friction = 0.0
@@ -1308,6 +1311,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
             coin_mesh.color = Color.from_hex("#ffd257")
             collider = coin.add_component(CircleCollider)
             collider.radius = 0.2
+            collider.depth = 0.5
             collider.is_trigger = True
             coin_script = coin.add_component(VisualScript)
             coin_script.graph = _deep_copy(coin_graph)
@@ -1334,6 +1338,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
             collider = spike.add_component(BoxCollider)
             collider.size = Vec2(0.34, 0.3)
             collider.offset = Vec2(offset, 0.0)
+            collider.depth = 0.5
             collider.is_trigger = True
         spike_script = spike.add_component(VisualScript)
         spike_script.graph = _deep_copy(hazard_graph)
@@ -1345,6 +1350,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     part(goal, "Flag", Vec2(0.24, -0.26), Vec2(0.44, 0.26), 0.04, "#ff7b6b")
     goal_collider = goal.add_component(BoxCollider)
     goal_collider.size = Vec2(0.5, 0.7)
+    goal_collider.depth = 2.0             # forgiving: the flag is easy to touch
     goal_collider.is_trigger = True
     goal_script = goal.add_component(VisualScript)
     goal_script.graph = create_goal_graph(audio["win.wav"])

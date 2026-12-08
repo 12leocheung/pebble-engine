@@ -12,12 +12,17 @@ export class Collider extends Component {
   static PROPS = [
     { name: "offset", kind: "vec2", label: "Offset", step: 0.05 },
     { name: "is_trigger", kind: "bool", label: "Is Trigger" },
+    {
+      name: "depth", kind: "float", label: "Depth (Z)", min: 0, step: 0.1, default: 0,
+      tooltip: "Triggers also need to overlap in depth, so you can walk around them in 3D. 0 ignores depth.",
+    },
   ];
 
   constructor() {
     super();
     this.offset = new Vec2();
     this.is_trigger = false;
+    this.depth = 0;
   }
 
   worldCenter() {
@@ -646,9 +651,22 @@ export class PhysicsWorld {
     }
   }
 
+  // Physics is 2D, so a trigger that does not overlap in depth is not an
+  // overlap at all: it is skipped before enter/stay/exit are built.
+  _depthOverlap(a, b) {
+    const depthA = Number(a.collider.depth) || 0;
+    const depthB = Number(b.collider.depth) || 0;
+    if (depthA <= 0 || depthB <= 0) return true;
+    const gap = a.obj.transform.worldZ - b.obj.transform.worldZ;
+    return Math.abs(gap) <= (depthA + depthB) * 0.5;
+  }
+
   _emitEvents(manifolds) {
     const current = new Map();
-    for (const manifold of manifolds) current.set(this._pairKey(manifold.a, manifold.b), manifold);
+    for (const manifold of manifolds) {
+      if (manifold.isTrigger && !this._depthOverlap(manifold.a, manifold.b)) continue;
+      current.set(this._pairKey(manifold.a, manifold.b), manifold);
+    }
     const previous = this._contacts;
     for (const [key, manifold] of current) {
       const { a, b } = manifold;

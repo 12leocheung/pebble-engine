@@ -48,6 +48,9 @@ class Collider(Component):
         Property("offset", "vec2", Vec2(0, 0), "Offset"),
         Property("is_trigger", "bool", False, "Is Trigger",
                  tooltip="Triggers report overlaps but do not block movement"),
+        Property("depth", "float", 0.0, "Depth (Z)", min=0.0, step=0.1,
+                 tooltip=("Triggers also need to overlap in depth, so you can walk "
+                          "around them in 3D.  0 ignores depth.")),
     ]
     shape = "box"
 
@@ -55,6 +58,7 @@ class Collider(Component):
         super().__init__()
         self.offset = Vec2(0, 0)
         self.is_trigger = False
+        self.depth = 0.0
 
     # -- geometry -------------------------------------------------------------
     def world_center(self) -> Vec2:
@@ -840,6 +844,10 @@ class PhysicsWorld:
     def _emit_events(self, manifolds: List[CollisionManifold]) -> None:
         current: Dict[tuple, CollisionManifold] = {}
         for manifold in manifolds:
+            # Physics is 2D, so a trigger that does not overlap in depth is not
+            # an overlap at all: it is skipped before enter/stay/exit are built.
+            if manifold.is_trigger and not self._depth_overlap(manifold.a, manifold.b):
+                continue
             key = self._pair_key(manifold.a, manifold.b)
             current[key] = manifold
 
@@ -870,6 +878,16 @@ class PhysicsWorld:
         self._contacts = {
             key: (m.a.obj, m.b.obj, m.normal, m.is_trigger) for key, m in current.items()
         }
+
+    @staticmethod
+    def _depth_overlap(a: BodyProxy, b: BodyProxy) -> bool:
+        """Whether two triggers also overlap along Z (a depth of 0 ignores it)."""
+        depth_a = float(getattr(a.collider, "depth", 0.0) or 0.0)
+        depth_b = float(getattr(b.collider, "depth", 0.0) or 0.0)
+        if depth_a <= 0.0 or depth_b <= 0.0:
+            return True
+        gap = a.obj.transform.world_z - b.obj.transform.world_z
+        return abs(gap) <= (depth_a + depth_b) * 0.5
 
     # -- queries --------------------------------------------------------------
     def raycast(self, origin: Vec2, direction: Vec2, max_distance: float = 1000.0,

@@ -360,6 +360,48 @@ def test_the_two_3d_blocks_templates_are_one_level_with_two_cameras(
         "hide_body"] is True
 
 
+def test_the_world_template_needs_you_to_line_up_with_pickups(world_project):
+    from pebble import RigidBody, Vec2
+
+    runtime = _runtime(world_project, 30)
+    player = runtime.scene.find("Player")
+    body = player.get_component(RigidBody)
+    coin = [obj for obj in runtime.scene.iter_objects() if obj.tag == "Coin"][0]
+    coin_z = coin.transform.world_z
+
+    # Level with the coin in the scene but three units to the side in depth.
+    player.transform.position = coin.transform.world_position.copy()
+    player.transform.position_z = coin_z + 3.0
+    body.sleeping = False
+    for _ in range(6):
+        runtime.tick(1 / 60)
+    assert runtime.variables.get("score", 0) == 0
+    assert coin.alive
+
+    # Line up with it and the pickup fires.
+    player.transform.position_z = coin_z
+    body.sleeping = False
+    for _ in range(6):
+        runtime.tick(1 / 60)
+    assert runtime.variables.get("score", 0) == 1
+
+    # The same rule applies to spikes: you can walk around them in depth.
+    spikes = next(obj for obj in runtime.scene.iter_objects() if obj.name == "Spikes")
+    spike_at = spikes.transform.world_position
+    player.transform.position = Vec2(spike_at.x, spike_at.y + 0.31)
+    player.transform.position_z = 2.5
+    body.sleeping = False
+    for _ in range(6):
+        runtime.tick(1 / 60)
+    assert player.transform.world_position.x == pytest.approx(spike_at.x, abs=0.4)
+
+    player.transform.position_z = 0.0
+    body.sleeping = False
+    for _ in range(6):
+        runtime.tick(1 / 60)
+    assert player.transform.world_position.x < -10.0      # sent back to the start
+
+
 def test_first_person_movement_follows_the_mouse(world_fps_project):
     from pebble.components import Camera, ScriptComponent
 

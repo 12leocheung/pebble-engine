@@ -107,6 +107,46 @@ test("a falling body lands on the floor and turns into a sleeping body", () => {
   assert.equal(scene.find("Box").getComponent("RigidBody").sleeping, true);
 });
 
+test("triggers can be limited in depth", () => {
+  const scene = sceneFromJSON({
+    name: "DepthTrigger",
+    background: { $color: [0, 0, 0, 1] },
+    gravity: { $vec2: [0, 32] },
+    objects: [
+      {
+        id: "player",
+        name: "Player",
+        components: [
+          { type: "Transform", position: { $vec2: [2.9, 0] } },
+          { type: "CircleCollider", radius: 0.5, depth: 1 },
+        ],
+      },
+      {
+        id: "zone",
+        name: "Zone",
+        components: [
+          { type: "Transform", position: { $vec2: [3, 0] } },
+          { type: "BoxCollider", size: { $vec2: [2, 2] }, is_trigger: true, depth: 1 },
+        ],
+      },
+    ],
+  });
+  const world = new PhysicsWorld(scene);
+  world.syncFromScene();
+  const player = scene.find("Player");
+  const kinds = () => world.step(1 / 60).map((event) => event[0]);
+
+  player.transform.position_z = 0.5;
+  assert.ok(kinds().includes("trigger_enter"));
+
+  // Two units away in Z is not an overlap, even though XY still overlaps.
+  player.transform.position_z = 2.0;
+  assert.ok(kinds().includes("trigger_exit"));
+
+  player.transform.position_z = 0.5;
+  assert.ok(kinds().includes("trigger_enter"));
+});
+
 test("triggers fire enter events and raycasts find the floor", () => {
   const scene = sceneFromJSON({
     name: "Triggers",

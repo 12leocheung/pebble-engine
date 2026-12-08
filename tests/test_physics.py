@@ -125,6 +125,35 @@ def test_trigger_reports_enter_and_exit(qapp):
     assert "trigger_exit" in kinds
 
 
+def test_triggers_can_be_limited_in_depth(qapp):
+    scene = Scene("DepthTrigger")
+    player = _circle(scene, Vec2(2.9, 0))
+    zone = scene.create_object("Zone")
+    zone.transform.position = Vec2(3, 0)
+    zone_collider = zone.add_component(BoxCollider)
+    zone_collider.size = Vec2(2, 2)
+    zone_collider.is_trigger = True
+    world = PhysicsWorld(scene)
+    world.sync_from_scene()
+
+    # Depth 0 keeps the ordinary 2D trigger: overlapping in XY is enough.
+    assert "trigger_enter" in [event[0] for event in world.step(1 / 60)]
+
+    # With a depth on both sides, two units apart in Z is not an overlap.
+    player.get_component(CircleCollider).depth = 1.0
+    zone_collider.depth = 1.0
+    player.transform.position_z = 2.0
+    assert "trigger_exit" in [event[0] for event in world.step(1 / 60)]
+
+    # Lining up inside the two half-depths fires again.
+    player.transform.position_z = 0.5
+    assert "trigger_enter" in [event[0] for event in world.step(1 / 60)]
+
+    # Walking on past the teeth still leaves the zone in Z too.
+    player.transform.position_z = -3.0
+    assert "trigger_exit" in [event[0] for event in world.step(1 / 60)]
+
+
 def test_bodies_fall_asleep_when_settled(qapp):
     scene = Scene("Sleep")
     _ground(scene)
