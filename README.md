@@ -54,7 +54,7 @@ Rendering uses Qt's `QPainter`, which means:
 | --- | --- |
 | **Editor** | Scene view with grid, snapping, move/rotate/scale gizmos, hierarchy, inspector, asset browser with thumbnails, console, undo/redo, prefabs |
 | **Scenes** | Scene graph with parenting, world/local transforms, tags, layers, multiple scenes, start scene |
-| **Rendering** | Sprites (simple/tiled/sliced/billboard), pixel-art sampling, tint, flip, sorting layers, shapes, text, particles, tilemaps, parallax by parenting, optional 3D perspective camera with Z depth and depth sorting, solid lit 3D meshes (boxes, floors, cylinders and ramps) with a directional light and soft contact shadows |
+| **Rendering** | Sprites (simple/tiled/sliced), pixel-art sampling, tint, flip, sorting layers, shapes, text, particles, tilemaps, parallax by parenting, optional 3D perspective camera with Z depth and depth sorting, solid lit 3D meshes (boxes, floors, cylinders and ramps) with a directional light and soft contact shadows |
 | **Animation** | Sprite animation clips with frames, FPS, looping and playback speed |
 | **Physics** | Impulse solver for circles and rotated boxes, static/kinematic/dynamic bodies, friction, restitution, damping, sleeping, triggers, raycasts, overlap/point queries |
 | **Scripting** | Python `Behaviour` classes with Inspector-exposed properties, hot reload, collision callbacks; 78 visual scripting nodes with typed ports |
