@@ -425,8 +425,11 @@ class Player3D(Behaviour):
         self.body.velocity.x = wish_x * speed
         if self.body.velocity.x:
             self.body.sleeping = False
-        if abs(wish_x) > 0.05:
-            self.face(1 if wish_x > 0 else -1)
+        # The body faces away from the camera, so orbiting turns the character
+        # with the view instead of leaving it stuck facing one way.
+        face_x = math.sin(yaw)
+        if abs(face_x) > 0.35:
+            self.face(1 if face_x > 0 else -1)
 
         if wish_z:
             limit = max(0.0, self.values["walk_half_depth"])
@@ -1113,11 +1116,13 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         ("Plaza Patch East", 15.0, 10.0, 9.0, 7.0, "#466279"),
     ):
         plate = block(name, Vec2(x, -0.03), Vec2(width, 0.06), depth, shade, -5)
+        plate.transform.position_z = z
         plate.get_component(MeshRenderer).mesh = "floor"
 
     # A low parapet closes the route and gives the eye a horizon, and two side
     # rails frame the walkable width so the plaza reads as a room, not a plane.
-    block("Back Wall", Vec2(0, -0.6), Vec2(56, 1.2), 1.0, "#24384c", -8)
+    # The parapet closes the far end of the route in X, not the middle of it.
+    block("Back Wall", Vec2(28.0, -0.6), Vec2(1.0, 1.2), 56.0, "#24384c", -8)
     for name, z in (        ("North Rail", 9.5), ("South Rail", -9.5)):
         rail = block(name, Vec2(0, -0.35), Vec2(40, 0.7), 0.7, "#33506e", -3)
         rail.transform.position_z = z
@@ -1151,6 +1156,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     for index, (x, height, width, z, shade) in enumerate(pillars):
         pillar = block(f"Pillar {index + 1}", Vec2(x, -height * 0.5),
                        Vec2(width, height), 1.6, shade, -4)
+        pillar.transform.position_z = z
         mesh = pillar.get_component(MeshRenderer)
         mesh.mesh = "cylinder"
         mesh.segments = 14
@@ -1254,7 +1260,8 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         camera.first_person = True
         camera.pitch = 0.0
         camera.field_of_view = 72.0
-        camera.target_offset = Vec2(0.0, -0.14)
+        # The eye sits at the model's head, not at its chest.
+        camera.target_offset = Vec2(0.0, -0.55)
         camera.follow_smoothing = 0.0   # the eye sits exactly in the head
         look.values = {"sensitivity": 0.16, "turn_speed": 110.0,
                        "min_pitch": -34.0, "max_pitch": 34.0,
@@ -1303,17 +1310,18 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     hazard_graph = create_hazard_graph(Vec2(-12.5, -0.72))
     for x, top in ((-3.5, -1.6), (6.0, -2.8)):
         spike = scene.create_object("Spikes")
-        spike.transform.position = Vec2(x, top - 0.13)
+        spike.transform.position = Vec2(x, top - 0.31)
         spike.tag = "Hazard"
         # Three pyramids in a row: triangular spikes with real volume.
-        for index, offset in enumerate((-0.3, 0.0, 0.3)):
+        for index, offset in enumerate((-0.5, 0.0, 0.5)):
             tooth = part(spike, f"Spike {index + 1}", Vec2(offset, 0.0),
-                         Vec2(0.28, 0.36), 0.28, "#d7e6f5", yaw=45.0)
+                         Vec2(0.5, 0.62), 0.5, "#d7e6f5", yaw=45.0)
             tooth_mesh = tooth.get_component(MeshRenderer)
             tooth_mesh.mesh = "pyramid"
             tooth_mesh.shadow = False
+        # The trigger matches the teeth, so brushing past them is safe.
         collider = spike.add_component(BoxCollider)
-        collider.size = Vec2(0.6, 0.26)
+        collider.size = Vec2(1.4, 0.5)
         collider.is_trigger = True
         spike_script = spike.add_component(VisualScript)
         spike_script.graph = _deep_copy(hazard_graph)

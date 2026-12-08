@@ -378,15 +378,18 @@ def test_first_person_movement_follows_the_mouse(world_fps_project):
     assert player.transform.world_position.x > start.x + 1.0
     assert player.transform.position_z == pytest.approx(0.0, abs=1e-6)
 
-    # Walking the other way turns the modelled body around.
+    # Orbiting past the player turns the modelled body with the view.
     model = next(child for child in player.children if child.name == "Model")
     arm = next(child for child in model.children if child.name == "Arm Right")
     assert arm.transform.position.x > 0
-    runtime.input.feed_key_down("s")
-    for _ in range(6):
+    look.yaw = 270.0
+    for _ in range(4):
         runtime.tick(1 / 60)
-    runtime.input.feed_key_up("s")
     assert arm.transform.position.x < 0
+    look.yaw = 90.0
+    for _ in range(4):
+        runtime.tick(1 / 60)
+    assert arm.transform.position.x > 0
 
     # Turn to face +Z and the same key walks into the scene, not along world X.
     look.yaw = 0.0
