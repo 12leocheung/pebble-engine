@@ -304,6 +304,18 @@ test("3D templates walk relative to the camera and lock the mouse", () => {
   runtime.input.feedKeyUp("w");
   assert.ok(player.transform.position_z > 0.5);
   assert.ok(Math.abs(player.transform.worldPosition.x - before) < 0.2);
+
+  // Strafing turns the modelled body to face the way it walks.
+  const model = player.children.find((child) => child.name === "Model");
+  const arm = model.children.find((child) => child.name === "Arm Right");
+  runtime.input.feedKeyDown("a");
+  tick(runtime, 6);
+  runtime.input.feedKeyUp("a");
+  assert.ok(arm.transform.position.x < 0);
+  runtime.input.feedKeyDown("d");
+  tick(runtime, 6);
+  runtime.input.feedKeyUp("d");
+  assert.ok(arm.transform.position.x > 0);
   assert.deepEqual(runtime.errors, []);
 });
 

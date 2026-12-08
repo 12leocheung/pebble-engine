@@ -151,8 +151,24 @@ export class Player3D extends Behaviour {
 
   start() {
     this.body = this.getComponent("RigidBody");
+    const owner = this.game_object || this.gameObject;
+    this.model = (owner && owner.children)
+      ? owner.children.find((child) => child.name === "Model") || null
+      : null;
+    this.facing = 1;
     this.startPosition = this.position.copy();
     this.coyote = 0;
+  }
+
+  // Turn the modelled body to face the way it is walking.
+  face(direction) {
+    if (!this.model || direction === this.facing) return;
+    this.facing = direction;
+    for (const child of this.model.children || []) {
+      child.transform.position.x = Math.abs(child.transform.position.x) * direction;
+      const mesh = child.getComponent("MeshRenderer");
+      if (mesh) mesh.yaw = direction > 0 ? 0 : 180;
+    }
   }
 
   update(dt) {
@@ -175,6 +191,7 @@ export class Player3D extends Behaviour {
 
     this.body.velocity.x = wishX * values.speed;
     if (this.body.velocity.x) this.body.sleeping = false;
+    if (Math.abs(wishX) > 0.05) this.face(wishX > 0 ? 1 : -1);
 
     if (wishZ) {
       const limit = Math.max(0, values.walk_half_depth);

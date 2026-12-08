@@ -39,8 +39,9 @@ from .physics import (
 )
 from . import components
 from .components import (
-    AudioSource, Camera, ParticleEmitter, ScriptComponent, ShapeRenderer,
-    SpriteAnimator, SpriteRenderer, TextRenderer, Tilemap, VisualScript,
+    AudioSource, Camera, MeshRenderer, ParticleEmitter, ScriptComponent,
+    ShapeRenderer, SpriteAnimator, SpriteRenderer, TextRenderer, Tilemap,
+    VisualScript,
 )
 from . import ui
 from .ui import Canvas, UIButton, UIImage, UIPanel, UIText
@@ -62,7 +63,7 @@ __all__ = [
     "RigidBody", "BoxCollider", "CircleCollider", "Collider", "PhysicsWorld",
     "RaycastHit",
     "Camera", "SpriteRenderer", "SpriteAnimator", "TextRenderer",
-    "ShapeRenderer", "ParticleEmitter", "Tilemap", "AudioSource",
+    "ShapeRenderer", "MeshRenderer", "ParticleEmitter", "Tilemap", "AudioSource",
     "VisualScript", "ScriptComponent",
     "Canvas", "UIPanel", "UIImage", "UIText", "UIButton",
     "GraphRunner", "NODE_DEFS", "get_node_def",

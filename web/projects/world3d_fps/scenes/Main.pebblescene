@@ -18,7 +18,7 @@
   "render_mode": "3d",
   "objects": [
     {
-      "id": "e9caf5549b4f",
+      "id": "dade15f43646",
       "name": "Sun",
       "active": true,
       "tag": "Untagged",
@@ -26,7 +26,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "976e23b42cc0",
+          "id": "f0d48d9bfd77",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -45,7 +45,7 @@
         },
         {
           "type": "DirectionalLight",
-          "id": "e314982d6283",
+          "id": "d13ca0131b05",
           "enabled": true,
           "yaw": -42.0,
           "elevation": 52.0,
@@ -64,7 +64,7 @@
       "children": []
     },
     {
-      "id": "adc7dfde1115",
+      "id": "a84958b4707b",
       "name": "Ground",
       "active": true,
       "tag": "Untagged",
@@ -72,7 +72,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "0953d976f932",
+          "id": "31bed2cc110d",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -91,7 +91,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "86bd92060f25",
+          "id": "2b0e2f2421cf",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -123,7 +123,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "0fe11c428eed",
+          "id": "4b3bb87c8e7c",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -143,7 +143,7 @@
       "children": []
     },
     {
-      "id": "01fdb7ef0ed6",
+      "id": "cb69f559fe32",
       "name": "Path",
       "active": true,
       "tag": "Untagged",
@@ -151,7 +151,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "ba79298e1ec3",
+          "id": "ce1420ba31f7",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -170,7 +170,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "9d7b9bac2075",
+          "id": "01314ff673b6",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -204,7 +204,7 @@
       "children": []
     },
     {
-      "id": "34196e30db31",
+      "id": "f432c3aaa102",
       "name": "Plaza Patch West",
       "active": true,
       "tag": "Untagged",
@@ -212,7 +212,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "2e128d46548a",
+          "id": "1ffb9f93faf3",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -231,7 +231,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "99facaa4cf1f",
+          "id": "921a4b4272d7",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -265,7 +265,7 @@
       "children": []
     },
     {
-      "id": "1f7c29edb6ce",
+      "id": "b4a48bddeff1",
       "name": "Plaza Patch East",
       "active": true,
       "tag": "Untagged",
@@ -273,7 +273,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "2bf522bf1352",
+          "id": "9f7644995d23",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -292,7 +292,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "8227ab2ba1fd",
+          "id": "e76138f02336",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -326,7 +326,7 @@
       "children": []
     },
     {
-      "id": "de63f2363443",
+      "id": "63b82797b639",
       "name": "Back Wall",
       "active": true,
       "tag": "Untagged",
@@ -334,7 +334,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "f58cb213947d",
+          "id": "934649a9a6cd",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -353,7 +353,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "98743fda4161",
+          "id": "a56ef7fc5ea8",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -387,7 +387,7 @@
       "children": []
     },
     {
-      "id": "34d4e5bb85d0",
+      "id": "64d8e87e1189",
       "name": "North Rail",
       "active": true,
       "tag": "Untagged",
@@ -395,7 +395,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "8605e6b34a3d",
+          "id": "106b0e03d1c6",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -414,7 +414,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "75e8c215c4a2",
+          "id": "b9a89a46e749",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -448,7 +448,7 @@
       "children": []
     },
     {
-      "id": "c0eeff415d3e",
+      "id": "958774f39b48",
       "name": "South Rail",
       "active": true,
       "tag": "Untagged",
@@ -456,7 +456,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "dc328adbb954",
+          "id": "b329a25578c4",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -475,7 +475,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "4902994b1db7",
+          "id": "1e2a325e727e",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -509,7 +509,7 @@
       "children": []
     },
     {
-      "id": "d40c10d62176",
+      "id": "df95e8d7004b",
       "name": "Deck A",
       "active": true,
       "tag": "Untagged",
@@ -517,12 +517,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "e028024f9920",
+          "id": "5c6003255a70",
           "enabled": true,
           "position": {
             "$vec2": [
               -12.5,
-              -0.15000000000000002
+              -0.2
             ]
           },
           "position_z": 0.0,
@@ -536,7 +536,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "f4267d4f1687",
+          "id": "c0a5fcacc920",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -550,7 +550,7 @@
           "size": {
             "$vec2": [
               4.2,
-              0.5
+              0.4
             ]
           },
           "depth": 9.0,
@@ -568,7 +568,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "331731e5191d",
+          "id": "3e509fba2bd1",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -580,7 +580,7 @@
           "size": {
             "$vec2": [
               4.2,
-              0.5
+              0.4
             ]
           }
         }
@@ -588,7 +588,7 @@
       "children": []
     },
     {
-      "id": "baa92d4c49be",
+      "id": "992a250017bb",
       "name": "Deck A Surface",
       "active": true,
       "tag": "Untagged",
@@ -596,7 +596,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "d08d82060b31",
+          "id": "ed01b41b4fc8",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -615,7 +615,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "857169b6eb38",
+          "id": "34ce95db0910",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -649,7 +649,7 @@
       "children": []
     },
     {
-      "id": "ade0222410b6",
+      "id": "00b0528277b0",
       "name": "Deck B",
       "active": true,
       "tag": "Untagged",
@@ -657,12 +657,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "691d01b07eeb",
+          "id": "0463674663e3",
           "enabled": true,
           "position": {
             "$vec2": [
               -8.0,
-              -0.75
+              -0.5
             ]
           },
           "position_z": 0.0,
@@ -676,7 +676,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "a175b175a370",
+          "id": "3861804cd8a1",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -690,7 +690,7 @@
           "size": {
             "$vec2": [
               3.6,
-              0.5
+              1.0
             ]
           },
           "depth": 9.0,
@@ -708,7 +708,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "e6ca5f9d0137",
+          "id": "0c04ad337bf1",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -720,7 +720,7 @@
           "size": {
             "$vec2": [
               3.6,
-              0.5
+              1.0
             ]
           }
         }
@@ -728,7 +728,7 @@
       "children": []
     },
     {
-      "id": "3bfa40f3da09",
+      "id": "29159265abbd",
       "name": "Deck B Surface",
       "active": true,
       "tag": "Untagged",
@@ -736,7 +736,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "b661fd52857a",
+          "id": "eaa097859ce1",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -755,7 +755,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "4aca5c8f866a",
+          "id": "eed5104244e0",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -789,7 +789,7 @@
       "children": []
     },
     {
-      "id": "f0300f11e284",
+      "id": "d241cb8fe4b2",
       "name": "Deck C",
       "active": true,
       "tag": "Untagged",
@@ -797,12 +797,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "bfcc1282ae64",
+          "id": "9c291ade4b30",
           "enabled": true,
           "position": {
             "$vec2": [
               -3.5,
-              -1.35
+              -0.8
             ]
           },
           "position_z": 0.0,
@@ -816,7 +816,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "beb5ac605a8c",
+          "id": "2b977e00207e",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -830,7 +830,7 @@
           "size": {
             "$vec2": [
               4.0,
-              0.5
+              1.6
             ]
           },
           "depth": 9.0,
@@ -848,7 +848,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "3155753e3a15",
+          "id": "2a9e8a6fab57",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -860,7 +860,7 @@
           "size": {
             "$vec2": [
               4.0,
-              0.5
+              1.6
             ]
           }
         }
@@ -868,7 +868,7 @@
       "children": []
     },
     {
-      "id": "01f159a6f522",
+      "id": "34274105689d",
       "name": "Deck C Surface",
       "active": true,
       "tag": "Untagged",
@@ -876,7 +876,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "44396f75b2db",
+          "id": "6a2f4cc8e281",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -895,7 +895,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "479687b4e871",
+          "id": "54f12c05839a",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -929,7 +929,7 @@
       "children": []
     },
     {
-      "id": "f0e60332f625",
+      "id": "2cc388d16eda",
       "name": "Deck D",
       "active": true,
       "tag": "Untagged",
@@ -937,12 +937,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "e7fe06ddda65",
+          "id": "8770234f8940",
           "enabled": true,
           "position": {
             "$vec2": [
               1.0,
-              -1.9500000000000002
+              -1.1
             ]
           },
           "position_z": 0.0,
@@ -956,7 +956,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "c85771ea2cdc",
+          "id": "7fea9409be5f",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -970,7 +970,7 @@
           "size": {
             "$vec2": [
               4.4,
-              0.5
+              2.2
             ]
           },
           "depth": 9.0,
@@ -988,7 +988,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "b28d5c956dce",
+          "id": "311133078e4c",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -1000,7 +1000,7 @@
           "size": {
             "$vec2": [
               4.4,
-              0.5
+              2.2
             ]
           }
         }
@@ -1008,7 +1008,7 @@
       "children": []
     },
     {
-      "id": "410fd471c09c",
+      "id": "f0cefaf39401",
       "name": "Deck D Surface",
       "active": true,
       "tag": "Untagged",
@@ -1016,7 +1016,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "f7fd4f51fd46",
+          "id": "bfe10be7461a",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1035,7 +1035,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "56f23746d9be",
+          "id": "d4a65476c8fd",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -1069,7 +1069,7 @@
       "children": []
     },
     {
-      "id": "49bd1fb44eb4",
+      "id": "93739d6a59d9",
       "name": "Deck E",
       "active": true,
       "tag": "Untagged",
@@ -1077,12 +1077,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "cc69ee632899",
+          "id": "823b3195a711",
           "enabled": true,
           "position": {
             "$vec2": [
               6.0,
-              -2.55
+              -1.4
             ]
           },
           "position_z": 0.0,
@@ -1096,7 +1096,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "b7f7ea404e32",
+          "id": "934ef6e1a841",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -1110,7 +1110,7 @@
           "size": {
             "$vec2": [
               4.0,
-              0.5
+              2.8
             ]
           },
           "depth": 9.0,
@@ -1128,7 +1128,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "b40ecf96c3cf",
+          "id": "2e0168d7e46c",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -1140,7 +1140,7 @@
           "size": {
             "$vec2": [
               4.0,
-              0.5
+              2.8
             ]
           }
         }
@@ -1148,7 +1148,7 @@
       "children": []
     },
     {
-      "id": "5995b341493d",
+      "id": "6aa79d3e9b1e",
       "name": "Deck E Surface",
       "active": true,
       "tag": "Untagged",
@@ -1156,7 +1156,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "c5c92c3f88c1",
+          "id": "32de037c3a9f",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1175,7 +1175,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "b62a2ec411e9",
+          "id": "e1b1cc37054a",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -1209,7 +1209,7 @@
       "children": []
     },
     {
-      "id": "d461bcc30909",
+      "id": "48fb46f78ea7",
       "name": "Deck F",
       "active": true,
       "tag": "Untagged",
@@ -1217,12 +1217,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "490d7418c40d",
+          "id": "768b33b4b1b0",
           "enabled": true,
           "position": {
             "$vec2": [
               11.0,
-              -3.15
+              -1.7
             ]
           },
           "position_z": 0.0,
@@ -1236,7 +1236,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "e2aef2d2f4cc",
+          "id": "07e56ecfb0a4",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -1250,7 +1250,7 @@
           "size": {
             "$vec2": [
               5.0,
-              0.5
+              3.4
             ]
           },
           "depth": 9.0,
@@ -1268,7 +1268,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "d62c8b7e3f0a",
+          "id": "83ae0d6d65ba",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -1280,7 +1280,7 @@
           "size": {
             "$vec2": [
               5.0,
-              0.5
+              3.4
             ]
           }
         }
@@ -1288,7 +1288,7 @@
       "children": []
     },
     {
-      "id": "ca78320cd2c5",
+      "id": "3d5af2d1e150",
       "name": "Deck F Surface",
       "active": true,
       "tag": "Untagged",
@@ -1296,7 +1296,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "640f0180f255",
+          "id": "fa9fb870e981",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1315,7 +1315,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "b488f8aeba91",
+          "id": "d6128e76400e",
           "enabled": true,
           "mesh": "floor",
           "color": {
@@ -1349,7 +1349,7 @@
       "children": []
     },
     {
-      "id": "558af2233cb2",
+      "id": "cde7b8b0a17b",
       "name": "Pillar 1",
       "active": true,
       "tag": "Untagged",
@@ -1357,7 +1357,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "7fe75a95d7ef",
+          "id": "0e85c505a9e8",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1376,7 +1376,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "6c5469a70c96",
+          "id": "0fa10c17ab02",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -1410,7 +1410,7 @@
       "children": []
     },
     {
-      "id": "df1f5fd49042",
+      "id": "7d8908d1e9d7",
       "name": "Pillar 2",
       "active": true,
       "tag": "Untagged",
@@ -1418,7 +1418,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "c1bfc86f5726",
+          "id": "22fe201a8544",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1437,7 +1437,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "d94469db8e85",
+          "id": "8857a71d2a4c",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -1471,7 +1471,7 @@
       "children": []
     },
     {
-      "id": "c016bbf532d5",
+      "id": "cf019ed5691b",
       "name": "Pillar 3",
       "active": true,
       "tag": "Untagged",
@@ -1479,7 +1479,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "2d65668742b1",
+          "id": "12b18698b5dc",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1498,7 +1498,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "ef56a46cbe68",
+          "id": "154739b19064",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -1532,7 +1532,7 @@
       "children": []
     },
     {
-      "id": "a9480a0d14b3",
+      "id": "1c7f0e6725b8",
       "name": "Pillar 4",
       "active": true,
       "tag": "Untagged",
@@ -1540,7 +1540,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "5aae1196384c",
+          "id": "4ef11733e93c",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1559,7 +1559,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "84b32ec9724b",
+          "id": "b607db433ca0",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -1593,7 +1593,7 @@
       "children": []
     },
     {
-      "id": "b9a329c223ee",
+      "id": "9d7bc2fbe4f6",
       "name": "Pillar 5",
       "active": true,
       "tag": "Untagged",
@@ -1601,7 +1601,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "0a71b1fb09ed",
+          "id": "8892f55ba141",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1620,7 +1620,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "05c18bccce19",
+          "id": "c3de90a81f4d",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -1654,7 +1654,7 @@
       "children": []
     },
     {
-      "id": "993899dd0c1d",
+      "id": "a1cc8352ce9f",
       "name": "Skyline 1",
       "active": true,
       "tag": "Untagged",
@@ -1662,7 +1662,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "4cbac152037a",
+          "id": "eb323b0a5705",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1681,7 +1681,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "c8217a5a8b49",
+          "id": "0159847e4ad8",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -1715,7 +1715,7 @@
       "children": []
     },
     {
-      "id": "40ad5997f689",
+      "id": "ad619c818a3d",
       "name": "Skyline 2",
       "active": true,
       "tag": "Untagged",
@@ -1723,7 +1723,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "e500ddac467f",
+          "id": "14e83db4a32f",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1742,7 +1742,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "19ed73e9ab11",
+          "id": "ebb18b1d7f4b",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -1776,7 +1776,7 @@
       "children": []
     },
     {
-      "id": "25ea6b2b075a",
+      "id": "dfa5e19b4109",
       "name": "Skyline 3",
       "active": true,
       "tag": "Untagged",
@@ -1784,7 +1784,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "f3e15af094be",
+          "id": "7b53d8412253",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1803,7 +1803,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "155755508e64",
+          "id": "0a299746a763",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -1837,7 +1837,7 @@
       "children": []
     },
     {
-      "id": "d2159b7ccf49",
+      "id": "ea446249d91e",
       "name": "Skyline 4",
       "active": true,
       "tag": "Untagged",
@@ -1845,7 +1845,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "df87ef10b874",
+          "id": "60da0a1d5a18",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1864,7 +1864,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "4066a0fde346",
+          "id": "96a98dffd314",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -1898,7 +1898,7 @@
       "children": []
     },
     {
-      "id": "a6a52ff7be1b",
+      "id": "e00995c9a0d0",
       "name": "Skyline 5",
       "active": true,
       "tag": "Untagged",
@@ -1906,7 +1906,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "1c83dd1300fd",
+          "id": "9ff71d31f1e6",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1925,7 +1925,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "7e78934faabf",
+          "id": "06d795b7cb35",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -1959,7 +1959,7 @@
       "children": []
     },
     {
-      "id": "43468143e70a",
+      "id": "10ca945adc68",
       "name": "Skyline 6",
       "active": true,
       "tag": "Untagged",
@@ -1967,7 +1967,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "a8dcc0ec7dbd",
+          "id": "c85d6e40ebcc",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -1986,7 +1986,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "a37709944ecf",
+          "id": "5a5bf9ef2722",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -2020,7 +2020,7 @@
       "children": []
     },
     {
-      "id": "a4b650e98e32",
+      "id": "c0cf69d865a4",
       "name": "Skyline 7",
       "active": true,
       "tag": "Untagged",
@@ -2028,7 +2028,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "1fa1bc126923",
+          "id": "ea20dfa0685a",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2047,7 +2047,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "7bfa258c53fb",
+          "id": "5b8f111c015f",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -2081,7 +2081,7 @@
       "children": []
     },
     {
-      "id": "7f219c72b1d0",
+      "id": "d904f3e75ac8",
       "name": "Crate A",
       "active": true,
       "tag": "Untagged",
@@ -2089,7 +2089,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "74cfa3153f61",
+          "id": "f9f2c4834e18",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2108,7 +2108,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "7913d074c82a",
+          "id": "e02d9381df16",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -2142,7 +2142,7 @@
       "children": []
     },
     {
-      "id": "4929c42b32a1",
+      "id": "3f06af3ea9d8",
       "name": "Crate B",
       "active": true,
       "tag": "Untagged",
@@ -2150,7 +2150,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "52b0287b9f7a",
+          "id": "bba3551dc9ec",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2169,7 +2169,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "d7b6f60ee230",
+          "id": "98572f705a7f",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -2203,7 +2203,7 @@
       "children": []
     },
     {
-      "id": "7a701d97cf21",
+      "id": "7543ca4f363d",
       "name": "Crate C",
       "active": true,
       "tag": "Untagged",
@@ -2211,7 +2211,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "203ece4937f9",
+          "id": "efeea8562f49",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2230,7 +2230,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "4c398327652e",
+          "id": "113f5c8bf201",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -2264,7 +2264,7 @@
       "children": []
     },
     {
-      "id": "12274223331c",
+      "id": "eab6a3068e49",
       "name": "Barrel A",
       "active": true,
       "tag": "Untagged",
@@ -2272,7 +2272,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "68fd7a13c400",
+          "id": "57062b767bb6",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2291,7 +2291,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "0085b50e914b",
+          "id": "ae0b51161c9c",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -2325,7 +2325,7 @@
       "children": []
     },
     {
-      "id": "00b1d626ad92",
+      "id": "16b6dde27110",
       "name": "Barrel B",
       "active": true,
       "tag": "Untagged",
@@ -2333,7 +2333,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "cc02f8f473dc",
+          "id": "01cdc1ef6115",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2352,7 +2352,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "4d8d8736686b",
+          "id": "9518a2f10e29",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -2386,7 +2386,7 @@
       "children": []
     },
     {
-      "id": "5a7339799e9a",
+      "id": "c394e01bacd7",
       "name": "Ramp",
       "active": true,
       "tag": "Untagged",
@@ -2394,7 +2394,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "8eab1b21cd0d",
+          "id": "86ba60740f20",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2413,7 +2413,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "bf94fed3abc5",
+          "id": "328a4e437ecd",
           "enabled": true,
           "mesh": "wedge",
           "color": {
@@ -2447,7 +2447,7 @@
       "children": []
     },
     {
-      "id": "430dfc71ae2f",
+      "id": "2fec97d659f1",
       "name": "Tilted Block",
       "active": true,
       "tag": "Untagged",
@@ -2455,7 +2455,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "3503745aa107",
+          "id": "4a42545f58c7",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2474,7 +2474,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "913632b9c143",
+          "id": "3fd16bd2a102",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -2508,7 +2508,7 @@
       "children": []
     },
     {
-      "id": "4653e1d4ca8e",
+      "id": "96461c779a10",
       "name": "Player",
       "active": true,
       "tag": "Player",
@@ -2516,7 +2516,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "4bb69887690d",
+          "id": "6ccf3bee4662",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -2535,7 +2535,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "c881c697f344",
+          "id": "899c53ca345e",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -2553,7 +2553,7 @@
         },
         {
           "type": "RigidBody",
-          "id": "1e02b149bd40",
+          "id": "180f1f38dfef",
           "enabled": true,
           "body_type": "dynamic",
           "mass": 1.0,
@@ -2573,7 +2573,7 @@
         },
         {
           "type": "Script",
-          "id": "b6310401be02",
+          "id": "7b3b936c5a5e",
           "enabled": true,
           "script": "scripts/player3d.py",
           "values": {
@@ -2586,7 +2586,7 @@
       ],
       "children": [
         {
-          "id": "174f7b67d843",
+          "id": "32d6d0b3d117",
           "name": "Model",
           "active": true,
           "tag": "Untagged",
@@ -2594,7 +2594,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "c45c623d2b12",
+              "id": "48ea8961ca3a",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -2614,7 +2614,7 @@
           ],
           "children": [
             {
-              "id": "fe97c7161d2e",
+              "id": "f43400f40d1a",
               "name": "Leg Left",
               "active": true,
               "tag": "Untagged",
@@ -2622,7 +2622,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "e1ca454312e2",
+                  "id": "b3c60f054aa9",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -2641,7 +2641,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "dce2fe1baddb",
+                  "id": "2b330b03bbab",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -2675,7 +2675,7 @@
               "children": []
             },
             {
-              "id": "3666619c71ee",
+              "id": "ba0dabc72173",
               "name": "Leg Right",
               "active": true,
               "tag": "Untagged",
@@ -2683,7 +2683,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "cb91655e8cc8",
+                  "id": "86dcd725b03b",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -2702,7 +2702,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "a8552531ba34",
+                  "id": "a158ff6a7b4c",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -2736,7 +2736,7 @@
               "children": []
             },
             {
-              "id": "34454ded016d",
+              "id": "854ff92e8865",
               "name": "Torso",
               "active": true,
               "tag": "Untagged",
@@ -2744,7 +2744,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "2f9568fbd075",
+                  "id": "6c0733aeaa18",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -2763,7 +2763,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "de0b51c880c1",
+                  "id": "a7a48d140b4c",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -2797,7 +2797,7 @@
               "children": []
             },
             {
-              "id": "91281ead2572",
+              "id": "db09faa546dd",
               "name": "Chest Plate",
               "active": true,
               "tag": "Untagged",
@@ -2805,7 +2805,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "d2a2923cd2a6",
+                  "id": "a2b93aea6e2b",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -2824,7 +2824,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "b232ad3f5391",
+                  "id": "1e70839ff405",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -2858,7 +2858,7 @@
               "children": []
             },
             {
-              "id": "f3546587c868",
+              "id": "7f1df4226222",
               "name": "Shoulder Left",
               "active": true,
               "tag": "Untagged",
@@ -2866,7 +2866,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "a22020b1927e",
+                  "id": "ff4de167353f",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -2885,7 +2885,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "2ed2a9dc9b50",
+                  "id": "8989a4078c37",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -2919,7 +2919,7 @@
               "children": []
             },
             {
-              "id": "930cf455cd3e",
+              "id": "b9067c9050e5",
               "name": "Shoulder Right",
               "active": true,
               "tag": "Untagged",
@@ -2927,7 +2927,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "5fa96249d014",
+                  "id": "3ef376f86244",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -2946,7 +2946,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "0f18eff811dc",
+                  "id": "4c50ff4b0445",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -2980,7 +2980,7 @@
               "children": []
             },
             {
-              "id": "14e2a457f421",
+              "id": "daf772f7e583",
               "name": "Arm Left",
               "active": true,
               "tag": "Untagged",
@@ -2988,7 +2988,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "e0f4e74b58ce",
+                  "id": "8ea3dfb7e2ce",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -3007,7 +3007,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "99198c25ef51",
+                  "id": "af8e63a72046",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -3041,7 +3041,7 @@
               "children": []
             },
             {
-              "id": "a1626721e73b",
+              "id": "45ef82a6faf4",
               "name": "Arm Right",
               "active": true,
               "tag": "Untagged",
@@ -3049,7 +3049,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "6599f48bd4fe",
+                  "id": "c08bbb8df897",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -3068,7 +3068,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "b4d70f6bc80f",
+                  "id": "4784f9291700",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -3102,7 +3102,7 @@
               "children": []
             },
             {
-              "id": "e38150360cee",
+              "id": "003879c139de",
               "name": "Head",
               "active": true,
               "tag": "Untagged",
@@ -3110,7 +3110,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "50341cfe3aa8",
+                  "id": "596093e5a1a1",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -3129,7 +3129,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "b0dc206fd275",
+                  "id": "74b50e2150c0",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -3163,7 +3163,7 @@
               "children": []
             },
             {
-              "id": "9cfd08bd44bf",
+              "id": "2e57447bb749",
               "name": "Visor",
               "active": true,
               "tag": "Untagged",
@@ -3171,7 +3171,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "d61134684516",
+                  "id": "f47493a20cbf",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -3190,7 +3190,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "3f54aa73f3ef",
+                  "id": "f6079e18edac",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -3224,7 +3224,7 @@
               "children": []
             },
             {
-              "id": "1ad1262ea48b",
+              "id": "9e390b67640c",
               "name": "Antenna",
               "active": true,
               "tag": "Untagged",
@@ -3232,7 +3232,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "73d384ca8a07",
+                  "id": "c119839dfe38",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -3251,7 +3251,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "8d9f2baedb5b",
+                  "id": "1d8bf90f0c50",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -3285,7 +3285,7 @@
               "children": []
             },
             {
-              "id": "55cc52bd990c",
+              "id": "1af7cd391aa8",
               "name": "Backpack",
               "active": true,
               "tag": "Untagged",
@@ -3293,7 +3293,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "3e2506df9a3b",
+                  "id": "4181741467ad",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -3312,7 +3312,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "2de5105b33cd",
+                  "id": "8495a6d15d6f",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -3346,7 +3346,7 @@
               "children": []
             },
             {
-              "id": "98c676ccab96",
+              "id": "805a7abe96c3",
               "name": "Back Light",
               "active": true,
               "tag": "Untagged",
@@ -3354,7 +3354,7 @@
               "components": [
                 {
                   "type": "Transform",
-                  "id": "b6185a02babb",
+                  "id": "9547e5c6288c",
                   "enabled": true,
                   "position": {
                     "$vec2": [
@@ -3373,7 +3373,7 @@
                 },
                 {
                   "type": "MeshRenderer",
-                  "id": "160ddd14e6fe",
+                  "id": "a32f5e593250",
                   "enabled": true,
                   "mesh": "box",
                   "color": {
@@ -3411,7 +3411,7 @@
       ]
     },
     {
-      "id": "d24e967bd803",
+      "id": "0a3df54f4e58",
       "name": "Main Camera",
       "active": true,
       "tag": "Untagged",
@@ -3419,7 +3419,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "cd9bbf5704ee",
+          "id": "5848b5979c4b",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -3438,7 +3438,7 @@
         },
         {
           "type": "Camera",
-          "id": "a0213cb1c6cc",
+          "id": "0cb3a0d0fc96",
           "enabled": true,
           "primary": true,
           "background": {
@@ -3458,7 +3458,7 @@
           "pitch": 0.0,
           "first_person": true,
           "target": {
-            "$ref": "4653e1d4ca8e"
+            "$ref": "96461c779a10"
           },
           "target_offset": {
             "$vec2": [
@@ -3475,7 +3475,7 @@
         },
         {
           "type": "Script",
-          "id": "b806469a2ecd",
+          "id": "ab698132bd1e",
           "enabled": true,
           "script": "scripts/camera_look.py",
           "values": {
@@ -3491,7 +3491,7 @@
       "children": []
     },
     {
-      "id": "6cb7c63b8521",
+      "id": "ac052c223269",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -3499,12 +3499,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "137affd7ae28",
+          "id": "0609d13749f8",
           "enabled": true,
           "position": {
             "$vec2": [
               -13.508,
-              -1.4
+              -0.74
             ]
           },
           "position_z": -1.8,
@@ -3518,7 +3518,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "272084bc04a0",
+          "id": "59fda9dc6764",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -3550,7 +3550,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "fdab2c4259dd",
+          "id": "919392a41bdf",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -3563,7 +3563,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "ae8618da3888",
+          "id": "3b8fa9804125",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -3704,7 +3704,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "5bd4a8e13e3c",
+          "id": "52690c52ef44",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.3,
@@ -3715,7 +3715,7 @@
       "children": []
     },
     {
-      "id": "afaba2900b73",
+      "id": "303fa68a1c4f",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -3723,12 +3723,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "8392a01da473",
+          "id": "5a3cb047e3dd",
           "enabled": true,
           "position": {
             "$vec2": [
               -11.492,
-              -1.4
+              -0.74
             ]
           },
           "position_z": 1.8,
@@ -3742,7 +3742,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "4119714b18ed",
+          "id": "c5876044e6e3",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -3774,7 +3774,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "8caaaf2f7b4a",
+          "id": "f5e73f75764f",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -3787,7 +3787,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "a1d1769e6d62",
+          "id": "b80cddd1ace9",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -3928,7 +3928,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "8700a884c281",
+          "id": "76ac8d7aa273",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.48,
@@ -3939,7 +3939,7 @@
       "children": []
     },
     {
-      "id": "45e68100bb00",
+      "id": "21c7dba6c84b",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -3947,12 +3947,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "aa7a78814fcc",
+          "id": "a15d7b2a285a",
           "enabled": true,
           "position": {
             "$vec2": [
               -8.864,
-              -2.0
+              -1.34
             ]
           },
           "position_z": -1.8,
@@ -3966,7 +3966,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "3a91cc3768e2",
+          "id": "9de5bd426686",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -3998,7 +3998,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "a4c97d101b2c",
+          "id": "058dde11e04f",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -4011,7 +4011,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "2144d4aab946",
+          "id": "f9b27f2cbaa7",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -4152,7 +4152,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "4510007fe676",
+          "id": "6744c888fdeb",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.6599999999999997,
@@ -4163,7 +4163,7 @@
       "children": []
     },
     {
-      "id": "69a9c5fda41d",
+      "id": "d3be1c296443",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -4171,12 +4171,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "bde5ac810312",
+          "id": "4c8a0168b2f5",
           "enabled": true,
           "position": {
             "$vec2": [
               -7.136,
-              -2.0
+              -1.34
             ]
           },
           "position_z": 1.8,
@@ -4190,7 +4190,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "393c517941e4",
+          "id": "61d03ce835b0",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -4222,7 +4222,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "dd29e80f653d",
+          "id": "18bcb9a32bde",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -4235,7 +4235,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "beb92ada25d1",
+          "id": "268ea4cee53d",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -4376,7 +4376,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "7da3cc9fc72d",
+          "id": "13de181271b3",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 2.84,
@@ -4387,7 +4387,7 @@
       "children": []
     },
     {
-      "id": "5fd554c425e0",
+      "id": "02c913de4bc5",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -4395,12 +4395,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "c317f288d4d7",
+          "id": "df2c9102c012",
           "enabled": true,
           "position": {
             "$vec2": [
               -4.46,
-              -2.6
+              -1.9400000000000002
             ]
           },
           "position_z": -1.8,
@@ -4414,7 +4414,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "5e8d6fc18751",
+          "id": "f4201a454152",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -4446,7 +4446,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "21f97bb1c9f3",
+          "id": "7f7d7ef36f2b",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -4459,7 +4459,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "c5f9a9660680",
+          "id": "d923cea1f466",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -4600,7 +4600,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "d31c7a6d02bc",
+          "id": "930076fc7a96",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.0199999999999996,
@@ -4611,7 +4611,7 @@
       "children": []
     },
     {
-      "id": "7a1f2ed588c6",
+      "id": "784be15ec6a8",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -4619,12 +4619,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "ca8827f36fd8",
+          "id": "a6de29302586",
           "enabled": true,
           "position": {
             "$vec2": [
               -2.54,
-              -2.6
+              -1.9400000000000002
             ]
           },
           "position_z": 1.8,
@@ -4638,7 +4638,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "8a8a1bb5f7fb",
+          "id": "b8ec0a2472f6",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -4670,7 +4670,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "bf880134cfc3",
+          "id": "1f1cc68e7aa5",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -4683,7 +4683,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "74df15208adc",
+          "id": "0a777d25b241",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -4824,7 +4824,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "770aee6808d5",
+          "id": "4e250abebc6e",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.1999999999999997,
@@ -4835,7 +4835,7 @@
       "children": []
     },
     {
-      "id": "5651be2c19d0",
+      "id": "a2859e3051da",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -4843,12 +4843,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "bad5c7eff20b",
+          "id": "d534ff9c2b9c",
           "enabled": true,
           "position": {
             "$vec2": [
               -0.05600000000000005,
-              -3.2
+              -2.54
             ]
           },
           "position_z": -1.8,
@@ -4862,7 +4862,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "be824c23f0ab",
+          "id": "3558f48a4ad6",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -4894,7 +4894,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "e5793df5e0fc",
+          "id": "8e24574a87a8",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -4907,7 +4907,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "e4740409cb58",
+          "id": "9e435f0666bb",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -5048,7 +5048,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "b26aaa846b62",
+          "id": "49c4dec603ca",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.38,
@@ -5059,7 +5059,7 @@
       "children": []
     },
     {
-      "id": "9193803ccd7a",
+      "id": "e2e0f25e675b",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -5067,12 +5067,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "b4213298a7de",
+          "id": "09be0e8a228c",
           "enabled": true,
           "position": {
             "$vec2": [
               2.056,
-              -3.2
+              -2.54
             ]
           },
           "position_z": 1.8,
@@ -5086,7 +5086,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "4cec0da5c9a7",
+          "id": "de73376633c8",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -5118,7 +5118,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "90bad56a30f5",
+          "id": "4ec72da1f7b5",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -5131,7 +5131,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "a96b44fc556a",
+          "id": "ff92cba416cc",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -5272,7 +5272,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "092a924621c8",
+          "id": "3c7dd16c4a46",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.5599999999999996,
@@ -5283,7 +5283,7 @@
       "children": []
     },
     {
-      "id": "02d350f36426",
+      "id": "e013a9637f81",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -5291,12 +5291,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "38910675c097",
+          "id": "a4a5f5b53bd4",
           "enabled": true,
           "position": {
             "$vec2": [
               5.04,
-              -3.8
+              -3.1399999999999997
             ]
           },
           "position_z": -1.8,
@@ -5310,7 +5310,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "ee3bc6daa011",
+          "id": "1351e09c9c54",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -5342,7 +5342,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "a41b4f2df133",
+          "id": "2863084f6809",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -5355,7 +5355,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "176aba1f4fd8",
+          "id": "b9ec05c80f87",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -5496,7 +5496,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "b92e94d1b000",
+          "id": "610dab2acc7d",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.7399999999999998,
@@ -5507,7 +5507,7 @@
       "children": []
     },
     {
-      "id": "f4bb1e599f3c",
+      "id": "dc103551d97b",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -5515,12 +5515,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "8e78133eedba",
+          "id": "6a63d1cdff0e",
           "enabled": true,
           "position": {
             "$vec2": [
               6.96,
-              -3.8
+              -3.1399999999999997
             ]
           },
           "position_z": 1.8,
@@ -5534,7 +5534,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "a90b5509896e",
+          "id": "35eb8e0fb85f",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -5566,7 +5566,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "1327f29daee7",
+          "id": "8ce2a4b6208b",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -5579,7 +5579,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "1c0c9eb2187d",
+          "id": "4c44b223914e",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -5720,7 +5720,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "bde6ac0e579f",
+          "id": "2e47e2c61f7f",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 3.92,
@@ -5731,7 +5731,7 @@
       "children": []
     },
     {
-      "id": "fe82d37a66e9",
+      "id": "4fcdcc2a0a83",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -5739,12 +5739,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "4a3c7bf4f0fb",
+          "id": "8f185acde952",
           "enabled": true,
           "position": {
             "$vec2": [
               9.8,
-              -4.4
+              -3.7399999999999998
             ]
           },
           "position_z": -1.8,
@@ -5758,7 +5758,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "370cf406b267",
+          "id": "fa91dfb9ffe8",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -5790,7 +5790,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "02bfba48e7ea",
+          "id": "e3a1eb272e65",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -5803,7 +5803,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "4fc3e6bcf9b4",
+          "id": "c7527537a85e",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -5944,7 +5944,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "57ce300eb60b",
+          "id": "4b85b1240059",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 4.1,
@@ -5955,7 +5955,7 @@
       "children": []
     },
     {
-      "id": "1b7e5d2a91aa",
+      "id": "23aef800c14c",
       "name": "Coin",
       "active": true,
       "tag": "Coin",
@@ -5963,12 +5963,12 @@
       "components": [
         {
           "type": "Transform",
-          "id": "27d0b674bcd1",
+          "id": "172fcad5e001",
           "enabled": true,
           "position": {
             "$vec2": [
               12.2,
-              -4.4
+              -3.7399999999999998
             ]
           },
           "position_z": 1.8,
@@ -5982,7 +5982,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "3aaf906472d4",
+          "id": "2dc54e714b17",
           "enabled": true,
           "mesh": "cylinder",
           "color": {
@@ -6014,7 +6014,7 @@
         },
         {
           "type": "CircleCollider",
-          "id": "b06a6c156a5c",
+          "id": "a291ab7592db",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -6027,7 +6027,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "2b77e719ef4f",
+          "id": "063cf6b99f67",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -6168,7 +6168,7 @@
         },
         {
           "type": "Bobbing",
-          "id": "c32acbce6c73",
+          "id": "824d774be3b2",
           "enabled": true,
           "amplitude": 0.09,
           "speed": 4.279999999999999,
@@ -6179,7 +6179,7 @@
       "children": []
     },
     {
-      "id": "688884724ebe",
+      "id": "3980cab6a27c",
       "name": "Spikes",
       "active": true,
       "tag": "Hazard",
@@ -6187,7 +6187,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "8923cbc94539",
+          "id": "78ec56a12d4d",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -6206,7 +6206,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "fd90441aed4f",
+          "id": "f5ff73247944",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -6224,7 +6224,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "3a4acf2c59c8",
+          "id": "605085942883",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -6342,7 +6342,7 @@
       ],
       "children": [
         {
-          "id": "6ae42852a688",
+          "id": "593726d3e012",
           "name": "Spike 1",
           "active": true,
           "tag": "Untagged",
@@ -6350,7 +6350,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "a35cbdb76c53",
+              "id": "a57cc21865fa",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -6369,9 +6369,9 @@
             },
             {
               "type": "MeshRenderer",
-              "id": "761a6a029367",
+              "id": "7260884f9eeb",
               "enabled": true,
-              "mesh": "box",
+              "mesh": "pyramid",
               "color": {
                 "$color": [
                   0.8431372549019608,
@@ -6403,7 +6403,7 @@
           "children": []
         },
         {
-          "id": "0b50d6cb4e10",
+          "id": "86579e562ff6",
           "name": "Spike 2",
           "active": true,
           "tag": "Untagged",
@@ -6411,7 +6411,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "ff1ab31ef77c",
+              "id": "7252e0d72328",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -6430,9 +6430,9 @@
             },
             {
               "type": "MeshRenderer",
-              "id": "ad4823ae108a",
+              "id": "fd97d26b3cbf",
               "enabled": true,
-              "mesh": "box",
+              "mesh": "pyramid",
               "color": {
                 "$color": [
                   0.8431372549019608,
@@ -6464,7 +6464,7 @@
           "children": []
         },
         {
-          "id": "8cb6a3129760",
+          "id": "a7d8f84ee0df",
           "name": "Spike 3",
           "active": true,
           "tag": "Untagged",
@@ -6472,7 +6472,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "23ae16484b6d",
+              "id": "ebf09b0d6824",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -6491,9 +6491,9 @@
             },
             {
               "type": "MeshRenderer",
-              "id": "861aa13817e8",
+              "id": "0eb66bad0a81",
               "enabled": true,
-              "mesh": "box",
+              "mesh": "pyramid",
               "color": {
                 "$color": [
                   0.8431372549019608,
@@ -6527,7 +6527,7 @@
       ]
     },
     {
-      "id": "36f0020e02ba",
+      "id": "8523966bdbba",
       "name": "Spikes",
       "active": true,
       "tag": "Hazard",
@@ -6535,7 +6535,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "38f072ce5c38",
+          "id": "5a026eee65bf",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -6554,7 +6554,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "04a0f13565ac",
+          "id": "3f0bab0e0a09",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -6572,7 +6572,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "481173ad45b3",
+          "id": "c3438b174269",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -6690,7 +6690,7 @@
       ],
       "children": [
         {
-          "id": "938bce78d887",
+          "id": "190cad5fc8c3",
           "name": "Spike 1",
           "active": true,
           "tag": "Untagged",
@@ -6698,7 +6698,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "c8fe5961efa8",
+              "id": "4edb6aa7d233",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -6717,9 +6717,9 @@
             },
             {
               "type": "MeshRenderer",
-              "id": "d934b266fe18",
+              "id": "862a578c985a",
               "enabled": true,
-              "mesh": "box",
+              "mesh": "pyramid",
               "color": {
                 "$color": [
                   0.8431372549019608,
@@ -6751,7 +6751,7 @@
           "children": []
         },
         {
-          "id": "0e4eb4cabfca",
+          "id": "1ad622730e16",
           "name": "Spike 2",
           "active": true,
           "tag": "Untagged",
@@ -6759,7 +6759,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "6e6e05db8087",
+              "id": "b491e406f0cf",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -6778,9 +6778,9 @@
             },
             {
               "type": "MeshRenderer",
-              "id": "befcf084aa2a",
+              "id": "beafd4001677",
               "enabled": true,
-              "mesh": "box",
+              "mesh": "pyramid",
               "color": {
                 "$color": [
                   0.8431372549019608,
@@ -6812,7 +6812,7 @@
           "children": []
         },
         {
-          "id": "7191a6e96e7f",
+          "id": "7791a64c0b2d",
           "name": "Spike 3",
           "active": true,
           "tag": "Untagged",
@@ -6820,7 +6820,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "533f56759754",
+              "id": "df578cf9d226",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -6839,9 +6839,9 @@
             },
             {
               "type": "MeshRenderer",
-              "id": "5d294ab0b077",
+              "id": "d75a9523dd14",
               "enabled": true,
-              "mesh": "box",
+              "mesh": "pyramid",
               "color": {
                 "$color": [
                   0.8431372549019608,
@@ -6875,7 +6875,7 @@
       ]
     },
     {
-      "id": "5685b294ab98",
+      "id": "d43b8f826243",
       "name": "Goal",
       "active": true,
       "tag": "Goal",
@@ -6883,7 +6883,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "6108a8eebe1b",
+          "id": "c042ff348161",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -6902,7 +6902,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "b1fe3800a2f2",
+          "id": "fa47d74f13cb",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -6920,7 +6920,7 @@
         },
         {
           "type": "VisualScript",
-          "id": "4f4986c78468",
+          "id": "1577009ced79",
           "enabled": true,
           "graph": {
             "format": "pebble.graph/1",
@@ -7015,7 +7015,7 @@
       ],
       "children": [
         {
-          "id": "32884a57349a",
+          "id": "cccee4f3c05b",
           "name": "Pole",
           "active": true,
           "tag": "Untagged",
@@ -7023,7 +7023,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "e93c9e419c47",
+              "id": "90e318c29199",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -7042,7 +7042,7 @@
             },
             {
               "type": "MeshRenderer",
-              "id": "90e84129a53b",
+              "id": "d6437127340c",
               "enabled": true,
               "mesh": "box",
               "color": {
@@ -7076,7 +7076,7 @@
           "children": []
         },
         {
-          "id": "a16c786ddaa4",
+          "id": "cb2f4e5ea4a9",
           "name": "Flag",
           "active": true,
           "tag": "Untagged",
@@ -7084,7 +7084,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "d94866436319",
+              "id": "d886cc11796c",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -7103,7 +7103,7 @@
             },
             {
               "type": "MeshRenderer",
-              "id": "481a71907db0",
+              "id": "6d33c89e0188",
               "enabled": true,
               "mesh": "box",
               "color": {
@@ -7139,7 +7139,7 @@
       ]
     },
     {
-      "id": "53b10669e825",
+      "id": "e5595cea5894",
       "name": "Fireflies",
       "active": true,
       "tag": "Untagged",
@@ -7147,7 +7147,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "1b939a7785f2",
+          "id": "e088f775df14",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -7166,7 +7166,7 @@
         },
         {
           "type": "ParticleEmitter",
-          "id": "c67a3be248cb",
+          "id": "d2eb418f584b",
           "enabled": true,
           "texture": "assets/particle.png",
           "emitting": true,
@@ -7211,7 +7211,7 @@
       "children": []
     },
     {
-      "id": "3f07b96c47c2",
+      "id": "dabd4fd31056",
       "name": "HUD",
       "active": true,
       "tag": "Untagged",
@@ -7219,7 +7219,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "7e3b96cf9647",
+          "id": "532c73eac2dd",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -7238,7 +7238,7 @@
         },
         {
           "type": "Canvas",
-          "id": "c6fcb1e555d3",
+          "id": "fa5e49e6507e",
           "enabled": true,
           "reference": {
             "$vec2": [
@@ -7253,7 +7253,7 @@
       ],
       "children": [
         {
-          "id": "2b842f379b82",
+          "id": "c413be3eba40",
           "name": "Score Text",
           "active": true,
           "tag": "Untagged",
@@ -7261,7 +7261,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "fece36b60b97",
+              "id": "d06a7ac462b7",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -7280,7 +7280,7 @@
             },
             {
               "type": "UIText",
-              "id": "c1f47889fb40",
+              "id": "02137d338a35",
               "enabled": true,
               "anchor": "top_left",
               "offset": {
@@ -7319,7 +7319,7 @@
           "children": []
         },
         {
-          "id": "37b5d80ccc42",
+          "id": "d9d1a9a4a5ea",
           "name": "Crosshair",
           "active": true,
           "tag": "Untagged",
@@ -7327,7 +7327,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "8f0916913885",
+              "id": "9766ab33359b",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -7346,7 +7346,7 @@
             },
             {
               "type": "UIPanel",
-              "id": "7e2181e594df",
+              "id": "83afdfc1a1a1",
               "enabled": true,
               "anchor": "center",
               "offset": {
@@ -7387,7 +7387,7 @@
           "children": []
         },
         {
-          "id": "41e2f6b25234",
+          "id": "847f11529f7a",
           "name": "Hint Text",
           "active": true,
           "tag": "Untagged",
@@ -7395,7 +7395,7 @@
           "components": [
             {
               "type": "Transform",
-              "id": "920dc1234c9e",
+              "id": "79f4b8ed5cba",
               "enabled": true,
               "position": {
                 "$vec2": [
@@ -7414,7 +7414,7 @@
             },
             {
               "type": "UIText",
-              "id": "dfb318da6556",
+              "id": "0d6909b8b25c",
               "enabled": true,
               "anchor": "bottom_left",
               "offset": {

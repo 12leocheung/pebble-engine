@@ -370,7 +370,7 @@ the level with ``walk_half_depth``.
 
 import math
 
-from pebble import Behaviour, RigidBody, Vec2
+from pebble import Behaviour, MeshRenderer, RigidBody, Vec2
 
 
 class Player3D(Behaviour):
@@ -383,8 +383,24 @@ class Player3D(Behaviour):
 
     def start(self):
         self.body = self.get_component(RigidBody)
+        self.model = None
+        for child in self.game_object.children:
+            if child.name == "Model":
+                self.model = child
+        self.facing = 1
         self.start_position = self.position.copy()
         self.coyote = 0.0
+
+    def face(self, direction):
+        """Turn the modelled body to face the way it is walking."""
+        if self.model is None or direction == self.facing:
+            return
+        self.facing = direction
+        for child in self.model.children:
+            child.transform.position.x = abs(child.transform.position.x) * direction
+            mesh = child.get_component(MeshRenderer)
+            if mesh is not None:
+                mesh.yaw = 0.0 if direction > 0 else 180.0
 
     def update(self, dt):
         if self.body is None:
@@ -409,6 +425,8 @@ class Player3D(Behaviour):
         self.body.velocity.x = wish_x * speed
         if self.body.velocity.x:
             self.body.sleeping = False
+        if abs(wish_x) > 0.05:
+            self.face(1 if wish_x > 0 else -1)
 
         if wish_z:
             limit = max(0.0, self.values["walk_half_depth"])
@@ -1114,7 +1132,9 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         ("Deck F", 11.0, 5.0, -3.4, "#88a8c5"),
     )
     for name, x, width, top, shade in decks:
-        block(name, Vec2(x, top + 0.25), Vec2(width, 0.5), 9.0, shade, -2, solid=True)
+        # Each deck is a solid terrace from the ground up to its own top, so the
+        # staircase has real walls instead of slabs floating in mid-air.
+        block(name, Vec2(x, top * 0.5), Vec2(width, -top), 9.0, shade, -2, solid=True)
         # A lighter inset top breaks each slab into a readable surface.
         inlay = block(f"{name} Surface", Vec2(x, top - 0.02), Vec2(width - 0.6, 0.04),
                       8.2, "#86a7c6", -1)
@@ -1258,7 +1278,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     for _name, x, width, top, _shade in decks:
         for offset, z in ((-width * 0.24, -1.8), (width * 0.24, 1.8)):
             coin = scene.create_object("Coin")
-            coin.transform.position = Vec2(x + offset, top - 1.0)
+            coin.transform.position = Vec2(x + offset, top - 0.34)
             coin.transform.position_z = z
             coin.tag = "Coin"
             # A thin cylinder turned to stand upright: a real coin, not a sprite.
@@ -1289,7 +1309,9 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         for index, offset in enumerate((-0.3, 0.0, 0.3)):
             tooth = part(spike, f"Spike {index + 1}", Vec2(offset, 0.0),
                          Vec2(0.28, 0.36), 0.28, "#d7e6f5", yaw=45.0)
-            tooth.get_component(MeshRenderer).shadow = False
+            tooth_mesh = tooth.get_component(MeshRenderer)
+            tooth_mesh.mesh = "pyramid"
+            tooth_mesh.shadow = False
         collider = spike.add_component(BoxCollider)
         collider.size = Vec2(0.6, 0.26)
         collider.is_trigger = True
