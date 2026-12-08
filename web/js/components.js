@@ -122,7 +122,6 @@ export class SpriteRenderer extends Component {
     { name: "sorting_layer", kind: "int", label: "Sorting Layer" },
     { name: "order", kind: "int", label: "Order in Layer" },
     { name: "pixel_art", kind: "bool", label: "Pixel Art" },
-    { name: "billboard", kind: "bool", label: "Billboard" },
     { name: "draw_mode", kind: "enum", label: "Draw Mode", options: ["simple", "sliced", "tiled"] },
     { name: "slice_border", kind: "int", label: "9-Slice Border", min: 0, max: 512 },
     { name: "visible", kind: "bool", label: "Visible" },
@@ -139,7 +138,6 @@ export class SpriteRenderer extends Component {
     this.sorting_layer = 0;
     this.order = 0;
     this.pixel_art = true;
-    this.billboard = false;
     this.draw_mode = "simple";
     this.slice_border = 8;
     this.visible = true;
@@ -332,6 +330,8 @@ export class MeshRenderer extends Component {
     { name: "depth", kind: "float", label: "Depth (Z)", min: 0.02, max: 400, step: 0.05 },
     { name: "segments", kind: "int", label: "Segments", min: 3, max: 48 },
     { name: "yaw", kind: "float", label: "Yaw", step: 1, suffix: "°" },
+    { name: "pitch", kind: "float", label: "Pitch", step: 1, suffix: "°" },
+    { name: "roll", kind: "float", label: "Roll", step: 1, suffix: "°" },
     { name: "shaded", kind: "bool", label: "Shaded" },
     { name: "outline", kind: "bool", label: "Outline" },
     { name: "shadow", kind: "bool", label: "Shadow" },
@@ -349,6 +349,8 @@ export class MeshRenderer extends Component {
     this.depth = 1;
     this.segments = 16;
     this.yaw = 0;
+    this.pitch = 0;
+    this.roll = 0;
     this.shaded = true;
     this.outline = true;
     this.shadow = true;

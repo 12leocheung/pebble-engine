@@ -2,16 +2,20 @@
 
 Scenes carry a ``render_mode``.  In ``"2d"`` mode everything uses the
 orthographic renderer in :mod:`pebble.render2d`.  In ``"3d"`` mode the same
-components are drawn through a perspective camera:
+components are drawn through a real perspective camera:
 
-* objects keep their normal XY position and add ``position_z`` (depth),
-* sprites are flat cards in the XY plane: their four corners are projected, so
-  a pitched camera sees them recede and skew like a sprite standing inside a
-  diorama (with pitch and yaw at 0 the result is pixel-identical to 2D),
-* shapes and tilemaps use the same projected-quad maths, while text and
-  particles are camera-facing billboards (labels and particles stay readable),
-* items are drawn far-to-near, with ``sorting_layer`` still available for
-  forced overlays.
+* every primitive — mesh face, sprite, shape, tilemap, text, particle — is
+  projected to the screen and tagged with its distance from the camera,
+* at the end of the frame that queue is sorted far-to-near inside each
+  ``sorting_layer``, so geometry and sprites occlude each other correctly,
+* meshes are solid, back-face culled and flat-shaded by the scene's
+  directional light, with contact shadows and rotation on all three axes
+  (``yaw``, ``pitch``, ``roll``),
+* sprites and shapes are camera-facing billboards and the background is a soft
+  sky gradient, which is what makes an orbiting camera read as 3D rather than
+  as a table of cut-out cards,
+* clipping against the near plane keeps geometry attached to the screen when
+  the camera moves into it.
 
 Physics remains 2D on the XY plane; Z is a rendering/depth axis.
 """
@@ -22,8 +26,8 @@ import math
 from typing import List, Optional, Sequence, Tuple
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import (QBrush, QPainter, QPen, QPixmap, QPolygonF,
-                           QRadialGradient, QTransform)
+from PySide6.QtGui import (QBrush, QLinearGradient, QPainter, QPen, QPixmap,
+                           QPolygonF, QRadialGradient, QTransform)
 
 from .components import ParticleEmitter, TextRenderer, Tilemap
 from .constants import PIXELS_PER_UNIT
@@ -350,7 +354,20 @@ class Light3D:
 
 
 class Renderer3D:
-    """Draws scene components in screen space through a :class:`Camera3D`."""
+    """Draws a scene through a :class:`Camera3D` with a depth-sorted pipeline.
+
+    Every visible thing — mesh faces, sprites, shapes, tilemaps, text and
+    particles — is projected into screen space, tagged with its distance from
+    the camera and pushed into one queue.  At the end of the frame the queue is
+    sorted far-to-near (inside each sorting layer) and painted, so boxes,
+    characters and effects occlude each other in the right order instead of
+    every object being drawn in a single flat pass.
+
+    Sprites and shapes are camera-facing billboards, the way a 3D engine shows
+    sprite art: they stay readable from every angle and never collapse to a
+    line when the camera orbits edge-on.  Meshes are solid, back-face culled and
+    flat-shaded by the scene's directional light.
+    """
 
     def __init__(self, assets=None):
         self.assets = assets
@@ -359,6 +376,8 @@ class Renderer3D:
         self.viewport_size = (1280.0, 720.0)
         self.painter: Optional[QPainter] = None
         self.draw_calls = 0
+        self._queue: List[tuple] = []
+        self._sequence = 0
         self._flip_cache = {}
 
     # -- frame ---------------------------------------------------------------
@@ -368,17 +387,45 @@ class Renderer3D:
         self.viewport_size = (float(viewport_size[0]), float(viewport_size[1]))
         self.camera = camera
         self.draw_calls = 0
+        self._queue = []
+        self._sequence = 0
         painter.save()
         painter.setRenderHint(QPainter.Antialiasing, True)
         painter.setRenderHint(QPainter.SmoothPixmapTransform, False)
         if clear:
-            painter.fillRect(QRectF(0, 0, self.viewport_size[0], self.viewport_size[1]),
-                             _qcolor(camera.background))
+            self._paint_sky(painter)
 
     def end(self) -> None:
-        if self.painter is not None:
-            self.painter.restore()
+        painter = self.painter
+        if painter is None:
+            return
+        self._queue.sort(key=lambda item: item[:3])
+        for _layer, _depth, _sequence, draw in self._queue:
+            try:
+                draw(painter)
+            except Exception:
+                continue
+        self._queue = []
+        painter.restore()
         self.painter = None
+
+    def _paint_sky(self, painter: QPainter) -> None:
+        """A soft vertical gradient behind the scene, so 3D reads as open space."""
+        width, height = self.viewport_size
+        base = self.camera.background
+        top = Color(base.r * 0.35, base.g * 0.42, base.b * 0.58, 1.0)
+        horizon = Color(clamp(base.r * 1.45 + 0.03, 0.0, 1.0),
+                        clamp(base.g * 1.45 + 0.03, 0.0, 1.0),
+                        clamp(base.b * 1.35 + 0.04, 0.0, 1.0), 1.0)
+        gradient = QLinearGradient(0.0, 0.0, 0.0, height)
+        gradient.setColorAt(0.0, _qcolor(top))
+        gradient.setColorAt(0.62, _qcolor(base))
+        gradient.setColorAt(1.0, _qcolor(horizon))
+        painter.fillRect(QRectF(0.0, 0.0, width, height), QBrush(gradient))
+
+    def _submit(self, depth: float, layer: int, draw) -> None:
+        self._queue.append((int(layer), -float(depth), self._sequence, draw))
+        self._sequence += 1
 
     # -- helpers -------------------------------------------------------------
     def depth_of(self, position: Vec3) -> Optional[float]:
@@ -407,12 +454,11 @@ class Renderer3D:
         painter.fillRect(rect, _qcolor(Color(color.r, color.g, color.b, 1.0), 1.0))
         painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
 
-    def _project_polygon(self, points: Sequence[Vec3]) -> Optional[List[QPointF]]:
-        """Project a world-space polygon, clipping it against the near plane.
+    def _project_polygon(self, points: Sequence[Vec3]):
+        """Project a world polygon, clipping it against the near plane.
 
-        Cards are skipped when a corner crosses the near plane because a quad
-        homography cannot express the clipped shape; a polygon can simply be
-        cut, so meshes stay glued to the screen as the camera moves into them.
+        Returns ``(screen_points, depth)`` or ``None``.  The depth is the mean
+        camera-space Z of the clipped polygon, which is what the queue sorts by.
         """
         camera = self.camera
         if len(points) < 3:
@@ -440,33 +486,72 @@ class Renderer3D:
                 clipped.append(current)
         if len(clipped) < 3:
             return None
-        result: List[QPointF] = []
+        depth = sum(point[2] for point in clipped) / len(clipped)
         orthographic = camera.projection == "orthographic"
         center = camera.center
-        for x, y, depth in clipped:
+        screen: List[QPointF] = []
+        for x, y, z in clipped:
             if orthographic:
-                result.append(QPointF(center.x + x * camera.ortho_scale,
+                screen.append(QPointF(center.x + x * camera.ortho_scale,
                                       center.y - y * camera.ortho_scale))
             else:
-                result.append(QPointF(center.x + x / depth * camera.focal,
-                                      center.y - y / depth * camera.focal))
-        return result
+                screen.append(QPointF(center.x + x / z * camera.focal,
+                                      center.y - y / z * camera.focal))
+        return screen, depth
+
+    @staticmethod
+    def _face_center(corners: Sequence[Vec3]) -> Vec3:
+        count = float(len(corners)) or 1.0
+        return Vec3(sum(point.x for point in corners) / count,
+                    sum(point.y for point in corners) / count,
+                    sum(point.z for point in corners) / count)
+
+    @staticmethod
+    def _paint_polygon(painter: QPainter, screen: List[QPointF], color: Color,
+                       outline: Optional[Color] = None) -> None:
+        polygon = QPolygonF(screen)
+        # A hairline of the fill colour closes the antialiasing seams between
+        # neighbouring faces, which otherwise show the sky through a box.
+        edge = QPen(_qcolor(color))
+        edge.setWidthF(0.9)
+        edge.setJoinStyle(Qt.RoundJoin)
+        painter.save()
+        painter.setPen(edge)
+        painter.setBrush(QBrush(_qcolor(color)))
+        painter.drawPolygon(polygon)
+        if outline is not None:
+            pen = QPen(_qcolor(outline))
+            pen.setWidthF(1.1)
+            pen.setJoinStyle(Qt.RoundJoin)
+            painter.setPen(pen)
+            painter.setBrush(Qt.NoBrush)
+            painter.drawPolygon(polygon)
+        painter.restore()
 
     # -- meshes --------------------------------------------------------------
-    def _mesh_space(self, comp):
-        """Shared local space of a mesh: yaw turn, world placement, half extents."""
+    def mesh_space(self, comp):
+        """Local space of a mesh: placement, orientation and half extents."""
         transform = comp.transform
-        scale = transform.world_scale
-        half_w = max(0.005, abs(comp.size.x * scale.x) * 0.5)
-        half_h = max(0.005, abs(comp.size.y * scale.y) * 0.5)
+        half_w = max(0.005, abs(comp.size.x) * 0.5)
+        half_h = max(0.005, abs(comp.size.y) * 0.5)
         half_d = max(0.005, abs(float(comp.depth))) * 0.5
         yaw = math.radians(float(comp.yaw))
-        cos_yaw, sin_yaw = math.cos(yaw), math.sin(yaw)
+        pitch = math.radians(float(getattr(comp, "pitch", 0.0) or 0.0))
+        roll = math.radians(float(getattr(comp, "roll", 0.0) or 0.0))
+        cos_y, sin_y = math.cos(yaw), math.sin(yaw)
+        cos_p, sin_p = math.cos(pitch), math.sin(pitch)
+        cos_r, sin_r = math.cos(roll), math.sin(roll)
         matrix = transform.world_matrix()
         base_z = transform.world_z
 
-        def turn(x: float, y: float, z: float) -> Tuple[float, float, float]:
-            return (x * cos_yaw + z * sin_yaw, y, -x * sin_yaw + z * cos_yaw)
+        def turn(x: float, y: float, z: float):
+            if roll:
+                x, y = x * cos_r - y * sin_r, x * sin_r + y * cos_r
+            if pitch:
+                y, z = y * cos_p - z * sin_p, y * sin_p + z * cos_p
+            if yaw:
+                x, z = x * cos_y + z * sin_y, -x * sin_y + z * cos_y
+            return (x, y, z)
 
         def place(x: float, y: float, z: float) -> Vec3:
             world = mat_apply(matrix, Vec2(x, y))
@@ -481,12 +566,7 @@ class Renderer3D:
                 for index in range(segments)]
 
     def _cylinder_faces(self, comp, turn, place, half_w, half_h, half_d):
-        """An upright column: ``segments`` side quads plus a cap at each end.
-
-        The axis runs along Y, so a cylinder stands on the ground like a pillar
-        or a barrel.  Width and depth set the ellipse radii, so a square
-        footprint is a true round column and a narrow one is an oval.
-        """
+        """An upright column: ``segments`` side quads plus a cap at each end."""
         segments = max(3, min(48, int(getattr(comp, "segments", 16) or 16)))
         ring = self._ring(half_w, half_d, segments)
         faces = []
@@ -506,11 +586,7 @@ class Renderer3D:
         return faces
 
     def _wedge_faces(self, turn, place, half_w, half_h, half_d):
-        """A ramp: a triangular prism whose slope climbs towards local -X.
-
-        -X is up and to the left on screen, so the slope faces up and right;
-        set yaw 180 to turn a ramp around when a level needs it the other way.
-        """
+        """A ramp: a triangular prism whose slope climbs towards local -X."""
         length = math.hypot(half_w, half_h) or 1.0
         slope_x, slope_y = half_h / length, -half_w / length
         return [
@@ -545,14 +621,8 @@ class Renderer3D:
         ]
 
     def mesh_faces(self, comp) -> List[Tuple[Vec3, List[Vec3]]]:
-        """World-space faces of a :class:`MeshRenderer`, as (normal, corners).
-
-        A box is six quads around the object's origin, a floor is one horizontal
-        quad, a cylinder is a ring of side quads plus two caps and a wedge is a
-        five-sided ramp.  ``yaw`` turns the mesh around its own vertical axis,
-        which is what lets a pitched camera see two sides of the same shape.
-        """
-        turn, place, half_w, half_h, half_d = self._mesh_space(comp)
+        """World-space faces of a :class:`MeshRenderer`, as (normal, corners)."""
+        turn, place, half_w, half_h, half_d = self.mesh_space(comp)
 
         if comp.mesh == "cylinder":
             return self._cylinder_faces(comp, turn, place, half_w, half_h, half_d)
@@ -563,7 +633,7 @@ class Renderer3D:
         if comp.mesh == "floor":
             corners = [turn(-half_w, 0.0, -half_d), turn(half_w, 0.0, -half_d),
                        turn(half_w, 0.0, half_d), turn(-half_w, 0.0, half_d)]
-            return [(Vec3(0.0, -1.0, 0.0), [place(*corner) for corner in corners])]
+            return [(Vec3(*turn(0.0, -1.0, 0.0)), [place(*corner) for corner in corners])]
 
         specs = (
             ((0.0, 0.0, -1.0), ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1))),
@@ -582,16 +652,10 @@ class Renderer3D:
         return faces
 
     def shadow_polygon(self, comp) -> Optional[List[Vec3]]:
-        """World-space contact shadow of a mesh, or ``None`` when it has none.
-
-        The silhouette is projected along the light onto the plane the mesh's
-        base sits on, so a tall block smears further than a flat one and the
-        shadow always lands on the surface the block stands on rather than
-        floating in the air.
-        """
+        """World-space contact shadow of a mesh, or ``None`` when it has none."""
         if comp.mesh == "floor" or not getattr(comp, "shadow", True):
             return None
-        turn, place, half_w, half_h, half_d = self._mesh_space(comp)
+        turn, place, half_w, half_h, half_d = self.mesh_space(comp)
         corners = [place(*turn(sx * half_w, sy * half_h, sz * half_d))
                    for sx in (-1.0, 1.0) for sy in (-1.0, 1.0) for sz in (-1.0, 1.0)]
         base_y = max(point.y for point in corners)
@@ -606,14 +670,11 @@ class Renderer3D:
             return None
         return [Vec3(x, base_y, z) for x, z in hull]
 
-    def _draw_shadow(self, comp, points: Sequence[Vec3]) -> None:
-        """Fill a soft radial shadow inside the projected silhouette."""
-        painter = self.painter
-        if painter is None:
+    def _submit_shadow(self, comp, points: Sequence[Vec3]) -> None:
+        projected = self._project_polygon(points)
+        if projected is None:
             return
-        screen = self._project_polygon(points)
-        if screen is None or len(screen) < 3:
-            return
+        screen, depth = projected
         strength = clamp(float(getattr(comp, "shadow_strength", 0.45)), 0.0, 1.0)
         alpha = strength * comp.color.a
         if alpha <= 0.01:
@@ -631,174 +692,85 @@ class Renderer3D:
         gradient.setColorAt(0.0, _qcolor(dark, alpha))
         gradient.setColorAt(0.6, _qcolor(dark, alpha * 0.55))
         gradient.setColorAt(1.0, _qcolor(dark, 0.0))
-        painter.save()
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(QBrush(gradient))
-        painter.drawPolygon(QPolygonF(screen))
-        painter.restore()
-        self.draw_calls += 1
 
-    @staticmethod
-    def _face_center(corners: Sequence[Vec3]) -> Vec3:
-        count = float(len(corners)) or 1.0
-        return Vec3(sum(point.x for point in corners) / count,
-                    sum(point.y for point in corners) / count,
-                    sum(point.z for point in corners) / count)
+        def paint(painter: QPainter) -> None:
+            painter.save()
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(QBrush(gradient))
+            painter.drawPolygon(QPolygonF(screen))
+            painter.restore()
+            self.draw_calls += 1
+
+        # Ties with the floor it lies on go to the shadow, not the floor.
+        self._submit(depth * 0.999, int(getattr(comp, "sorting_layer", 0)), paint)
 
     def draw_mesh_component(self, comp) -> None:
-        """Draw a solid primitive with back-face culling and flat shading."""
-        painter = self.painter
-        if painter is None:
+        """Queue a solid primitive, back-face culled and flat shaded."""
+        if not comp.visible:
             return
         silhouette = self.shadow_polygon(comp)
         if silhouette is not None:
-            self._draw_shadow(comp, silhouette)
+            self._submit_shadow(comp, silhouette)
         eye = self.camera.eye
-        visible = []
+        layer = int(getattr(comp, "sorting_layer", 0))
+        edge = Color(0.04, 0.05, 0.08, comp.color.a)
         for normal, corners in self.mesh_faces(comp):
             to_face = self._face_center(corners) - eye
             if normal.dot(to_face) >= -1e-4:
                 continue  # facing away from the camera
-            visible.append((to_face.length(), normal, corners))
-        visible.sort(key=lambda face: -face[0])
-        edge = Color(0.04, 0.05, 0.08, comp.color.a)
-        for _distance, normal, corners in visible:
-            screen = self._project_polygon(corners)
-            if screen is None:
+            projected = self._project_polygon(corners)
+            if projected is None:
                 continue
+            screen, depth = projected
             color = self.light.shade(comp.color, normal) if comp.shaded else comp.color
-            polygon = QPolygonF(screen)
-            painter.save()
-            painter.setPen(Qt.NoPen)
-            painter.setBrush(QBrush(_qcolor(color)))
-            painter.drawPolygon(polygon)
-            if comp.outline:
-                pen = QPen(_qcolor(color.lerp(edge, 0.55)))
-                pen.setWidthF(1.1)
-                pen.setJoinStyle(Qt.RoundJoin)
-                painter.setPen(pen)
-                painter.setBrush(Qt.NoBrush)
-                painter.drawPolygon(polygon)
-            painter.restore()
-            self.draw_calls += 1
+            outline = color.lerp(edge, 0.55) if comp.outline else None
+            self._submit(depth, layer,
+                         lambda painter, s=screen, c=color, o=outline:
+                         self._paint_mesh_face(painter, s, c, o))
 
-    # -- sprites -------------------------------------------------------------
-    def draw_sprite(
-        self,
-        sprite: str,
-        position: Vec3,
-        size: Vec2,
-        rotation: float = 0.0,
-        color: Color = None,
-        flip_x: bool = False,
-        flip_y: bool = False,
-        pivot: Vec2 = None,
-        smoothing: bool = False,
-        opacity: float = 1.0,
-        billboard: bool = False,
-    ) -> None:
-        """Draw a sprite as a flat card in world space (or a camera-facing billboard).
+    def _paint_mesh_face(self, painter: QPainter, screen, color: Color,
+                         outline: Optional[Color]) -> None:
+        self._paint_polygon(painter, screen, color, outline)
+        self.draw_calls += 1
 
-        Cards are what make 3D read as 3D: a pitched camera sees them recede and
-        skew, exactly like a sprite standing up inside a diorama.  Billboards are
-        used for particles, which should always face the viewer.
-        """
-        painter = self.painter
-        if painter is None or not sprite or self.assets is None:
-            return
-        pixmap = self.assets.texture(sprite)
-        if pixmap.isNull():
-            return
-        tint = color or Color.white()
-        pivot = pivot or Vec2(0.5, 0.5)
-        if billboard:
-            if self._draw_billboard(pixmap, position, size, rotation, tint,
-                                    flip_x, flip_y, pivot, smoothing, opacity):
-                self.draw_calls += 1
-            return
-        if self._draw_card(pixmap, position, size, rotation, tint,
-                           flip_x, flip_y, pivot, smoothing, opacity):
-            self.draw_calls += 1
-
-    def _draw_billboard(self, pixmap: QPixmap, position: Vec3, size: Vec2,
-                        rotation: float, color: Color, flip_x: bool, flip_y: bool,
-                        pivot: Vec2, smoothing: bool, opacity: float) -> bool:
-        painter = self.painter
-        projected = self.camera.project(position)
-        if painter is None or projected is None:
-            return False
-        screen_x, screen_y, depth = projected
-        ppu = self.camera.pixels_per_unit(depth)
-        width = size.x * ppu
-        height = size.y * ppu
-        if width < 0.6 or height < 0.6:
-            return False
-        view_w, view_h = self.viewport_size
-        if (screen_x + width * 0.5 < -16 or screen_x - width * 0.5 > view_w + 16 or
-                screen_y + height * 0.5 < -16 or screen_y - height * 0.5 > view_h + 16):
-            return False
-        pixmap = self._flipped(pixmap, flip_x, flip_y)
-        painter.save()
-        painter.translate(screen_x, screen_y)
-        if rotation:
-            painter.rotate(rotation)
-        painter.setRenderHint(QPainter.SmoothPixmapTransform, bool(smoothing))
-        painter.setOpacity(clamp(color.a * opacity, 0.0, 1.0))
-        rect = QRectF(-width * pivot.x, -height * pivot.y, width, height)
-        painter.drawPixmap(rect, pixmap, QRectF(0, 0, pixmap.width(), pixmap.height()))
-        if self._is_tinted(color):
-            self._paint_tinted(painter, rect, color)
-        painter.restore()
-        return True
-
-    def _project_card_corners(self, position: Vec3, size: Vec2, rotation: float,
-                              pivot: Vec2):
-        """Project the four corners of a flat XY card, or ``None`` if unusable."""
+    # -- billboards ----------------------------------------------------------
+    def _billboard_axes(self, rotation: float):
+        """Screen-space right/down vectors for a camera-facing quad."""
+        camera = self.camera
         radians = math.radians(rotation)
         cos_a, sin_a = math.cos(radians), math.sin(radians)
-        local = (
-            Vec2(-size.x * pivot.x, -size.y * pivot.y),
-            Vec2(size.x * (1.0 - pivot.x), -size.y * pivot.y),
-            Vec2(size.x * (1.0 - pivot.x), size.y * (1.0 - pivot.y)),
-            Vec2(-size.x * pivot.x, size.y * (1.0 - pivot.y)),
-        )
+        axis_x = camera.right * cos_a - camera.up * sin_a
+        axis_y = camera.right * (-sin_a) - camera.up * cos_a
+        return axis_x, axis_y
+
+    def _billboard_quad(self, position: Vec3, size: Vec2, rotation: float,
+                        pivot: Vec2) -> Optional[List[QPointF]]:
+        """Corners of a camera-facing quad, or ``None`` if it crosses the camera."""
+        axis_x, axis_y = self._billboard_axes(rotation)
+        left = -size.x * pivot.x
+        top = -size.y * pivot.y
+        local = ((left, top), (left + size.x, top),
+                 (left + size.x, top + size.y), (left, top + size.y))
         corners = []
-        for point in local:
-            world_x = position.x + point.x * cos_a - point.y * sin_a
-            world_y = position.y + point.x * sin_a + point.y * cos_a
-            projected = self.camera.project(Vec3(world_x, world_y, position.z))
+        for x, y in local:
+            world = position + axis_x * x + axis_y * y
+            projected = self.camera.project(world)
             if projected is None:
-                return None  # crosses the near plane; skip rather than smear
+                return None
             corners.append(QPointF(projected[0], projected[1]))
-        view_w, view_h = self.viewport_size
-        xs = [point.x() for point in corners]
-        ys = [point.y() for point in corners]
-        if (max(xs) < -16 or min(xs) > view_w + 16 or
-                max(ys) < -16 or min(ys) > view_h + 16):
-            return None
         return corners
 
-    def _card_frame(self, position: Vec3, size: Vec2, rotation: float, pivot: Vec2,
-                    source_w: float, source_h: float):
-        """Transform mapping a ``source_w x source_h`` rect onto the projected card."""
-        if source_w <= 0.01 or source_h <= 0.01:
-            return None
-        corners = self._project_card_corners(position, size, rotation, pivot)
-        if corners is None:
-            return None
+    def _texture_quad(self, pixmap: QPixmap, corners: List[QPointF], source_w: float,
+                      source_h: float, color: Color, opacity: float,
+                      smoothing: bool) -> None:
+        painter = self.painter
+        if painter is None:
+            return
         source = QPolygonF([QPointF(0, 0), QPointF(source_w, 0),
                             QPointF(source_w, source_h), QPointF(0, source_h)])
-        return quad_transform(source, QPolygonF(corners))
-
-    def _draw_card(self, pixmap: QPixmap, position: Vec3, size: Vec2,
-                   rotation: float, color: Color, flip_x: bool, flip_y: bool,
-                   pivot: Vec2, smoothing: bool, opacity: float) -> bool:
-        painter = self.painter
-        source_w, source_h = pixmap.width(), pixmap.height()
-        frame = self._card_frame(position, size, rotation, pivot, source_w, source_h)
-        if painter is None or frame is None:
-            return False
-        pixmap = self._flipped(pixmap, flip_x, flip_y)
+        frame = quad_transform(source, QPolygonF(corners))
+        if frame is None:
+            return
         painter.save()
         painter.setRenderHint(QPainter.SmoothPixmapTransform, bool(smoothing))
         painter.setTransform(frame, True)
@@ -808,217 +780,164 @@ class Renderer3D:
         if self._is_tinted(color):
             self._paint_tinted(painter, target, color)
         painter.restore()
-        return True
+        self.draw_calls += 1
+
+    def draw_sprite(self, sprite: str, position: Vec3, size: Vec2,
+                    rotation: float = 0.0, color: Color = None,
+                    flip_x: bool = False, flip_y: bool = False,
+                    pivot: Vec2 = None, smoothing: bool = False,
+                    opacity: float = 1.0, billboard: bool = True) -> None:
+        """Queue a sprite as a camera-facing billboard in world space."""
+        if not sprite or self.assets is None:
+            return
+        pixmap = self.assets.texture(sprite)
+        if pixmap.isNull():
+            return
+        tint = color or Color.white()
+        pivot = pivot or Vec2(0.5, 0.5)
+        corners = self._billboard_quad(position, size, rotation, pivot)
+        if corners is None:
+            return
+        projected = self.camera.project(position)
+        depth = projected[2] if projected is not None else 1.0
+        pixmap = self._flipped(pixmap, flip_x, flip_y)
+        self._submit(depth, 0,
+                     lambda painter, p=pixmap, c=corners, t=tint,
+                     w=pixmap.width(), h=pixmap.height(), o=opacity,
+                     s=smoothing: self._texture_quad(p, c, w, h, t, o, s))
 
     def draw_sprite_component(self, comp, assets=None) -> None:
         assets = assets or self.assets
-        if assets is None or not comp.sprite:
+        if assets is None or not comp.sprite or not comp.visible:
             return
         world = comp.transform.world_position
         position = Vec3(world.x, world.y, comp.transform.world_z)
         size = comp.world_size(assets)
         scale = comp.transform.world_scale
         size = Vec2(size.x * abs(scale.x), size.y * abs(scale.y))
-        rotation = comp.transform.world_rotation
-        if getattr(comp, "billboard", False):
-            # Edge-on cards vanish when the camera looks along the play plane,
-            # which is exactly what a first-person view does, so billboards
-            # always turn to face the viewer.
-            self.draw_sprite(
-                comp.sprite, position, size, rotation, comp.color,
-                comp.flip_x, comp.flip_y, comp.pivot,
-                smoothing=not comp.pixel_art, billboard=True,
-            )
-        elif comp.draw_mode == "sliced" and comp.slice_border > 0:
-            self._draw_sliced(comp, position, size, rotation)
-        elif comp.draw_mode == "tiled":
-            self._draw_tiled(comp, position, size, rotation)
-        else:
-            self.draw_sprite(
-                comp.sprite, position, size, rotation, comp.color,
-                comp.flip_x, comp.flip_y, comp.pivot,
-                smoothing=not comp.pixel_art,
-            )
-
-    def _draw_sliced(self, comp, position: Vec3, size: Vec2, rotation: float) -> None:
-        painter = self.painter
-        assets = self.assets
-        if painter is None or assets is None:
-            return
         pixmap = assets.texture(comp.sprite)
         if pixmap.isNull():
             return
-        source_w, source_h = pixmap.width(), pixmap.height()
-        frame = self._card_frame(position, size, rotation, comp.pivot,
-                                 source_w, source_h)
-        if frame is None:
+        tint = comp.color
+        pivot = comp.pivot
+        corners = self._billboard_quad(position, size, comp.transform.world_rotation, pivot)
+        if corners is None:
             return
-        border = max(1, min(int(comp.slice_border), source_w // 2, source_h // 2))
-        parts = [
-            (0, 0, border, border), (border, 0, source_w - border * 2, border),
-            (source_w - border, 0, border, border),
-            (0, border, border, source_h - border * 2),
-            (border, border, source_w - border * 2, source_h - border * 2),
-            (source_w - border, border, border, source_h - border * 2),
-            (0, source_h - border, border, border),
-            (border, source_h - border, source_w - border * 2, border),
-            (source_w - border, source_h - border, border, border),
-        ]
-        painter.save()
-        painter.setTransform(frame, True)
-        painter.setClipRect(QRectF(0, 0, source_w, source_h))
-        painter.setOpacity(clamp(comp.color.a, 0.0, 1.0))
-        for x0, y0, w0, h0 in parts:
-            if w0 <= 0 or h0 <= 0:
-                continue
-            painter.drawPixmap(QRectF(x0, y0, w0, h0), pixmap,
-                               QRectF(x0, y0, w0, h0))
-        painter.restore()
-        self.draw_calls += 1
-
-    def _draw_tiled(self, comp, position: Vec3, size: Vec2, rotation: float) -> None:
-        painter = self.painter
-        assets = self.assets
-        if painter is None or assets is None:
-            return
-        pixmap = assets.texture(comp.sprite)
-        if pixmap.isNull():
-            return
-        # Work in texture pixels so tiles keep their native scale.
-        card_w = max(1.0, size.x * PIXELS_PER_UNIT)
-        card_h = max(1.0, size.y * PIXELS_PER_UNIT)
-        frame = self._card_frame(position, size, rotation, comp.pivot, card_w, card_h)
-        if frame is None:
-            return
-        tile_w = float(pixmap.width())
-        tile_h = float(pixmap.height())
-        if tile_w < 1 or tile_h < 1:
-            return
-        painter.save()
-        painter.setTransform(frame, True)
-        painter.setClipRect(QRectF(0, 0, card_w, card_h))
-        painter.setOpacity(clamp(comp.color.a, 0.0, 1.0))
-        y = 0.0
-        while y < card_h:
-            x = 0.0
-            while x < card_w:
-                painter.drawPixmap(QRectF(x, y, tile_w, tile_h), pixmap,
-                                   QRectF(0, 0, tile_w, tile_h))
-                x += tile_w
-            y += tile_h
-        painter.restore()
-        self.draw_calls += 1
+        projected = self.camera.project(position)
+        depth = projected[2] if projected is not None else 1.0
+        pixmap = self._flipped(pixmap, comp.flip_x, comp.flip_y)
+        self._submit(depth, int(getattr(comp, "sorting_layer", 0)),
+                     lambda painter, p=pixmap, c=corners, t=tint,
+                     w=pixmap.width(), h=pixmap.height(),
+                     o=1.0, s=not comp.pixel_art:
+                     self._texture_quad(p, c, w, h, t, o, s))
 
     # -- shapes --------------------------------------------------------------
     def draw_shape_component(self, comp) -> None:
-        painter = self.painter
-        if painter is None:
+        if not comp.visible:
             return
-        matrix = comp.transform.world_matrix()
+        world = comp.transform.world_position
+        center = Vec3(world.x, world.y, comp.transform.world_z)
         scale = comp.transform.world_scale
-        z = comp.transform.world_z
-
-        def project_local(point: Vec2):
-            world = mat_apply(matrix, point)
-            return self.camera.project(Vec3(world.x, world.y, z))
-
-        world_center = comp.transform.world_position
-        center = self.camera.project(Vec3(world_center.x, world_center.y, z))
-        if center is None:
+        rotation = comp.transform.world_rotation
+        axis_x, axis_y = self._billboard_axes(rotation)
+        layer = int(getattr(comp, "sorting_layer", 0))
+        projected = self.camera.project(center)
+        if projected is None:
             return
-        ppu = self.camera.pixels_per_unit(center[2])
-        line_width = max(0.7, comp.line_width * ppu / PIXELS_PER_UNIT)
+        depth = projected[2]
+        color = comp.color
 
-        if comp.shape == "rectangle":
-            size = Vec2(comp.size.x * abs(scale.x), comp.size.y * abs(scale.y))
-            corners = [Vec2(-size.x / 2, -size.y / 2), Vec2(size.x / 2, -size.y / 2),
-                       Vec2(size.x / 2, size.y / 2), Vec2(-size.x / 2, size.y / 2)]
-            points = [project_local(corner) for corner in corners]
-            if any(point is None for point in points):
+        def point(x: float, y: float) -> Vec3:
+            return center + axis_x * (x * abs(scale.x)) + axis_y * (-y * abs(scale.y))
+
+        if comp.shape == "circle":
+            radius = abs(comp.radius)
+            segments = 30
+            corners = [point(math.cos(math.tau * i / segments) * radius,
+                             math.sin(math.tau * i / segments) * radius)
+                       for i in range(segments)]
+            projected_poly = self._project_polygon(corners)
+            if projected_poly is None:
                 return
-            self._draw_polygon(points, comp.color, comp.filled, line_width)
-        elif comp.shape == "circle":
-            radius = comp.radius * max(abs(scale.x), abs(scale.y)) * ppu
-            self._draw_circle(Vec2(center[0], center[1]), radius, comp.color,
-                              comp.filled, line_width)
-        elif comp.shape == "line":
-            start = project_local(Vec2(-comp.size.x / 2, 0))
-            end = project_local(Vec2(comp.size.x / 2, 0))
+            screen, poly_depth = projected_poly
+            self._submit(poly_depth, layer,
+                         lambda painter, s=screen, c=color:
+                         self._paint_shape(painter, s, c, True, 1.0))
+            return
+
+        if comp.shape == "line":
+            start = self.camera.project(point(-comp.size.x * 0.5, 0.0))
+            end = self.camera.project(point(comp.size.x * 0.5, 0.0))
             if start is None or end is None:
                 return
-            self._draw_line(Vec2(start[0], start[1]), Vec2(end[0], end[1]),
-                            comp.color, line_width)
-        elif comp.shape == "polygon":
-            points = [project_local(point) for point in comp.points]
-            if not points or any(point is None for point in points):
-                return
-            self._draw_polygon(points, comp.color, comp.filled, line_width)
+            line = (QPointF(start[0], start[1]), QPointF(end[0], end[1]))
+            self._submit(depth, layer,
+                         lambda painter, l=line, c=color:
+                         self._paint_line(painter, l, c))
 
-    def _set_pen_brush(self, color: Color, filled: bool, line_width: float) -> None:
-        painter = self.painter
-        if painter is None:
+        if comp.shape == "rectangle":
+            points = [point(-comp.size.x * 0.5, -comp.size.y * 0.5),
+                      point(comp.size.x * 0.5, -comp.size.y * 0.5),
+                      point(comp.size.x * 0.5, comp.size.y * 0.5),
+                      point(-comp.size.x * 0.5, comp.size.y * 0.5)]
+        elif comp.shape == "polygon":
+            points = [point(item.x, item.y) for item in comp.points]
+        else:
             return
+        projected_poly = self._project_polygon(points)
+        if projected_poly is None:
+            return
+        screen, poly_depth = projected_poly
+        self._submit(poly_depth, layer,
+                     lambda painter, s=screen, c=color, f=comp.filled:
+                     self._paint_shape(painter, s, c, f, comp.line_width))
+
+    def _paint_shape(self, painter: QPainter, screen, color: Color, filled: bool,
+                     line_width: float) -> None:
+        if len(screen) < 2:
+            return
+        painter.save()
+        painter.setBrush(QBrush(_qcolor(color)) if filled else Qt.NoBrush)
         if filled:
             painter.setPen(Qt.NoPen)
-            painter.setBrush(QBrush(_qcolor(color)))
         else:
             pen = QPen(_qcolor(color))
-            pen.setWidthF(max(0.5, line_width))
+            pen.setWidthF(max(0.8, line_width * 0.5))
             pen.setJoinStyle(Qt.RoundJoin)
-            pen.setCapStyle(Qt.RoundCap)
             painter.setPen(pen)
-            painter.setBrush(Qt.NoBrush)
-
-    def _draw_polygon(self, points: List[tuple], color: Color, filled: bool,
-                      line_width: float) -> None:
-        painter = self.painter
-        if painter is None or len(points) < 2:
-            return
-        self._set_pen_brush(color, filled, line_width)
-        painter.drawPolygon(QPolygonF([QPointF(p[0], p[1]) for p in points]))
+        painter.drawPolygon(QPolygonF(screen))
+        painter.restore()
         self.draw_calls += 1
 
-    def _draw_circle(self, center: Vec2, radius: float, color: Color, filled: bool,
-                     line_width: float) -> None:
-        painter = self.painter
-        if painter is None or radius < 0.4:
-            return
-        self._set_pen_brush(color, filled, line_width)
-        painter.drawEllipse(QPointF(center.x, center.y), radius, radius)
-        self.draw_calls += 1
-
-    def _draw_line(self, start: Vec2, end: Vec2, color: Color, line_width: float) -> None:
-        painter = self.painter
-        if painter is None:
-            return
+    def _paint_line(self, painter: QPainter, line, color: Color) -> None:
         pen = QPen(_qcolor(color))
-        pen.setWidthF(max(0.5, line_width))
+        pen.setWidthF(2.0)
         pen.setCapStyle(Qt.RoundCap)
+        painter.save()
         painter.setPen(pen)
-        painter.setBrush(Qt.NoBrush)
-        painter.drawLine(QPointF(start.x, start.y), QPointF(end.x, end.y))
+        painter.drawLine(line[0], line[1])
+        painter.restore()
         self.draw_calls += 1
 
     # -- text ----------------------------------------------------------------
-    def draw_text(
-        self,
-        text: str,
-        screen_position: Vec2,
-        size_px: float,
-        color: Color = None,
-        font: str = "",
-        align: str = "center",
-        width_px: float = 0.0,
-        bold: bool = False,
-        italic: bool = False,
-        line_spacing: float = 1.15,
-        rotation: float = 0.0,
-        opacity: float = 1.0,
-    ) -> None:
+    def draw_text(self, text: str, screen_position: Vec2, size_px: float,
+                  color: Color = None, font: str = "", align: str = "center",
+                  width_px: float = 0.0, bold: bool = False, italic: bool = False,
+                  line_spacing: float = 1.15, rotation: float = 0.0,
+                  opacity: float = 1.0) -> None:
+        """Draw text immediately, in screen space (used by the editor overlay)."""
         painter = self.painter
         if painter is None or not text:
             return
-        color = color or Color.white()
+        self._paint_text(painter, text, screen_position, size_px, color or Color.white(),
+                         font, align, width_px, bold, italic, line_spacing, rotation,
+                         opacity)
+
+    def _paint_text(self, painter: QPainter, text: str, screen_position: Vec2,
+                    size_px: float, color: Color, font: str, align: str,
+                    width_px: float, bold: bool, italic: bool,
+                    line_spacing: float, rotation: float, opacity: float) -> None:
         layout = layout_text(text, font, max(4.0, float(size_px)), bold, italic,
                              float(width_px) or None, align, line_spacing)
         painter.save()
@@ -1037,6 +956,8 @@ class Renderer3D:
         self.draw_calls += 1
 
     def draw_text_component(self, comp: TextRenderer) -> None:
+        if not comp.visible:
+            return
         world = comp.transform.world_position
         projected = self.camera.project(
             Vec3(world.x, world.y, comp.transform.world_z))
@@ -1045,18 +966,19 @@ class Renderer3D:
         screen_x, screen_y, depth = projected
         ppu = self.camera.pixels_per_unit(depth)
         scale = abs(comp.transform.world_scale.y)
-        self.draw_text(
-            comp.text, Vec2(screen_x, screen_y),
-            comp.size * scale * ppu / PIXELS_PER_UNIT, comp.color, comp.font,
-            comp.align, comp.width * ppu / PIXELS_PER_UNIT, comp.bold,
-            comp.italic, comp.line_spacing, comp.transform.world_rotation,
-        )
+        size = comp.size * scale * ppu / PIXELS_PER_UNIT
+        width = comp.width * ppu / PIXELS_PER_UNIT
+        self._submit(int(getattr(comp, "sorting_layer", 0)), 0,
+                     lambda painter: self._paint_text(
+                         painter, comp.text, Vec2(screen_x, screen_y), size,
+                         comp.color, comp.font, comp.align, width, comp.bold,
+                         comp.italic, comp.line_spacing,
+                         comp.transform.world_rotation, 1.0))
 
     # -- tilemap -------------------------------------------------------------
     def draw_tilemap(self, comp: Tilemap, assets=None) -> None:
-        painter = self.painter
         assets = assets or self.assets
-        if painter is None or assets is None or not comp.tileset or not comp.data:
+        if assets is None or not comp.tileset or not comp.data or not comp.visible:
             return
         pixmap = assets.texture(comp.tileset)
         if pixmap.isNull():
@@ -1072,12 +994,14 @@ class Renderer3D:
         corners_units = [Vec2(0, 0), Vec2(width_units, 0),
                          Vec2(width_units, height_units), Vec2(0, height_units)]
         screen_corners = []
+        depths = []
         for corner in corners_units:
             world = mat_apply(matrix, corner)
             projected = self.camera.project(Vec3(world.x, world.y, z))
             if projected is None:
                 return  # crosses the near plane; skip rather than smear
             screen_corners.append(QPointF(projected[0], projected[1]))
+            depths.append(projected[2])
         grid_w = width_units * PIXELS_PER_UNIT
         grid_h = height_units * PIXELS_PER_UNIT
         source = QPolygonF([QPointF(0, 0), QPointF(grid_w, 0),
@@ -1086,39 +1010,45 @@ class Renderer3D:
         if transform is None:
             return
         columns_in_tileset = comp.tileset_columns(assets)
-        painter.save()
-        painter.setTransform(transform, True)
-        painter.setClipRect(QRectF(0, 0, grid_w, grid_h))
-        painter.setRenderHint(QPainter.SmoothPixmapTransform, not comp.pixel_art)
-        painter.setOpacity(clamp(comp.color.a, 0.0, 1.0))
-        for row in range(rows):
-            line = comp.data[row] if row < len(comp.data) else []
-            for col in range(min(columns, len(line))):
-                tile = int(line[col])
-                if tile <= 0:
-                    continue
-                index = tile - 1
-                sx = (index % columns_in_tileset) * comp.tile_width
-                sy = (index // columns_in_tileset) * comp.tile_height
-                if sx + comp.tile_width > pixmap.width() or sy + comp.tile_height > pixmap.height():
-                    continue
-                painter.drawPixmap(
-                    QRectF(col * comp.tile_width, row * comp.tile_height,
-                           comp.tile_width, comp.tile_height),
-                    pixmap,
-                    QRectF(sx, sy, comp.tile_width, comp.tile_height),
-                )
-                self.draw_calls += 1
-        painter.restore()
+
+        def paint(painter: QPainter) -> None:
+            painter.save()
+            painter.setTransform(transform, True)
+            painter.setClipRect(QRectF(0, 0, grid_w, grid_h))
+            painter.setRenderHint(QPainter.SmoothPixmapTransform, not comp.pixel_art)
+            painter.setOpacity(clamp(comp.color.a, 0.0, 1.0))
+            for row in range(rows):
+                line = comp.data[row] if row < len(comp.data) else []
+                for col in range(min(columns, len(line))):
+                    tile = int(line[col])
+                    if tile <= 0:
+                        continue
+                    index = tile - 1
+                    sx = (index % columns_in_tileset) * comp.tile_width
+                    sy = (index // columns_in_tileset) * comp.tile_height
+                    if (sx + comp.tile_width > pixmap.width() or
+                            sy + comp.tile_height > pixmap.height()):
+                        continue
+                    painter.drawPixmap(
+                        QRectF(col * comp.tile_width, row * comp.tile_height,
+                               comp.tile_width, comp.tile_height),
+                        pixmap,
+                        QRectF(sx, sy, comp.tile_width, comp.tile_height),
+                    )
+            painter.restore()
+            self.draw_calls += 1
+
+        self._submit(sum(depths) / len(depths), int(getattr(comp, "sorting_layer", 0)),
+                     paint)
 
     # -- particles -----------------------------------------------------------
     def draw_particles(self, emitter: ParticleEmitter, assets=None) -> None:
-        painter = self.painter
         assets = assets or self.assets
-        if painter is None or not emitter.particles:
+        if not emitter.particles:
             return
         matrix = emitter.transform.world_matrix()
         base_z = emitter.transform.world_z
+        layer = int(getattr(emitter, "sorting_layer", 0))
         for particle in emitter.particles:
             local = particle.position
             if emitter.local_space:
@@ -1136,11 +1066,30 @@ class Renderer3D:
             if size_px < 0.6:
                 continue
             color = emitter.particle_color(particle)
-            if emitter.texture:
-                self.draw_sprite(emitter.texture, position,
-                                 Vec2(world_size, world_size),
-                                 particle.rotation, color, smoothing=False,
-                                 billboard=True)
-            else:
-                self._draw_circle(Vec2(screen_x, screen_y), size_px * 0.5,
-                                  color, True, 1.0)
+            if emitter.texture and assets is not None:
+                pixmap = assets.texture(emitter.texture)
+                if not pixmap.isNull():
+                    corners = self._billboard_quad(
+                        position, Vec2(world_size, world_size), particle.rotation,
+                        Vec2(0.5, 0.5))
+                    if corners is None:
+                        continue
+                    self._submit(depth, layer,
+                                 lambda painter, p=pixmap, c=corners, t=color,
+                                 w=pixmap.width(), h=pixmap.height():
+                                 self._texture_quad(p, c, w, h, t, 1.0, False))
+                    continue
+            self._submit(depth, layer,
+                         lambda painter, x=screen_x, y=screen_y, r=size_px * 0.5,
+                         c=color: self._paint_particle(painter, x, y, r, c))
+
+    def _paint_particle(self, painter: QPainter, x: float, y: float, radius: float,
+                        color: Color) -> None:
+        if radius < 0.4:
+            return
+        painter.save()
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QBrush(_qcolor(color)))
+        painter.drawEllipse(QPointF(x, y), radius, radius)
+        painter.restore()
+        self.draw_calls += 1

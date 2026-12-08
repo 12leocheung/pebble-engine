@@ -339,9 +339,11 @@ def test_geometry_crossing_the_near_plane_is_clipped_not_dropped():
     renderer.camera = Camera3D(Vec3(0, 0, 0), 0.0, 0.0, 0.5, 60.0,
                                "perspective", 10.0, (640, 360))
     crossing = [Vec3(-1, -1, -5), Vec3(1, -1, -5), Vec3(1, 1, 5), Vec3(-1, 1, 5)]
-    screen = renderer._project_polygon(crossing)
-    assert screen is not None
+    clipped = renderer._project_polygon(crossing)
+    assert clipped is not None
+    screen, depth = clipped
     assert len(screen) >= 3
+    assert depth > renderer.camera.near
 
     behind = [Vec3(-1, -1, -6), Vec3(1, -1, -6), Vec3(1, 1, -6), Vec3(-1, 1, -6)]
     assert renderer._project_polygon(behind) is None
@@ -499,8 +501,8 @@ def test_first_person_camera_round_trips_with_the_scene():
     assert loaded.yaw == pytest.approx(90.0)
 
 
-def test_billboards_stay_visible_when_the_camera_looks_along_the_play_plane(
-        platformer_project):
+def test_sprites_are_camera_facing_in_3d(platformer_project):
+    """Sprites read as billboards from any angle, exactly like a 3D engine."""
     from pebble.components import SpriteRenderer
 
     scene = Scene("Billboard")
@@ -511,18 +513,18 @@ def test_billboards_stay_visible_when_the_camera_looks_along_the_play_plane(
     camera.pitch = 0.0
 
     sprite = scene.create_object("Pickup").add_component(SpriteRenderer)
+    assert not hasattr(sprite, "billboard")
     sprite.sprite = "assets/player.png"
     sprite.size = Vec2(64, 64)
     sprite.transform.position = Vec2(3.0, 0.0)
 
-    def draws(billboard: bool) -> int:
-        sprite.billboard = billboard
-        runtime = Runtime(scene, platformer_project.assets, (640, 360))
-        runtime.start()
-        runtime.tick(1.0 / 60.0)
-        runtime.capture_frame(640, 360)
-        assert runtime.errors == []
-        return runtime.renderer3d.draw_calls
+    runtime = Runtime(scene, platformer_project.assets, (640, 360))
+    runtime.start()
+    runtime.tick(1.0 / 60.0)
+    image = runtime.capture_frame(640, 360)
+    assert runtime.errors == []
 
-    # A card in the XY plane is edge-on to this camera and would vanish.
-    assert draws(True) == draws(False) + 1
+    # The camera looks straight along the old card plane, so a flat card would
+    # vanish edge-on.  A billboard faces the viewer and covers the middle.
+    assert runtime.renderer3d.draw_calls == 1
+    assert image.pixelColor(320, 180) != QColor("#151a22")

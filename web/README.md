@@ -83,8 +83,9 @@ and at a custom domain root.
 
 - The complete runtime: scene graph, parenting, prefabs, multiple scenes, fixed-step
   physics, triggers, collision/trigger callbacks, raycasts, UI, particles, audio,
-  tilemaps, sprite animation, visual scripting (all 78 nodes) and 3D mode with lit boxes,
-  floors, cylinders, wedges, cards and contact shadows.
+  tilemaps, sprite animation, visual scripting (all 78 nodes) and 3D mode with a
+  depth-sorted pipeline, lit boxes, floors, cylinders, wedges, billboards and contact
+  shadows.
 - The editor: scene tree, generic inspector generated from each component's property
   metadata, live 2D/3D toggle, Play/Pause/Stop/Reload, F5/Shift+F5 shortcuts, and a log
   console.

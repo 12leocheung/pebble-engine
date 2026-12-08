@@ -372,7 +372,7 @@ class Player3D(Behaviour):
         "speed": 6.5,
         "jump_force": 12.0,
         "max_fall_speed": 26.0,
-        "walk_half_depth": 3.1,
+        "walk_half_depth": 4.0,
     }
 
     def start(self):
@@ -573,7 +573,7 @@ def _build_blank3d(project, art: Dict[str, str]) -> None:
 
     mascot = _sprite(scene, "Mascot", art["player.png"], Vec2(0, 3.82),
                      Vec2(64, 64), 2)
-    mascot.get_component(SpriteRenderer).billboard = True
+
 
     camera_obj = scene.create_object("Main Camera")
     camera_obj.transform.position = Vec2(0, 3.2)
@@ -1021,17 +1021,19 @@ def _add_world3d_hud(scene: Scene, first_person: bool = False) -> GameObject:
 
 def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
                    first_person: bool = False) -> None:
-    """A playable level made of solid, lit 3D boxes.
+    """A playable 3D level: a lit plaza with a raised route through it.
 
-    Every platform is a real box: a ``MeshRenderer`` gives it volume and a
-    ``BoxCollider`` of the same size makes it solid.  Physics still runs on the
-    XY plane, so the visible box and the thing you land on are the same object.
+    The ground is a real horizontal slab at Y 0 and every platform, pillar and
+    crate is solid geometry the camera can walk around.  Gameplay collision is
+    still the engine's X/Y solver, so each platform is deep enough in Z to
+    stand anywhere across the walkable width; depth is where the level's
+    parallax, framing and side decorations live.
 
     ``first_person`` swaps the chase camera for a camera standing in the
     player's head, which is the same level with a different point of view.
     """
     scene = Scene("Main")
-    scene.background = Color.from_hex("#0f1824")
+    scene.background = Color.from_hex("#101c2b")
     scene.gravity = Vec2(0, 32)
     scene.render_mode = "3d"
 
@@ -1040,103 +1042,127 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
 
     sun = scene.create_object("Sun")
     light = sun.add_component(DirectionalLight)
-    light.yaw = -38.0
-    light.elevation = 54.0
-    light.color = Color.from_hex("#fff1d8")
-    light.ambient = 0.4
+    light.yaw = -42.0
+    light.elevation = 52.0
+    light.color = Color.from_hex("#fff2d8")
+    light.ambient = 0.46
 
     def block(name: str, position: Vec2, size: Vec2, depth: float,
-              color: str, sorting_layer: int = 0, solid: bool = True,
-              height_z: float = 0.0) -> GameObject:
+              color: str, layer: int = 0, solid: bool = False,
+              yaw: float = 0.0, pitch: float = 0.0) -> GameObject:
         obj = scene.create_object(name)
         obj.transform.position = position
-        obj.transform.position_z = height_z
         mesh = obj.add_component(MeshRenderer)
         mesh.size = size
         mesh.depth = depth
         mesh.color = Color.from_hex(color)
-        mesh.sorting_layer = sorting_layer
+        mesh.sorting_layer = layer
+        mesh.yaw = yaw
+        mesh.pitch = pitch
         if solid:
             collider = obj.add_component(BoxCollider)
             collider.size = size
         return obj
 
-    # -- the level -----------------------------------------------------------
-    ground = block("Ground", Vec2(0, 3.6), Vec2(26, 1.6), 7.0, "#50708f", -6)
+    # -- the plaza -----------------------------------------------------------
+    # The top of the ground sits exactly on Y 0, so the world grid is the floor.
+    # It is deliberately huge: a 3D level should not end at a visible cliff.
+    ground = block("Ground", Vec2(0, 0.8), Vec2(56, 1.6), 56, "#4a6784", -6, solid=True)
     ground.get_component(MeshRenderer).shadow = False
 
-    for name, position, size, shade in (
-        ("Deck A", Vec2(-4.2, 1.6), Vec2(3.4, 0.5), "#7c9bb9"),
-        ("Deck B", Vec2(-0.4, 0.6), Vec2(3.0, 0.5), "#82a3c4"),
-        ("Deck C", Vec2(3.6, 1.4), Vec2(3.6, 0.5), "#7897b5"),
-        ("Deck D", Vec2(7.4, 2.4), Vec2(3.0, 0.5), "#85a6c7"),
+    # Flat plates break up the plaza without adding collision or draw cost.
+    for name, x, z, width, depth, shade in (
+        ("Path", 0.0, 0.0, 36.0, 9.0, "#577692"),
+        ("Path Edge", 0.0, 6.0, 36.0, 1.0, "#506d89"),
+        ("Plaza Patch West", -17.0, -9.0, 10.0, 8.0, "#4e6b87"),
+        ("Plaza Patch East", 15.0, 10.0, 9.0, 7.0, "#4e6b87"),
     ):
-        block(name, position, size, 2.4, shade, -2)
+        plate = block(name, Vec2(x, -0.03), Vec2(width, 0.06), depth, shade, -5)
+        plate.get_component(MeshRenderer).mesh = "floor"
 
-    # Pillars are cylinders: the same component, a different shape.  They stand
-    # further back so orbiting the camera separates the layers.
-    for index, (x, y, width, height, z, shade) in enumerate((
-        (-8.0, 2.2, 1.6, 3.6, 6.0, "#2b3d54"),
-        (-2.0, 1.4, 1.2, 2.8, 7.0, "#31465f"),
-        (4.6, 2.0, 1.4, 3.2, 6.4, "#2a3c52"),
-        (10.4, 1.6, 1.8, 3.0, 5.8, "#324a63"),
-    )):
-        pillar = block(f"Pillar {index + 1}", Vec2(x, y), Vec2(width, height), 1.4,
-                       shade, -16, solid=False, height_z=z)
-        pillar_mesh = pillar.get_component(MeshRenderer)
-        pillar_mesh.mesh = "cylinder"
-        pillar_mesh.segments = 12
-        pillar_mesh.shadow = False
+    # A low parapet closes the route and gives the eye a horizon.
+    block("Back Wall", Vec2(0, -0.6), Vec2(56, 1.2), 1.0, "#2b4157", -8)
 
-    # A far skyline closes the horizon; it is pure scenery, far enough back that
-    # the ground slab hides where the blocks would meet the floor.
-    for index, (x, width, height, z, shade) in enumerate((
-        (-13.0, 3.2, 5.4, 11.0, "#1b2b3d"),
-        (-8.6, 2.6, 7.2, 12.4, "#182738"),
-        (-3.4, 3.6, 4.8, 10.2, "#1d2f42"),
-        (1.6, 2.8, 6.6, 12.0, "#162434"),
-        (6.4, 3.4, 5.0, 10.8, "#1c2d40"),
-        (11.4, 3.0, 7.0, 12.6, "#182736"),
-        (16.0, 3.8, 5.2, 11.2, "#1b2b3d"),
-    )):
-        tower = block(f"Skyline {index + 1}", Vec2(x, 1.4 + height * 0.5),
-                      Vec2(width, height), 1.2, shade, -24, solid=False, height_z=z)
+    # -- the route -----------------------------------------------------------
+    decks = (
+        ("Deck A", -12.5, 4.2, -0.4, "#6f93b6"),
+        ("Deck B", -8.0, 3.6, -1.0, "#779bbe"),
+        ("Deck C", -3.5, 4.0, -1.6, "#6d90b2"),
+        ("Deck D", 1.0, 4.4, -2.2, "#7aa0c3"),
+        ("Deck E", 6.0, 4.0, -2.8, "#7094b6"),
+        ("Deck F", 11.0, 5.0, -3.4, "#7da2c5"),
+    )
+    for name, x, width, top, shade in decks:
+        block(name, Vec2(x, top + 0.25), Vec2(width, 0.5), 9.0, shade, -2, solid=True)
+
+    # -- scenery behind the route -------------------------------------------
+    pillars = (
+        (-13.2, 4.6, 1.5, 10.0, "#33506e"),
+        (-6.6, 6.2, 1.2, 9.4, "#2f4a66"),
+        (0.4, 5.4, 1.8, 10.6, "#33506e"),
+        (7.6, 7.0, 1.4, 9.0, "#2c4560"),
+        (14.4, 5.0, 1.6, 10.2, "#33506e"),
+    )
+    for index, (x, height, width, z, shade) in enumerate(pillars):
+        pillar = block(f"Pillar {index + 1}", Vec2(x, -height * 0.5),
+                       Vec2(width, height), 1.6, shade, -4)
+        mesh = pillar.get_component(MeshRenderer)
+        mesh.mesh = "cylinder"
+        mesh.segments = 14
+        mesh.shadow = False
+
+    # The skyline sits far back: real parallax when the camera orbits.
+    skyline = (
+        (-19.5, 3.4, 9.0, 23.0, "#3a5674"),
+        (-13.0, 4.2, 13.0, 25.0, "#35506c"),
+        (-6.0, 3.0, 8.0, 21.0, "#3e5b79"),
+        (2.0, 4.6, 15.0, 26.0, "#324c66"),
+        (8.5, 3.2, 10.0, 22.0, "#3a5674"),
+        (15.0, 4.0, 12.0, 24.0, "#35506c"),
+        (21.0, 3.6, 9.5, 21.5, "#3e5b79"),
+    )
+    for index, (x, width, height, z, shade) in enumerate(skyline):
+        tower = block(f"Skyline {index + 1}", Vec2(x, -height * 0.5),
+                      Vec2(width, height), 1.5, shade, -24)
+        tower.transform.position_z = z
         tower.get_component(MeshRenderer).shadow = False
 
-    # Crates sit just behind the route: they show off mesh yaw without blocking
-    # the player.
-    for name, position, shade, yaw in (
-        ("Crate A", Vec2(-7.5, 2.3), "#a9793f", 28.0),
-        ("Crate B", Vec2(-6.5, 2.3), "#96682f", -14.0),
+    # -- props in the plaza --------------------------------------------------
+    for name, x, z, shade, yaw in (
+        ("Crate A", -3.4, 7.0, "#b07a3f", 26.0),
+        ("Crate B", -2.1, 7.6, "#9a6a34", -16.0),
+        ("Crate C", 12.6, -6.8, "#a8743d", 12.0),
     ):
-        crate = block(name, position, Vec2(1.0, 1.0), 1.0, shade, -4, solid=False,
-                      height_z=2.2)
-        crate.get_component(MeshRenderer).yaw = yaw
+        crate = block(name, Vec2(x, -0.6), Vec2(1.2, 1.2), 1.2, shade, 0, yaw=yaw)
+        crate.transform.position_z = z
 
-    # Barrels and a ramp sit beside the crates, so every mesh shape is visible
-    # side by side in one scene.  Scenery only: physics stays 2D.
-    for name, position, shade in (
-        ("Barrel A", Vec2(-11.6, 2.28), "#7b6a4a"),
-        ("Barrel B", Vec2(-12.4, 2.34), "#6d5e42"),
+    for name, x, z, shade in (
+        ("Barrel A", 4.9, -7.6, "#8a7550"),
+        ("Barrel B", 6.1, -8.2, "#776343"),
     ):
-        barrel = block(name, position, Vec2(0.9, 1.0), 1.0, shade, -4, solid=False,
-                       height_z=2.4)
-        barrel_mesh = barrel.get_component(MeshRenderer)
-        barrel_mesh.mesh = "cylinder"
-        barrel_mesh.segments = 14
+        barrel = block(name, Vec2(x, -0.5), Vec2(0.9, 1.0), 0.9, shade, 0)
+        barrel.transform.position_z = z
+        mesh = barrel.get_component(MeshRenderer)
+        mesh.mesh = "cylinder"
+        mesh.segments = 14
 
-    ramp = block("Ramp", Vec2(-9.6, 2.3), Vec2(2.0, 1.1), 1.6, "#5d7a96", -4,
-                 solid=False, height_z=2.8)
+    ramp = block("Ramp", Vec2(-16.4, -0.55), Vec2(2.4, 1.1), 1.8, "#5d7d9b", 0)
+    ramp.transform.position_z = -6.0
     ramp.get_component(MeshRenderer).mesh = "wedge"
+
+    # One crate is turned on two axes, so the editor shows real 3D rotation.
+    tilted = block("Tilted Block", Vec2(16.0, -0.9), Vec2(1.8, 1.8), 1.8,
+                   "#5b7fa3", 0, yaw=32.0, pitch=14.0)
+    tilted.transform.position_z = 8.0
 
     # -- player --------------------------------------------------------------
     player = scene.create_object("Player")
     player.tag = "Player"
-    player.transform.position = Vec2(-9.4, 1.8)
+    player.transform.position = Vec2(-12.5, -0.72)
     player_sprite = player.add_component(SpriteRenderer)
     player_sprite.sprite = art["player.png"]
     player_sprite.size = Vec2(64, 64)
-    player_sprite.sorting_layer = 2
+    player_sprite.sorting_layer = 0
     body_collider = player.add_component(BoxCollider)
     body_collider.size = Vec2(0.52, 0.64)
     body = player.add_component(RigidBody)
@@ -1147,15 +1173,15 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     script = player.add_component(ScriptComponent)
     script.script = "scripts/player3d.py"
     script.values = {"speed": 6.5, "jump_force": 12.0, "max_fall_speed": 26.0,
-                     "walk_half_depth": 3.1}
+                     "walk_half_depth": 4.0}
 
     camera_obj = scene.create_object("Main Camera")
-    camera_obj.transform.position = Vec2(-9.4, 2.0)
+    camera_obj.transform.position = Vec2(-22.0, -2.6)
     camera = camera_obj.add_component(Camera)
     camera.background = scene.background.copy()
     camera.projection = "perspective"
     camera.target = player
-    camera.yaw = 90.0                # look along +X, the way the level runs
+    camera.yaw = 90.0                # look along +X, the way the route runs
     look = camera_obj.add_component(ScriptComponent)
     look.script = "scripts/camera_look.py"
     if first_person:
@@ -1164,17 +1190,17 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         camera.first_person = True
         camera.pitch = 0.0
         camera.field_of_view = 72.0
-        camera.target_offset = Vec2(0.0, -0.22)
+        camera.target_offset = Vec2(0.0, -0.14)
         camera.follow_smoothing = 0.0   # the eye sits exactly in the head
         look.values = {"sensitivity": 0.16, "turn_speed": 110.0,
                        "min_pitch": -34.0, "max_pitch": 34.0,
                        "hide_body": True, "capture_mouse": True}
     else:
-        # Behind the player looking down the level, so forward on the keyboard
+        # Behind the player looking down the route, so forward on the keyboard
         # is away from the camera and the mouse orbits around the character.
         camera.distance = 10.0
         camera.field_of_view = 58.0
-        camera.pitch = 20.0
+        camera.pitch = 17.0
         camera.follow_smoothing = 6.0
         camera.follow_y = False
         look.values = {"sensitivity": 0.16, "turn_speed": 110.0,
@@ -1183,27 +1209,28 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
 
     # -- pickups, hazards and the goal ---------------------------------------
     coin_graph = create_coin_graph(audio["coin.wav"], "Coins: ")
-    coin_positions = [
-        Vec2(-9.4, 2.0), Vec2(-6.8, 2.0), Vec2(-4.2, 0.7), Vec2(-2.6, 0.7),
-        Vec2(-0.4, -0.3), Vec2(1.2, -0.3), Vec2(3.6, 0.5), Vec2(5.4, 0.5),
-        Vec2(7.4, 1.5), Vec2(8.6, 1.5),
-    ]
-    for index, position in enumerate(coin_positions):
-        coin = _sprite(scene, "Coin", art["coin.png"], position, Vec2(32, 32), 3)
-        coin.tag = "Coin"
-        collider = coin.add_component(CircleCollider)
-        collider.radius = 0.2
-        collider.is_trigger = True
-        coin_script = coin.add_component(VisualScript)
-        coin_script.graph = _deep_copy(coin_graph)
-        bobbing = coin.add_component(Bobbing)
-        bobbing.amplitude = 0.09
-        bobbing.speed = 2.3 + index * 0.12
-        bobbing.phase = index * 0.6
+    coin_index = 0
+    for _name, x, width, top, _shade in decks:
+        for offset, z in ((-width * 0.24, -1.8), (width * 0.24, 1.8)):
+            coin = _sprite(scene, "Coin", art["coin.png"],
+                           Vec2(x + offset, top - 1.0), Vec2(40, 40), 0)
+            coin.transform.position_z = z
+            coin.tag = "Coin"
+            collider = coin.add_component(CircleCollider)
+            collider.radius = 0.2
+            collider.is_trigger = True
+            coin_script = coin.add_component(VisualScript)
+            coin_script.graph = _deep_copy(coin_graph)
+            bobbing = coin.add_component(Bobbing)
+            bobbing.amplitude = 0.09
+            bobbing.speed = 2.3 + coin_index * 0.18
+            bobbing.phase = coin_index * 0.6
+            coin_index += 1
 
-    hazard_graph = create_hazard_graph(Vec2(-9.4, 1.8))
-    for position in (Vec2(-1.0, 2.67), Vec2(2.6, 1.02)):
-        spike = _sprite(scene, "Spikes", art["spike.png"], position, Vec2(64, 32), 1)
+    hazard_graph = create_hazard_graph(Vec2(-12.5, -0.72))
+    for x, top in ((-3.5, -1.6), (6.0, -2.8)):
+        spike = _sprite(scene, "Spikes", art["spike.png"],
+                        Vec2(x, top - 0.13), Vec2(64, 32), 0)
         spike.tag = "Hazard"
         collider = spike.add_component(BoxCollider)
         collider.size = Vec2(0.6, 0.26)
@@ -1211,7 +1238,8 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         spike_script = spike.add_component(VisualScript)
         spike_script.graph = _deep_copy(hazard_graph)
 
-    goal = _sprite(scene, "Goal", art["flag.png"], Vec2(11.9, 2.1), Vec2(48, 72), 1)
+    goal = _sprite(scene, "Goal", art["flag.png"], Vec2(11.9, -3.76),
+                   Vec2(48, 72), 0)
     goal.tag = "Goal"
     goal_collider = goal.add_component(BoxCollider)
     goal_collider.size = Vec2(0.5, 0.7)
@@ -1220,11 +1248,11 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     goal_script.graph = create_goal_graph(audio["win.wav"])
 
     ambient = scene.create_object("Fireflies")
-    ambient.transform.position = Vec2(1.5, 0.5)
-    ambient.transform.position_z = -2.0
+    ambient.transform.position = Vec2(0.0, -2.2)
+    ambient.transform.position_z = -3.0
     ambient_emitter = ambient.add_component(ParticleEmitter)
     ambient_emitter.texture = art["particle.png"]
-    ambient_emitter.rate = 8
+    ambient_emitter.rate = 9
     ambient_emitter.lifetime = 4.0
     ambient_emitter.lifetime_variance = 0.4
     ambient_emitter.speed = 0.35
@@ -1238,14 +1266,6 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     ambient_emitter.end_color = Color(1.0, 0.9, 0.6, 0.0)
     ambient_emitter.max_particles = 70
     ambient_emitter.sorting_layer = 6
-
-    # Both 3D cameras look along the XY plane, where a flat sprite card is
-    # edge-on, so everything the player has to see turns to face the camera.
-    for obj in scene.iter_objects():
-        if obj.tag in ("Player", "Coin", "Hazard", "Goal"):
-            sprite = obj.get_component(SpriteRenderer)
-            if sprite is not None:
-                sprite.billboard = True
 
     _add_world3d_hud(scene, first_person)
 

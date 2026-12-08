@@ -177,25 +177,25 @@ with an orbit camera. Full guide: [docs/3d.md](docs/3d.md).
 - The **Camera** component gains **Projection** (perspective/orthographic),
   **Field of View**, **3D Distance**, **Yaw** and **Pitch**. Pitching the camera down
   is what makes a scene read as 3D.
-- Sprites become flat cards whose corners are projected, so a pitched camera sees
-  them recede and skew; tilemaps and shape polygons project the same way. Text and
-  particles stay camera-facing so they remain readable.
+- Sprites and shapes become camera-facing billboards, so characters and pickups stay
+  readable from any angle instead of collapsing edge-on; tilemaps stay projected world
+  quads, and text and particles billboard too.
 - A **Mesh Renderer** adds solid geometry: a box, floor, cylinder (upright column) or
   wedge (ramp), drawn in perspective, back-face culled and lit by a **Directional Light**,
-  with **Yaw** to turn it and a soft contact **Shadow** that follows the light. Pair it
-  with a Box Collider of the same size and the block you see is the block you collide
-  with.
-- Drawing is sorted by sorting layer, then by distance. Existing 2D scenes look
-  identical because everything sits at Z 0.
+  with **Yaw**, **Pitch** and **Roll** to turn it and a soft contact **Shadow** that follows
+  the light. Pair it with a Box Collider of the same size and the block you see is the
+  block you collide with.
+- Everything projects into one queue that is drawn far-to-near inside each sorting layer,
+  so meshes and sprites occlude each other correctly, over a soft sky gradient. Existing
+  2D scenes look unchanged because everything sits at Z 0.
 - Physics, collisions and UI stay 2D on the XY plane — Z is a depth axis, not a
   simulation axis. This is a design choice, stated up front.
 - The **2.5D Depth Runner** template puts the depth side of all this together in a
-  runnable level, and **3D Blocks** does the same for solid meshes, lighting and both
+  runnable level, and **3D Blocks** builds a whole lit plaza from solid meshes with both
   camera modes. **3D Blocks** also ships the 3D control scheme: the game view **captures
   the pointer** so mouse look never stops at a screen edge (**Esc** gives the cursor
   back), and **W/S/A/D** move relative to where the camera looks instead of along world
-  axes. Flat cards become billboards so pickups and your character stay visible from
-  either camera.
+  axes.
 - Physics is still 2D, so side-stepping in depth is clamped to the level instead of
   being simulated. That is the honest limit of a 2.5D engine with a 3D view.
 
@@ -497,11 +497,11 @@ exported game and why editing is protected from runtime changes.
 
 ## Limitations
 
-- **3D mode is rendering-only.** It provides a perspective camera, Z depth and depth
-  sorting, but there are no 3D meshes, shaders, 3D colliders or 3D physics. Collision
-  stays 2D on the XY plane, and there is no VR/AR support.
+- **3D mode is rendering-only.** It provides a perspective camera, Z depth, a
+  depth-sorted pipeline and solid mesh primitives, but there are no shaders, no 3D
+  colliders or 3D physics, and no VR/AR support. Collision stays 2D on the XY plane.
 - **No mesh import.** `.obj`/`.gltf` files are not supported; 3D mode draws the same
-  sprites, shapes and tilemaps the 2D renderer uses.
+  sprites, shapes, tilemaps and built-in primitives the 2D renderer uses.
 - No built-in networking or multiplayer.
 - Prefabs are instantiated as independent copies; there are no prefab variant/override
   hierarchies like Unity's.

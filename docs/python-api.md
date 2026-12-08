@@ -327,7 +327,6 @@ editable in the editor.
 | `flip_x`, `flip_y` | Mirror the image without scaling |
 | `sorting_layer`, `order` | Draw order, lower layers draw first |
 | `pixel_art` | Nearest-neighbour filtering |
-| `billboard` | Always face the camera; needed for cards in a first-person view, where a flat sprite is edge-on |
 | `draw_mode` | `"simple"`, `"sliced"` (9-slice UI panels) or `"tiled"` |
 | `slice_border` | 9-slice border in pixels |
 | `visible` | Hide without disabling the component |

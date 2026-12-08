@@ -146,9 +146,6 @@ class SpriteRenderer(Component):
         Property("sorting_layer", "int", 0, "Sorting Layer"),
         Property("order", "int", 0, "Order in Layer"),
         Property("pixel_art", "bool", True, "Pixel Art"),
-        Property("billboard", "bool", False, "Billboard",
-                 tooltip="Always face the camera - flat cards turn edge-on in "
-                         "first-person views"),
         Property("draw_mode", "enum", "simple", "Draw Mode",
                  options=["simple", "sliced", "tiled"]),
         Property("slice_border", "int", 8, "9-Slice Border", min=0, max=512),
@@ -166,7 +163,6 @@ class SpriteRenderer(Component):
         self.sorting_layer = 0
         self.order = 0
         self.pixel_art = True
-        self.billboard = False
         self.draw_mode = "simple"
         self.slice_border = 8
         self.visible = True
@@ -438,7 +434,11 @@ class MeshRenderer(Component):
         Property("segments", "int", 16, "Segments", min=3, max=48,
                  tooltip="Sides of a cylinder; higher is rounder and costs more"),
         Property("yaw", "float", 0.0, "Yaw", step=1.0, suffix="\u00b0",
-                 tooltip="Rotates the mesh around its own vertical axis"),
+                 tooltip="Turns the mesh around its own vertical axis"),
+        Property("pitch", "float", 0.0, "Pitch", step=1.0, suffix="\u00b0",
+                 tooltip="Tilts the mesh forwards or backwards"),
+        Property("roll", "float", 0.0, "Roll", step=1.0, suffix="\u00b0",
+                 tooltip="Banks the mesh around the view axis"),
         Property("shaded", "bool", True, "Shaded",
                  tooltip="Light the faces with the scene's directional light"),
         Property("outline", "bool", True, "Outline"),
@@ -459,6 +459,8 @@ class MeshRenderer(Component):
         self.depth = 1.0
         self.segments = 16
         self.yaw = 0.0
+        self.pitch = 0.0
+        self.roll = 0.0
         self.shaded = True
         self.outline = True
         self.shadow = True

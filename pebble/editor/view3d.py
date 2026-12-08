@@ -19,7 +19,7 @@ from ..components import (
     DirectionalLight, MeshRenderer, ParticleEmitter, ShapeRenderer,
     SpriteRenderer, TextRenderer, Tilemap,
 )
-from ..math2d import Color, clamp
+from ..math2d import Color, Vec2, clamp
 from ..math3d import Vec3
 from ..render3d import Camera3D, Light3D, Renderer3D
 from .theme import COLORS, editor_font
@@ -98,8 +98,6 @@ class View3D(QWidget):
         scene = self.document.scene
         self.renderer.light = self._scene_light(scene)
         self.renderer.begin(painter, (self.width(), self.height()), camera, clear=True)
-        if self.show_grid:
-            self._draw_grid(painter, camera)
         if scene is not None:
             for kind, comp in self._sorted_items(scene, camera):
                 try:
@@ -118,6 +116,9 @@ class View3D(QWidget):
                 except Exception:
                     pass
         self.renderer.end()
+        if self.show_grid:
+            # Over the scene, faintly, so the ground grid reads on a solid floor.
+            self._draw_grid(painter, camera)
         self._draw_selection(painter, camera)
         self._draw_axis_triad(painter, camera)
         self._draw_hud(painter)
@@ -180,17 +181,17 @@ class View3D(QWidget):
         return [(kind, comp) for _key, kind, comp in items]
 
     def _draw_grid(self, painter: QPainter, camera: Camera3D) -> None:
-        """A grid on the z = 0 plane plus a depth rail, so the view reads as 3D."""
+        """The ground grid on the horizontal (X/Z) plane, plus a height axis."""
         extent = 20
         step = 1.0 if self.distance < 40 else 5.0
         minor_color = QColor(COLORS["grid_minor"])
-        minor_color.setAlphaF(0.55)
+        minor_color.setAlphaF(0.22)
         minor = QPen(minor_color, 1.0)
         major_color = QColor(COLORS["grid_major"])
-        major_color.setAlphaF(0.9)
+        major_color.setAlphaF(0.45)
         major = QPen(major_color, 1.0)
 
-        def line(painter, a: Vec3, b: Vec3, pen: QPen) -> None:
+        def line(a: Vec3, b: Vec3, pen: QPen) -> None:
             start = camera.project(a)
             end = camera.project(b)
             if start is None or end is None:
@@ -204,8 +205,9 @@ class View3D(QWidget):
         index = 0
         while value <= extent + 1e-6:
             pen = major if index % 5 == 0 else minor
-            line(painter, Vec3(value, -extent, 0), Vec3(value, extent, 0), pen)
-            line(painter, Vec3(-extent, value, 0), Vec3(extent, value, 0), pen)
+            # Lines running along Z and along X, laid flat on the ground.
+            line(Vec3(value, 0.0, -extent), Vec3(value, 0.0, extent), pen)
+            line(Vec3(-extent, 0.0, value), Vec3(extent, 0.0, value), pen)
             value += step
             index += 1
         x_color = QColor(COLORS["axis_x"])
@@ -217,9 +219,10 @@ class View3D(QWidget):
         z_color = QColor("#5aa9e6")
         z_color.setAlphaF(0.8)
         axis_z = QPen(z_color, 1.6, Qt.DashLine)
-        line(painter, Vec3(-extent, 0, 0), Vec3(extent, 0, 0), axis_x)
-        line(painter, Vec3(0, -extent, 0), Vec3(0, extent, 0), axis_y)
-        line(painter, Vec3(0, 0, 0), Vec3(0, 0, 10), axis_z)
+        line(Vec3(-extent, 0, 0), Vec3(extent, 0, 0), axis_x)
+        line(Vec3(0, 0, -extent), Vec3(0, 0, extent), axis_z)
+        # Height runs up the screen, which is -Y in engine space.
+        line(Vec3(0, 0, 0), Vec3(0, -8, 0), axis_y)
         painter.restore()
 
     def _draw_selection(self, painter: QPainter, camera: Camera3D) -> None:
@@ -249,8 +252,8 @@ class View3D(QWidget):
                 painter.setBrush(Qt.NoBrush)
                 painter.drawPolygon(QPolygonF(
                     [QPointF(p[0], p[1]) for p in projected]))
-            # Drop line to the ground plane shows how deep the object sits.
-            ground = camera.project(Vec3(position.x, position.y, 0.0))
+            # Drop line to the ground plane shows how high the object sits.
+            ground = camera.project(Vec3(position.x, 0.0, z))
             if ground is not None:
                 dot_color = QColor(COLORS["selection"])
                 dot_color.setAlphaF(0.6)
@@ -384,13 +387,69 @@ class View3D(QWidget):
             return
         super().keyPressEvent(event)
 
+    def _object_screen_box(self, obj, camera: Camera3D):
+        """Screen-space bounds of an object, so picking matches what is drawn."""
+        xs = []
+        ys = []
+        depths = []
+        for comp in obj.components:
+            if isinstance(comp, MeshRenderer) and comp.visible:
+                for _normal, corners in self.renderer.mesh_faces(comp):
+                    for corner in corners:
+                        projected = camera.project(corner)
+                        if projected is None:
+                            continue
+                        xs.append(projected[0])
+                        ys.append(projected[1])
+                        depths.append(projected[2])
+                continue
+            world = comp.transform.world_position
+            projected = camera.project(
+                Vec3(world.x, world.y, comp.transform.world_z))
+            if projected is None:
+                continue
+            ppu = camera.pixels_per_unit(projected[2])
+            width = height = 12.0
+            scale = comp.transform.world_scale
+            if isinstance(comp, SpriteRenderer) and comp.sprite and self.document.assets:
+                size = comp.world_size(self.document.assets)
+                width = abs(size.x * scale.x) * ppu
+                height = abs(size.y * scale.y) * ppu
+            elif isinstance(comp, TextRenderer):
+                height = comp.size * abs(scale.y) * ppu / 100.0 * 1.4
+                width = (comp.width * ppu / 100.0) if comp.width > 0 else height * 4.0
+            xs.extend((projected[0] - width * 0.5, projected[0] + width * 0.5))
+            ys.extend((projected[1] - height * 0.5, projected[1] + height * 0.5))
+            depths.append(projected[2])
+        if not xs or not depths:
+            return None
+        return (min(xs), min(ys), max(xs), max(ys), min(depths))
+
     def _pick(self, point: QPointF) -> None:
         scene = self.document.scene
         if scene is None:
             return
         camera = self.camera()
-        best_depth = None
         best = None
+        best_depth = None
+        for obj in scene.iter_objects():
+            if not obj.active_in_hierarchy:
+                continue
+            box = self._object_screen_box(obj, camera)
+            if box is None:
+                continue
+            left, top, right, bottom, depth = box
+            inside = left <= point.x() <= right and top <= point.y() <= bottom
+            if not inside:
+                continue
+            if best_depth is None or depth < best_depth:
+                best_depth = depth
+                best = obj
+        if best is not None:
+            self.document.select([best.id])
+            return
+        # Nothing under the cursor: fall back to the nearest projected centre.
+        best_distance = 24.0
         for obj in scene.iter_objects():
             if not obj.active_in_hierarchy:
                 continue
@@ -399,10 +458,8 @@ class View3D(QWidget):
             if projected is None:
                 continue
             distance = math.hypot(projected[0] - point.x(), projected[1] - point.y())
-            if distance > 30:
-                continue
-            if best_depth is None or projected[2] < best_depth:
-                best_depth = projected[2]
+            if distance <= best_distance:
+                best_distance = distance
                 best = obj
         if best is not None:
             self.document.select([best.id])

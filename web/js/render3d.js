@@ -1,8 +1,11 @@
 // Perspective projection and the 3D renderer, ported from pebble/render3d.py.
 //
-// Meshes are flat-shaded polygons with near-plane clipping, sprites are cards
-// that skew in perspective (or billboards that face the camera), and the
-// directional light and soft contact shadow match the desktop look.
+// Every primitive is projected, tagged with its distance from the camera and
+// queued; the queue is sorted far-to-near (inside each sorting layer) and
+// painted at the end of the frame, so meshes and sprites occlude each other
+// correctly.  Meshes are flat-shaded and back-face culled, sprites and shapes
+// are camera-facing billboards, and the sky gradient, directional light and
+// soft contact shadows match the desktop engine.
 
 import { Vec2, Vec3, Color, clamp, degToRad, lerp } from "./math.js";
 
@@ -169,13 +172,25 @@ export class Light3D {
   }
 }
 
-// -- helpers ----------------------------------------------------------------
+// Depth-sorted 3D pipeline: helpers plus the Renderer3D class.
+// Replaces the old "draw each component as it comes" renderer.
 
-function turner(yaw) {
-  const radians = degToRad(yaw);
-  const cos = Math.cos(radians);
-  const sin = Math.sin(radians);
-  return (x, y, z) => new Vec3(x * cos + z * sin, y, -x * sin + z * cos);
+function rotator(comp) {
+  const yaw = (Number(comp.yaw) || 0) * (Math.PI / 180);
+  const pitch = (Number(comp.pitch) || 0) * (Math.PI / 180);
+  const roll = (Number(comp.roll) || 0) * (Math.PI / 180);
+  const cy = Math.cos(yaw);
+  const sy = Math.sin(yaw);
+  const cp = Math.cos(pitch);
+  const sp = Math.sin(pitch);
+  const cr = Math.cos(roll);
+  const sr = Math.sin(roll);
+  return (x, y, z) => {
+    if (roll) [x, y] = [x * cr - y * sr, x * sr + y * cr];
+    if (pitch) [y, z] = [y * cp - z * sp, y * sp + z * cp];
+    if (yaw) [x, z] = [x * cy + z * sy, -x * sy + z * cy];
+    return new Vec3(x, y, z);
+  };
 }
 
 function convexHull(points) {
@@ -208,24 +223,56 @@ export class Renderer3D {
     this.light = new Light3D();
     this.viewport = [1280, 720];
     this.drawCalls = 0;
+    this._queue = [];
+    this._sequence = 0;
   }
 
   begin(ctx, viewport, camera, clear = true) {
     this.ctx = ctx;
-    this.viewport = [Number(viewport[0]), Number(viewport[1])];
+    this.viewport = [Math.max(1, Number(viewport[0]) || 1), Math.max(1, Number(viewport[1]) || 1)];
     this.camera = camera;
     this.drawCalls = 0;
+    this._queue = [];
+    this._sequence = 0;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    if (clear) {
-      ctx.fillStyle = camera.background.css();
-      ctx.fillRect(0, 0, this.viewport[0], this.viewport[1]);
-    }
+    if (clear) this._paintSky();
   }
 
   end() {
-    if (this.ctx) this.ctx.restore();
+    if (!this.ctx) return;
+    this._queue.sort((a, b) => a.layer - b.layer || a.depth - b.depth || a.seq - b.seq);
+    for (const item of this._queue) {
+      try {
+        item.draw(this.ctx);
+      } catch (error) {
+        // A single bad primitive must not take the whole frame down.
+      }
+    }
+    this._queue = [];
+    this.ctx.restore();
     this.ctx = null;
+  }
+
+  _paintSky() {
+    const ctx = this.ctx;
+    const base = this.camera.background;
+    const width = this.viewport[0];
+    const height = this.viewport[1];
+    const top = `rgb(${Math.round(Math.min(1, base.r * 0.35) * 255)}, ${Math.round(Math.min(1, base.g * 0.42) * 255)}, ${Math.round(Math.min(1, base.b * 0.58) * 255)})`;
+    const middle = base.css();
+    const horizon = `rgb(${Math.round(Math.min(1, base.r * 1.45 + 0.03) * 255)}, ${Math.round(Math.min(1, base.g * 1.45 + 0.03) * 255)}, ${Math.round(Math.min(1, base.b * 1.35 + 0.04) * 255)})`;
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, top);
+    gradient.addColorStop(0.62, middle);
+    gradient.addColorStop(1, horizon);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  _submit(depth, layer, draw) {
+    this._queue.push({ layer: Math.round(layer) || 0, depth: -Number(depth || 0), seq: this._sequence, draw });
+    this._sequence += 1;
   }
 
   depthOf(position) {
@@ -258,43 +305,42 @@ export class Renderer3D {
       if (currentIn) clipped.push(current);
     }
     if (clipped.length < 3) return null;
+    const depth = clipped.reduce((sum, point) => sum + point[2], 0) / clipped.length;
     const orthographic = camera.projection === "orthographic";
-    return clipped.map(([x, y, depth]) => [
-      orthographic ? camera.center.x + x * camera.orthoScale : camera.center.x + (x / depth) * camera.focal,
-      orthographic ? camera.center.y - y * camera.orthoScale : camera.center.y - (y / depth) * camera.focal,
+    const screen = clipped.map(([x, y, z]) => [
+      orthographic ? camera.center.x + x * camera.orthoScale : camera.center.x + (x / z) * camera.focal,
+      orthographic ? camera.center.y - y * camera.orthoScale : camera.center.y - (y / z) * camera.focal,
     ]);
+    return { screen, depth };
   }
 
-  _fillPolygon(screen, color, { outline = false, outlineColor = null, alpha = 1 } = {}) {
+  _paintPolygon(screen, color, outline = null) {
     const ctx = this.ctx;
-    if (!ctx || screen.length < 3) return false;
     ctx.beginPath();
     ctx.moveTo(screen[0][0], screen[0][1]);
     for (let index = 1; index < screen.length; index += 1) ctx.lineTo(screen[index][0], screen[index][1]);
     ctx.closePath();
-    ctx.globalAlpha = alpha;
     ctx.fillStyle = color.css();
+    ctx.strokeStyle = color.css();
+    ctx.lineWidth = 0.9;
+    ctx.lineJoin = "round";
     ctx.fill();
+    ctx.stroke();
     if (outline) {
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = (outlineColor || color).css();
+      ctx.strokeStyle = outline.css();
       ctx.lineWidth = 1.1;
-      ctx.lineJoin = "round";
       ctx.stroke();
     }
-    ctx.globalAlpha = 1;
     this.drawCalls += 1;
-    return true;
   }
 
   // -- meshes ---------------------------------------------------------------
   meshSpace(comp) {
     const transform = comp.transform;
-    const scale = transform.worldScale;
-    const halfW = Math.max(0.005, Math.abs(comp.size.x * scale.x) * 0.5);
-    const halfH = Math.max(0.005, Math.abs(comp.size.y * scale.y) * 0.5);
+    const halfW = Math.max(0.005, Math.abs(comp.size.x) * 0.5);
+    const halfH = Math.max(0.005, Math.abs(comp.size.y) * 0.5);
     const halfD = Math.max(0.005, Math.abs(Number(comp.depth) || 1)) * 0.5;
-    const turn = turner(comp.yaw);
+    const turn = rotator(comp);
     const matrix = transform.worldMatrix();
     const baseZ = transform.worldZ;
     const place = (x, y, z) => {
@@ -367,7 +413,7 @@ export class Renderer3D {
         turn(-halfW, 0, -halfD), turn(halfW, 0, -halfD),
         turn(halfW, 0, halfD), turn(-halfW, 0, halfD),
       ];
-      return [[new Vec3(0, -1, 0), corners.map((corner) => place(...corner))]];
+      return [[turn(0, -1, 0), corners.map((corner) => place(...corner))]];
     }
     const specs = [
       [[0, 0, -1], [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]]],
@@ -385,8 +431,7 @@ export class Renderer3D {
 
   shadowPolygon(comp) {
     if (comp.mesh === "floor" || !comp.shadow) return null;
-    const space = this.meshSpace(comp);
-    const { turn, place, halfW, halfH, halfD } = space;
+    const { turn, place, halfW, halfH, halfD } = this.meshSpace(comp);
     const corners = [];
     for (const sx of [-1, 1]) {
       for (const sy of [-1, 1]) {
@@ -406,8 +451,9 @@ export class Renderer3D {
   }
 
   drawShadow(comp, points) {
-    const screen = this.projectPolygon(points);
-    if (!screen || screen.length < 3) return;
+    const projected = this.projectPolygon(points);
+    if (!projected) return;
+    const { screen, depth } = projected;
     const strength = clamp(Number(comp.shadow_strength ?? 0.45), 0, 1);
     const alpha = strength * comp.color.a;
     if (alpha <= 0.01) return;
@@ -416,76 +462,103 @@ export class Renderer3D {
     const spanX = Math.max(...xs) - Math.min(...xs);
     const spanY = Math.max(...ys) - Math.min(...ys);
     if (spanX < 1 && spanY < 1) return;
-    const ctx = this.ctx;
     const centerX = (Math.min(...xs) + Math.max(...xs)) / 2;
     const centerY = (Math.min(...ys) + Math.max(...ys)) / 2;
     const radius = Math.max(2, Math.hypot(spanX, spanY) * 0.55);
-    const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
-    gradient.addColorStop(0, `rgba(5, 8, 15, ${alpha})`);
-    gradient.addColorStop(0.6, `rgba(5, 8, 15, ${alpha * 0.55})`);
-    gradient.addColorStop(1, "rgba(5, 8, 15, 0)");
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(screen[0][0], screen[0][1]);
-    for (let index = 1; index < screen.length; index += 1) ctx.lineTo(screen[index][0], screen[index][1]);
-    ctx.closePath();
-    ctx.fillStyle = gradient;
-    ctx.fill();
-    ctx.restore();
-    this.drawCalls += 1;
+    this._submit(depth * 0.999, comp.sorting_layer || 0, (ctx) => {
+      const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+      gradient.addColorStop(0, `rgba(5, 8, 15, ${alpha})`);
+      gradient.addColorStop(0.6, `rgba(5, 8, 15, ${alpha * 0.55})`);
+      gradient.addColorStop(1, "rgba(5, 8, 15, 0)");
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(screen[0][0], screen[0][1]);
+      for (let index = 1; index < screen.length; index += 1) ctx.lineTo(screen[index][0], screen[index][1]);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      ctx.restore();
+      this.drawCalls += 1;
+    });
   }
 
   drawMeshComponent(comp) {
-    if (!this.ctx || !comp.visible) return;
+    if (!comp.visible) return;
     const shadow = this.shadowPolygon(comp);
     if (shadow) this.drawShadow(comp, shadow);
     const eye = this.camera.eye;
-    const visible = [];
+    const layer = comp.sorting_layer || 0;
+    const edge = new Color(0.04, 0.05, 0.08, comp.color.a);
     for (const [normal, corners] of this.meshFaces(comp)) {
       const center = corners.reduce((sum, point) => sum.add(point), new Vec3()).scale(1 / corners.length);
       const toFace = center.sub(eye);
       if (normal.dot(toFace) >= -1e-4) continue;
-      visible.push([toFace.length(), normal, corners]);
-    }
-    visible.sort((a, b) => b[0] - a[0]);
-    const edge = new Color(0.04, 0.05, 0.08, comp.color.a);
-    for (const [, normal, corners] of visible) {
-      const screen = this.projectPolygon(corners);
-      if (!screen) continue;
+      const projected = this.projectPolygon(corners);
+      if (!projected) continue;
       const color = comp.shaded ? this.light.shade(comp.color, normal) : comp.color;
-      this._fillPolygon(screen, color, {
-        outline: comp.outline,
-        outlineColor: color.lerp(edge, 0.55),
-        alpha: comp.color.a,
-      });
+      const outline = comp.outline ? color.lerp(edge, 0.55) : null;
+      this._submit(projected.depth, layer, () => this._paintPolygon(projected.screen, color, outline));
     }
   }
 
-  // -- cards ----------------------------------------------------------------
-  projectedQuad(points) {
-    const screen = points.map((point) => this.camera.project(point));
-    if (screen.some((point) => point === null)) return null;
-    return screen;
+  // -- billboards ----------------------------------------------------------
+  billboardAxes(rotation) {
+    const camera = this.camera;
+    const radians = (Number(rotation) || 0) * (Math.PI / 180);
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
+    return [
+      camera.right.scale(cos).sub(camera.up.scale(sin)),
+      camera.right.scale(-sin).sub(camera.up.scale(cos)),
+    ];
   }
 
-  drawQuad(corners, width, height, paint) {
-    const screen = this.projectedQuad(corners);
-    if (!screen) return false;
-    const [tl, tr, , bl] = screen;
-    const ctx = this.ctx;
+  billboardQuad(position, size, rotation, pivot) {
+    const [axisX, axisY] = this.billboardAxes(rotation);
+    const left = -size.x * pivot.x;
+    const top = -size.y * pivot.y;
+    const local = [[left, top], [left + size.x, top], [left + size.x, top + size.y], [left, top + size.y]];
+    const corners = [];
+    for (const [x, y] of local) {
+      const world = position.add(axisX.scale(x)).add(axisY.scale(y));
+      const projected = this.camera.project(world);
+      if (!projected) return null;
+      corners.push([projected[0], projected[1]]);
+    }
+    return corners;
+  }
+
+  _queueTexture(depth, layer, image, corners, color, opacity, flipX, flipY, smoothing) {
+    const width = Math.max(1, image.width);
+    const height = Math.max(1, image.height);
+    const [tl, tr, , bl] = corners;
     const edgeX = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]);
     const edgeY = Math.hypot(bl[0] - tl[0], bl[1] - tl[1]);
-    if (edgeX < 0.01 || edgeY < 0.01) return false;
-    ctx.save();
-    ctx.transform(
-      (tr[0] - tl[0]) / width, (tr[1] - tl[1]) / width,
-      (bl[0] - tl[0]) / height, (bl[1] - tl[1]) / height,
-      tl[0], tl[1],
-    );
-    paint(ctx, width, height);
-    ctx.restore();
-    this.drawCalls += 1;
-    return true;
+    if (edgeX < 0.01 || edgeY < 0.01) return;
+    this._submit(depth, layer, (ctx) => {
+      ctx.save();
+      ctx.imageSmoothingEnabled = !!smoothing;
+      ctx.transform(
+        (tr[0] - tl[0]) / width, (tr[1] - tl[1]) / width,
+        (bl[0] - tl[0]) / height, (bl[1] - tl[1]) / height,
+        tl[0], tl[1],
+      );
+      ctx.globalAlpha = clamp((color ? color.a : 1) * opacity, 0, 1);
+      if (flipX || flipY) {
+        ctx.translate(flipX ? width : 0, flipY ? height : 0);
+        ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+      }
+      ctx.drawImage(image, 0, 0, width, height);
+      ctx.globalAlpha = 1;
+      if (color && (color.r < 0.999 || color.g < 0.999 || color.b < 0.999)) {
+        ctx.globalCompositeOperation = "multiply";
+        ctx.fillStyle = `rgb(${Math.round(color.r * 255)}, ${Math.round(color.g * 255)}, ${Math.round(color.b * 255)})`;
+        ctx.fillRect(0, 0, width, height);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.restore();
+      this.drawCalls += 1;
+    });
   }
 
   drawSpriteComponent(comp, assets) {
@@ -494,64 +567,33 @@ export class Renderer3D {
     if (!image) return;
     const size = comp.worldSize(assets);
     const transform = comp.transform;
-    const matrix = transform.worldMatrix();
-    const worldZ = transform.worldZ;
-    const flipX = comp.flip_x;
-    const halfW = size.x / 2;
-    const halfH = size.y / 2;
-    const localToWorld = (x, y) => {
-      const [a, b, c, d, tx, ty] = matrix;
-      return new Vec3(a * x + b * y + tx, c * x + d * y + ty, worldZ);
-    };
-
-    let corners;
-    if (comp.billboard) {
-      const right = this.camera.right.scale(halfW);
-      const up = this.camera.up.scale(-halfH);
-      const center = localToWorld(0, 0);
-      corners = [
-        center.sub(right).sub(up), center.add(right).sub(up),
-        center.add(right).add(up), center.sub(right).add(up),
-      ];
-    } else {
-      const left = -halfW * comp.pivot.x * 2;
-      const top = -halfH * comp.pivot.y * 2;
-      corners = [
-        localToWorld(left, top),
-        localToWorld(left + halfW * 2, top),
-        localToWorld(left + halfW * 2, top + halfH * 2),
-        localToWorld(left, top + halfH * 2),
-      ];
-    }
-
-    const draw = (ctx, width, height) => {
-      ctx.save();
-      if (flipX) {
-        ctx.translate(width, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(image, 0, 0, image.width, image.height, 0, 0, width, height);
-      if (comp.color.r < 0.999 || comp.color.g < 0.999 || comp.color.b < 0.999) {
-        ctx.globalCompositeOperation = "multiply";
-        ctx.fillStyle = `rgb(${Math.round(comp.color.r * 255)}, ${Math.round(comp.color.g * 255)}, ${Math.round(comp.color.b * 255)})`;
-        ctx.fillRect(0, 0, width, height);
-        ctx.globalCompositeOperation = "source-over";
-      }
-      ctx.restore();
-    };
-    this.drawQuad(corners, size.x || 0.01, size.y || 0.01, draw);
+    const world = transform.worldPosition;
+    const scale = transform.worldScale;
+    const position = new Vec3(world.x, world.y, transform.worldZ);
+    const corners = this.billboardQuad(
+      position,
+      new Vec2(size.x * Math.abs(scale.x), size.y * Math.abs(scale.y)),
+      transform.worldRotation,
+      comp.pivot,
+    );
+    if (!corners) return;
+    const projected = this.camera.project(position);
+    this._queueTexture(
+      projected ? projected[2] : 1, comp.sorting_layer || 0, image, corners,
+      comp.color, 1, comp.flip_x, comp.flip_y, !comp.pixel_art,
+    );
   }
 
   drawParticles(comp, assets) {
     if (!assets || !comp.particles.length) return;
     const image = assets.texture(comp.texture);
-    if (!image) return;
     const matrix = comp.transform.worldMatrix();
     const baseZ = comp.transform.worldZ;
+    const layer = comp.sorting_layer || 0;
     for (const particle of comp.particles) {
       const color = comp.particleColor(particle);
       const size = comp.particleSize(particle) / 100;
-      if (size <= 0.0005) continue;
+      if (size <= 0.0005 || color.a <= 0.01) continue;
       let center;
       if (comp.local_space) {
         const [a, b, c, d, tx, ty] = matrix;
@@ -561,22 +603,28 @@ export class Renderer3D {
           baseZ,
         );
       } else {
-        const world = particle.position;
-        center = new Vec3(world.x, world.y, comp.transform.worldZ);
+        center = new Vec3(particle.position.x, particle.position.y, baseZ);
       }
-      const right = this.camera.right.scale(size / 2);
-      const up = this.camera.up.scale(-size / 2);
-      const corners = [
-        center.sub(right).sub(up), center.add(right).sub(up),
-        center.add(right).add(up), center.sub(right).add(up),
-      ];
-      const alpha = color.a;
-      if (alpha <= 0.01) continue;
-      this.drawQuad(corners, size, size, (ctx, width, height) => {
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(image, 0, 0, image.width, image.height, 0, 0, width, height);
-        ctx.globalAlpha = 1;
-      });
+      const projected = this.camera.project(center);
+      if (!projected) continue;
+      const corners = this.billboardQuad(center, new Vec2(size, size), particle.rotation, new Vec2(0.5, 0.5));
+      if (!corners) continue;
+      if (image) {
+        this._queueTexture(projected[2], layer, image, corners, color, 1, false, false, false);
+      } else {
+        const radius = (size * 0.5 * this.camera.pixelsPerUnit(projected[2]));
+        if (radius < 0.4) continue;
+        this._submit(projected[2], layer, (ctx) => {
+          ctx.save();
+          ctx.globalAlpha = color.a;
+          ctx.fillStyle = color.css();
+          ctx.beginPath();
+          ctx.arc(projected[0], projected[1], radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          this.drawCalls += 1;
+        });
+      }
     }
   }
 
@@ -584,62 +632,97 @@ export class Renderer3D {
   drawShapeComponent(comp) {
     if (!comp.visible || !this.ctx) return;
     const transform = comp.transform;
-    const matrix = transform.worldMatrix();
-    const z = transform.worldZ;
-    const point = (x, y) => {
-      const [a, b, c, d, tx, ty] = matrix;
-      return new Vec3(a * x + b * y + tx, c * x + d * y + ty, z);
-    };
+    const world = transform.worldPosition;
+    const scale = transform.worldScale;
+    const center = new Vec3(world.x, world.y, transform.worldZ);
+    const projected = this.camera.project(center);
+    if (!projected) return;
+    const depth = projected[2];
+    const [axisX, axisY] = this.billboardAxes(transform.worldRotation);
+    const point = (x, y) => center.add(axisX.scale(x * Math.abs(scale.x))).add(axisY.scale(y * Math.abs(scale.y)));
+    const layer = comp.sorting_layer || 0;
     const color = comp.color;
+
     if (comp.shape === "circle") {
-      const segments = 28;
+      const radius = Math.abs(comp.radius);
+      const segments = 30;
       const corners = [];
       for (let index = 0; index < segments; index += 1) {
         const angle = (Math.PI * 2 * index) / segments;
-        corners.push(point(Math.cos(angle) * comp.radius, Math.sin(angle) * comp.radius));
+        corners.push(point(Math.cos(angle) * radius, Math.sin(angle) * radius));
       }
-      const screen = this.projectPolygon(corners);
-      if (screen) this._fillPolygon(screen, color, { alpha: color.a });
-      return;
-    }
-    if (comp.shape === "rectangle") {
-      const half = new Vec2(comp.size.x / 2, comp.size.y / 2);
-      const screen = this.projectPolygon([
-        point(-half.x, -half.y), point(half.x, -half.y), point(half.x, half.y), point(-half.x, half.y),
-      ]);
-      if (screen) this._fillPolygon(screen, color, { alpha: color.a });
+      const poly = this.projectPolygon(corners);
+      if (poly) this._submit(poly.depth, layer, () => this._paintPolygon(poly.screen, color));
       return;
     }
     if (comp.shape === "line") {
-      const screen = this.projectPolygon([point(-comp.size.x / 2, 0), point(comp.size.x / 2, 0), point(comp.size.x / 2, 0.001)]);
-      if (screen) this._fillPolygon(screen, color, { alpha: color.a });
+      const start = this.camera.project(point(-comp.size.x / 2, 0));
+      const end = this.camera.project(point(comp.size.x / 2, 0));
+      if (!start || !end) return;
+      this._submit(depth, layer, (ctx) => {
+        ctx.save();
+        ctx.strokeStyle = color.css();
+        ctx.lineWidth = Math.max(1, comp.line_width * 0.5);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(start[0], start[1]);
+        ctx.lineTo(end[0], end[1]);
+        ctx.stroke();
+        ctx.restore();
+        this.drawCalls += 1;
+      });
       return;
     }
-    const screen = this.projectPolygon((comp.points || []).map((item) => point(item.x, item.y)));
-    if (screen) this._fillPolygon(screen, color, { alpha: color.a });
+    const corners = comp.shape === "rectangle"
+      ? [
+        point(-comp.size.x / 2, -comp.size.y / 2), point(comp.size.x / 2, -comp.size.y / 2),
+        point(comp.size.x / 2, comp.size.y / 2), point(-comp.size.x / 2, comp.size.y / 2),
+      ]
+      : (comp.points || []).map((item) => point(item.x, item.y));
+    const poly = this.projectPolygon(corners);
+    if (!poly) return;
+    this._submit(poly.depth, layer, (ctx) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(poly.screen[0][0], poly.screen[0][1]);
+      for (let index = 1; index < poly.screen.length; index += 1) ctx.lineTo(poly.screen[index][0], poly.screen[index][1]);
+      ctx.closePath();
+      if (comp.filled) {
+        ctx.fillStyle = color.css();
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = color.css();
+        ctx.lineWidth = Math.max(1, comp.line_width * 0.5);
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      }
+      ctx.restore();
+      this.drawCalls += 1;
+    });
   }
 
   drawTextComponent(comp) {
-    if (!comp.visible || !this.ctx || !comp.text) return;
+    if (!comp.visible || !comp.text) return;
     const position = comp.transform.worldPosition;
     const z = comp.transform.worldZ;
     const projected = this.camera.project(new Vec3(position.x, position.y, z));
     if (!projected) return;
     const depth = projected[2];
     const ppu = this.camera.pixelsPerUnit(depth);
-    const fontSize = Math.max(4, comp.size * (ppu / 100));
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.font = `${comp.italic ? "italic " : ""}${comp.bold ? "bold " : ""}${fontSize}px ${comp.font || '"Segoe UI", system-ui, sans-serif'}`;
-    ctx.fillStyle = comp.color.css();
-    ctx.textAlign = comp.align === "center" ? "center" : comp.align === "right" ? "right" : "left";
-    ctx.textBaseline = "middle";
-    const lines = String(comp.text).split("\n");
-    lines.forEach((line, index) => {
-      ctx.fillText(line, projected[0], projected[1] + (index - (lines.length - 1) / 2) * fontSize * comp.line_spacing);
+    this._submit(depth, comp.sorting_layer || 0, (ctx) => {
+      ctx.save();
+      const fontSize = Math.max(4, comp.size * (ppu / 100));
+      ctx.font = `${comp.italic ? "italic " : ""}${comp.bold ? "bold " : ""}${fontSize}px ${comp.font || '"Segoe UI", system-ui, sans-serif'}`;
+      ctx.fillStyle = comp.color.css();
+      ctx.textAlign = comp.align === "center" ? "center" : comp.align === "right" ? "right" : "left";
+      ctx.textBaseline = "middle";
+      const lines = String(comp.text).split("\n");
+      lines.forEach((line, index) => {
+        ctx.fillText(line, projected[0], projected[1] + (index - (lines.length - 1) / 2) * fontSize * comp.line_spacing);
+      });
+      ctx.restore();
+      this.drawCalls += 1;
     });
-    ctx.restore();
-    this.drawCalls += 1;
   }
 
   drawTilemap(comp, assets) {
@@ -647,40 +730,60 @@ export class Renderer3D {
     const image = assets.texture(comp.tileset);
     if (!image) return;
     const columns = Math.max(1, Math.floor(image.width / comp.tile_width));
-    const rows = Math.max(1, Math.floor(image.height / comp.tile_height));
     const transform = comp.transform;
     const matrix = transform.worldMatrix();
     const z = transform.worldZ;
-    const tileW = comp.tile_width / 100;
-    const tileH = comp.tile_height / 100;
     const point = (x, y) => {
       const [a, b, c, d, tx, ty] = matrix;
       return new Vec3(a * x + b * y + tx, c * x + d * y + ty, z);
     };
-    const ctx = this.ctx;
-    for (let row = 0; row < comp.data.length; row += 1) {
-      for (let column = 0; column < comp.data[row].length; column += 1) {
-        const value = Number(comp.data[row][column]) || 0;
-        if (value <= 0) continue;
-        const index = value - 1;
-        const sourceX = (index % columns) * comp.tile_width;
-        const sourceY = Math.floor(index / columns) * comp.tile_height;
-        if (sourceY >= image.height) continue;
-        const corners = [
-          point(column * tileW, row * tileH),
-          point((column + 1) * tileW, row * tileH),
-          point((column + 1) * tileW, (row + 1) * tileH),
-          point(column * tileW, (row + 1) * tileH),
-        ];
-        this.drawQuad(corners, tileW || 0.01, tileH || 0.01, (context, width, height) => {
-          context.drawImage(
-            image, sourceX, sourceY, comp.tile_width, comp.tile_height,
-            0, 0, width, height,
-          );
-        });
-      }
+    const widthUnits = comp.data[0].length * comp.tile_width / 100;
+    const heightUnits = comp.data.length * comp.tile_height / 100;
+    const corners = [
+      point(0, 0), point(widthUnits, 0),
+      point(widthUnits, heightUnits), point(0, heightUnits),
+    ];
+    const screen = [];
+    let depth = 0;
+    for (const corner of corners) {
+      const projected = this.camera.project(corner);
+      if (!projected) return;
+      screen.push([projected[0], projected[1]]);
+      depth += projected[2];
     }
-    void rows;
-    void ctx;
+    depth /= corners.length;
+    const [tl, tr, , bl] = screen;
+    const scaleX = Math.abs(tr[0] - tl[0]) + Math.abs(bl[0] - tl[0]) > 0.01;
+    const scaleY = Math.abs(tr[1] - tl[1]) + Math.abs(bl[1] - tl[1]) > 0.01;
+    if (!scaleX || !scaleY) return;
+    this._submit(depth, comp.sorting_layer || 0, (ctx) => {
+      ctx.save();
+      const gridW = widthUnits * 100;
+      const gridH = heightUnits * 100;
+      ctx.transform(
+        (tr[0] - tl[0]) / gridW, (tr[1] - tl[1]) / gridW,
+        (bl[0] - tl[0]) / gridH, (bl[1] - tl[1]) / gridH,
+        tl[0], tl[1],
+      );
+      ctx.imageSmoothingEnabled = !comp.pixel_art;
+      ctx.globalAlpha = clamp(comp.color.a, 0, 1);
+      for (let row = 0; row < comp.data.length; row += 1) {
+        for (let column = 0; column < comp.data[row].length; column += 1) {
+          const value = Number(comp.data[row][column]) || 0;
+          if (value <= 0) continue;
+          const index = value - 1;
+          const sourceX = (index % columns) * comp.tile_width;
+          const sourceY = Math.floor(index / columns) * comp.tile_height;
+          if (sourceY >= image.height) continue;
+          ctx.drawImage(
+            image, sourceX, sourceY, comp.tile_width, comp.tile_height,
+            column * comp.tile_width, row * comp.tile_height,
+            comp.tile_width, comp.tile_height,
+          );
+          this.drawCalls += 1;
+        }
+      }
+      ctx.restore();
+    });
   }
 }

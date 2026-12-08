@@ -283,13 +283,14 @@ def test_world_template_builds_solid_lit_boxes(world_project):
     # Gameplay stays on the play plane; only scenery uses depth.
     assert scene.find("Player").transform.world_z == pytest.approx(0.0)
     assert scene.find("Skyline 1").transform.world_z > 5
-    assert scene.find("Crate A").get_component(MeshRenderer).yaw == pytest.approx(28.0)
+    assert scene.find("Crate A").get_component(MeshRenderer).yaw == pytest.approx(26.0)
 
 
 def test_world_template_runs_and_the_player_lands(world_project):
     runtime = _runtime(world_project, 90)
     player = runtime.scene.find("Player")
-    assert 2.3 < player.transform.world_position.y < 2.6
+    # The plaza floor is the world grid: the player stands just above Y 0.
+    assert -0.8 < player.transform.world_position.y < -0.6
     image = runtime.capture_frame(640, 360)
     assert not image.isNull()
     assert runtime.renderer3d.draw_calls > 0
@@ -302,10 +303,10 @@ def test_world_template_keeps_meshes_and_light_after_saving(world_project):
     from pebble.components import DirectionalLight, MeshRenderer
 
     ground = restored.find("Ground").get_component(MeshRenderer)
-    assert ground.size.x == pytest.approx(26.0)
-    assert ground.depth == pytest.approx(7.0)
+    assert ground.size.x == pytest.approx(56.0)
+    assert ground.depth == pytest.approx(56.0)
     sun = restored.find("Sun").get_component(DirectionalLight)
-    assert sun.elevation == pytest.approx(54.0)
+    assert sun.elevation == pytest.approx(52.0)
     assert restored.is_3d
 
 
@@ -337,7 +338,15 @@ def test_the_two_3d_blocks_templates_are_one_level_with_two_cameras(
         look = scene.find("Main Camera").get_component(ScriptComponent)
         assert look.script == "scripts/camera_look.py"
         assert look.values["capture_mouse"] is True
-        assert scene.find("Player").get_component(SpriteRenderer).billboard is True
+        # Sprites are camera-facing in 3D without a per-sprite flag to set.
+        player_sprite = scene.find("Player").get_component(SpriteRenderer)
+        assert player_sprite is not None
+        assert not hasattr(player_sprite, "billboard")
+        # The only extra object in first person is the crosshair.
+        chase_names = {item.name for item in chase_scene.iter_objects()}
+        eyes_names = {item.name for item in eyes_scene.iter_objects()}
+        assert eyes_names - chase_names == {"Crosshair"}
+        assert chase_names - eyes_names == set()
 
     # The chase camera keeps the character visible, first person hides it.
     assert chase_scene.find("Main Camera").get_component(ScriptComponent).values[
@@ -395,7 +404,7 @@ def test_first_person_movement_follows_the_mouse(world_fps_project):
     for _ in range(150):
         runtime.tick(1 / 60)
     runtime.input.feed_key_up("w")
-    assert player.transform.position_z == pytest.approx(3.1, abs=1e-6)
+    assert player.transform.position_z == pytest.approx(4.0, abs=1e-6)
     assert runtime.errors == []
 
 
@@ -422,7 +431,7 @@ def test_first_person_jumps_with_space_and_locks_the_mouse(world_fps_project):
     assert runtime.errors == []
 
 
-def test_first_person_template_hides_the_player_and_billboards_the_pickups(
+def test_first_person_template_hides_the_player_and_draws_the_pickups(
         world_fps_project):
     from pebble.components import SpriteRenderer
 
@@ -431,7 +440,19 @@ def test_first_person_template_hides_the_player_and_billboards_the_pickups(
     assert runtime.camera3d.first_person is True
     player_sprite = runtime.scene.find("Player").get_component(SpriteRenderer)
     assert player_sprite.visible is False
+
+    # A pickup is drawn by the 3D renderer even though it is not a flat card in
+    # front of the camera: put one straight ahead and hiding it changes the frame.
     coin = [obj for obj in runtime.scene.iter_objects() if obj.tag == "Coin"][0]
-    assert coin.get_component(SpriteRenderer).billboard is True
-    assert not runtime.capture_frame(640, 360).isNull()
+    coin_sprite = coin.get_component(SpriteRenderer)
+    assert coin_sprite.visible is True
+    player = runtime.scene.find("Player")
+    coin.transform.position = Vec2(player.transform.world_position.x + 3.0,
+                                   player.transform.world_position.y)
+    coin.transform.position_z = 0.0
+    with_coin = runtime.capture_frame(640, 360)
+    coin_sprite.visible = False
+    without_coin = runtime.capture_frame(640, 360)
+    assert not with_coin.isNull()
+    assert with_coin != without_coin
     assert runtime.renderer3d.draw_calls > 0
