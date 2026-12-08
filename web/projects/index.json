@@ -1,0 +1,138 @@
+{
+  "format": "pebble.web/1",
+  "name": "Pebble",
+  "engine": "1.0.0",
+  "projects": [
+    {
+      "slug": "blank",
+      "name": "Blank 2D",
+      "description": "A camera, a background and an empty scene ready for your ideas.",
+      "project": "projects/blank/project.pebble",
+      "thumbnail": "projects/blank/thumbnail.png",
+      "mode": "2D",
+      "accent": "#5aa9e6",
+      "tagline": "An empty 2D scene: a camera, a background and nothing else.",
+      "controls": [
+        "F5 to play",
+        "Add objects in the Inspector"
+      ],
+      "features": [
+        "Scene graph",
+        "Inspector",
+        "2D canvas"
+      ],
+      "size": "2D"
+    },
+    {
+      "slug": "blank3d",
+      "name": "Blank 3D",
+      "description": "An empty stage in 3D mode: a sun, a floor and a perspective camera.",
+      "project": "projects/blank3d/project.pebble",
+      "thumbnail": "projects/blank3d/thumbnail.png",
+      "mode": "3D",
+      "accent": "#5aa9e6",
+      "tagline": "An empty 3D stage: a sun, a floor and a perspective camera.",
+      "controls": [
+        "F5 to play",
+        "Drag the 3D camera in the Inspector"
+      ],
+      "features": [
+        "3D mesh floor",
+        "Directional light",
+        "Perspective camera"
+      ],
+      "size": "3D"
+    },
+    {
+      "slug": "platformer",
+      "name": "Platformer",
+      "description": "A complete side-scrolling game with coins, hazards, HUD and win flag.",
+      "project": "projects/platformer/project.pebble",
+      "thumbnail": "projects/platformer/thumbnail.png",
+      "mode": "2D",
+      "accent": "#7bd88f",
+      "tagline": "A complete side-scrolling game: controls, coins, hazards, HUD and a win flag.",
+      "controls": [
+        "A / D or arrows to run",
+        "Space or W to jump",
+        "Collect coins, dodge spikes"
+      ],
+      "features": [
+        "Rigid-body physics",
+        "Visual scripting",
+        "Particles",
+        "Audio"
+      ],
+      "size": "2D"
+    },
+    {
+      "slug": "depth3d",
+      "name": "2.5D Depth Runner",
+      "description": "A playful scene in 3D mode: pitched chase camera, depth layers and orbit controls.",
+      "project": "projects/depth3d/project.pebble",
+      "thumbnail": "projects/depth3d/thumbnail.png",
+      "mode": "2.5D",
+      "accent": "#a78bfa",
+      "tagline": "The same platforming, seen through a pitched 2.5D camera with parallax depth.",
+      "controls": [
+        "A / D to run",
+        "Space to jump",
+        "Q / E to orbit the view"
+      ],
+      "features": [
+        "3D mode",
+        "Parallax skyline",
+        "Chase camera"
+      ],
+      "size": "3D"
+    },
+    {
+      "slug": "world3d",
+      "name": "3D Blocks (Third Person)",
+      "description": "A lit level built from solid 3D boxes: real geometry, a directional sun and a chase camera.",
+      "project": "projects/world3d/project.pebble",
+      "thumbnail": "projects/world3d/thumbnail.png",
+      "mode": "3D",
+      "accent": "#f0a35e",
+      "tagline": "A lit level of solid 3D boxes with a chase camera and mouse orbit.",
+      "controls": [
+        "W / S walk",
+        "A / D strafe",
+        "Mouse orbits",
+        "Space jumps",
+        "Esc frees the cursor"
+      ],
+      "features": [
+        "Flat-shaded meshes",
+        "Directional light",
+        "Contact shadows",
+        "Mouse capture"
+      ],
+      "size": "3D"
+    },
+    {
+      "slug": "world3d_fps",
+      "name": "3D Blocks (First Person)",
+      "description": "The same lit level seen through the player's eyes: mouse look, crosshair and solid 3D blocks.",
+      "project": "projects/world3d_fps/project.pebble",
+      "thumbnail": "projects/world3d_fps/thumbnail.png",
+      "mode": "3D",
+      "accent": "#f0a35e",
+      "tagline": "The same level through the player's eyes: mouse look, crosshair, solid boxes.",
+      "controls": [
+        "W / S walk",
+        "A / D strafe",
+        "Mouse looks",
+        "Space jumps",
+        "Esc frees the cursor"
+      ],
+      "features": [
+        "First-person camera",
+        "Mouse look",
+        "Billboards",
+        "Contact shadows"
+      ],
+      "size": "3D"
+    }
+  ]
+}

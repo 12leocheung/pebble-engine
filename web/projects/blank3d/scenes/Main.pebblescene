@@ -1,0 +1,271 @@
+{
+  "format": "pebble.scene/1",
+  "name": "Main",
+  "background": {
+    "$color": [
+      0.06274509803921569,
+      0.09411764705882353,
+      0.13725490196078433,
+      1.0
+    ]
+  },
+  "gravity": {
+    "$vec2": [
+      0.0,
+      32.0
+    ]
+  },
+  "render_mode": "3d",
+  "objects": [
+    {
+      "id": "9f6198b0dbd7",
+      "name": "Sun",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "fe6040f826ea",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "DirectionalLight",
+          "id": "3397c9880656",
+          "enabled": true,
+          "yaw": -40.0,
+          "elevation": 52.0,
+          "color": {
+            "$color": [
+              1.0,
+              0.9490196078431372,
+              0.8627450980392157,
+              1.0
+            ]
+          },
+          "intensity": 1.0,
+          "ambient": 0.45
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "5183d3d22435",
+      "name": "Floor",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "e04b339b9408",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              0.0,
+              4.0
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "d7cac5fc0a20",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.30980392156862746,
+              0.42745098039215684,
+              0.5490196078431373,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              24.0,
+              1.0
+            ]
+          },
+          "depth": 10.0,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -6,
+          "order": 0,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "507fd6ded630",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": false,
+          "size": {
+            "$vec2": [
+              24.0,
+              1.0
+            ]
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "82e4af811ee9",
+      "name": "Mascot",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "a7dc995e0dda",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              0.0,
+              3.82
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "5139b2bcbc35",
+          "enabled": true,
+          "sprite": "assets/player.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              64.0,
+              64.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 2,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "a8c302c13ab7",
+      "name": "Main Camera",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "656cfe0dda2d",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              0.0,
+              3.2
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "Camera",
+          "id": "fc80341defd2",
+          "enabled": true,
+          "primary": true,
+          "background": {
+            "$color": [
+              0.06274509803921569,
+              0.09411764705882353,
+              0.13725490196078433,
+              1.0
+            ]
+          },
+          "ortho_height": 10.0,
+          "zoom": 1.0,
+          "projection": "perspective",
+          "field_of_view": 62.0,
+          "distance": 9.0,
+          "yaw": 90.0,
+          "pitch": 16.0,
+          "first_person": false,
+          "target": null,
+          "target_offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "follow_smoothing": 8.0,
+          "follow_x": true,
+          "follow_y": true,
+          "follow_z": true
+        }
+      ],
+      "children": []
+    }
+  ],
+  "metadata": {}
+}

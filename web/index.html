@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pebble — play and edit 2D and 3D games in the browser. A visual game engine built in Python, running on the web.">
+  <meta name="theme-color" content="#0d131c">
+  <title>Pebble — 2D &amp; 3D game engine</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="fatal" class="fatal" hidden></div>
+
+  <!-- Project hub -->
+  <section id="hub" class="hub">
+    <header class="hub-top">
+      <a class="brand" href="#/">Pebble<span class="brand-tag">web</span></a>
+      <nav class="hub-nav">
+        <a class="link" href="#projects">Projects</a>
+        <a class="link" href="#limits">Limits</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">2D &amp; 3D game engine · in your browser</p>
+        <h1>Make games in Pebble,<br>play them anywhere.</h1>
+        <p class="lede">
+          The same scenes, physics, visual scripting, UI and 3D rendering as the Windows
+          editor — running as a static site on GitHub Pages. Pick a starter project, press
+          Play, or open the inspector and change the scene.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#/edit/platformer">Open the platformer</a>
+          <a class="btn ghost" href="#/edit/world3d">Try 3D Blocks</a>
+        </div>
+        <ul class="chips">
+          <li>Scratch-style visual scripting</li>
+          <li>Real 2D physics</li>
+          <li>Lit 3D meshes</li>
+          <li>Pointer-lock mouse look</li>
+          <li>Zero install</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="projects/world3d/thumbnail.png" alt="">
+        <img src="projects/platformer/thumbnail.png" alt="">
+      </div>
+    </div>
+
+    <section id="projects" class="projects">
+      <header class="section-head">
+        <h2>Starter projects</h2>
+        <span id="hub-count" class="muted"></span>
+      </header>
+      <div id="project-cards" class="cards"></div>
+    </section>
+
+    <section id="limits" class="features">
+      <article>
+        <h3>Plays the real projects</h3>
+        <p>
+          Every card is the JSON the desktop editor saves: scene graph, components,
+          rigid bodies, tilemaps, particle emitters and visual graphs. Nothing is
+          re-authored for the web.
+        </p>
+      </article>
+      <article>
+        <h3>Edit without an install</h3>
+        <p>
+          Select objects, change transforms, tints, cameras and lights in the inspector,
+          flip a scene between 2D and 3D, then press Play to run it.
+        </p>
+      </article>
+      <article>
+        <h3>Honest about the limits</h3>
+        <p>
+          Python behaviours are desktop-only here; the templates ship JavaScript
+          equivalents, and any other script is reported in the console instead of running.
+          The graph, tile and animation authoring tools — and saving a project back to
+          disk — stay in the Windows editor. Everything you change in the browser lives
+          until you reload the page.
+        </p>
+      </article>
+    </section>
+
+    <footer class="hub-foot">
+      <span id="hub-version" class="muted"></span>
+      <span class="muted">Static build · no server, no accounts, no tracking.</span>
+    </footer>
+  </section>
+
+  <!-- Editor -->
+  <section id="editor-shell" class="editor" hidden>
+    <header class="topbar">
+      <a class="brand small" href="#/">Pebble<span class="brand-tag">web</span></a>
+      <div class="project-title">
+        <strong id="editor-title">Project</strong>
+        <span class="muted" id="stat-scene">Main</span>
+      </div>
+      <div class="toolbar">
+        <button id="btn-play" class="btn primary" type="button">Play</button>
+        <button id="btn-pause" class="btn" type="button" disabled>Pause</button>
+        <button id="btn-stop" class="btn" type="button">Stop</button>
+        <button id="btn-reset" class="btn ghost" type="button">Reload</button>
+        <span class="pill" id="stat-mode">2D</span>
+        <button class="btn ghost" type="button" data-action="toggle-mode">View as 3D</button>
+        <span class="stat" id="stat-fps"></span>
+        <span class="stat" id="stat-playing">Stopped</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel hierarchy-panel">
+        <header class="panel-head">
+          <h2>Scene</h2>
+          <span class="muted">tree</span>
+        </header>
+        <div id="hierarchy-list" class="tree"></div>
+      </aside>
+
+      <section class="stage">
+        <div class="stage-frame">
+          <canvas id="canvas" width="1280" height="720" aria-label="Game viewport"></canvas>
+          <div id="stage-hint" class="stage-hint"></div>
+        </div>
+        <p class="stage-foot">
+          <span>F5 play · Shift+F5 stop · Esc releases the mouse</span>
+          <span>Click the viewport to capture the pointer in 3D</span>
+        </p>
+      </section>
+
+      <aside class="panel inspector-panel">
+        <header class="panel-head">
+          <h2>Inspector</h2>
+          <span class="muted">live</span>
+        </header>
+        <div id="inspector-body" class="inspector"></div>
+      </aside>
+    </main>
+
+    <section id="console-panel" class="console collapsed">
+      <button id="console-toggle" class="console-head" type="button">
+        Console <span class="muted">(runtime logs)</span>
+      </button>
+      <div id="console-log" class="console-log"></div>
+    </section>
+  </section>
+
+  <script>
+    // Modules and fetch() are blocked on file:// URLs, so double-clicking
+    // index.html leaves a page whose links change the address and nothing else.
+    if (location.protocol === "file:") {
+      window.addEventListener("DOMContentLoaded", function () {
+        var notice = document.getElementById("fatal");
+        if (!notice) return;
+        notice.hidden = false;
+        notice.innerHTML =
+          "<strong>Serve this folder over HTTP.</strong> " +
+          "Browsers refuse to load JavaScript modules and project files from " +
+          "<code>file://</code> addresses, so links change the URL but cannot open a project.<br>" +
+          "Open a terminal in the folder that holds this file and run " +
+          "<code>python -m http.server 8000</code>, then visit " +
+          "<code>http://localhost:8000</code>. " +
+          "The copy published to GitHub Pages needs no extra setup.";
+      });
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

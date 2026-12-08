@@ -1,0 +1,4681 @@
+{
+  "format": "pebble.scene/1",
+  "name": "Main",
+  "background": {
+    "$color": [
+      0.058823529411764705,
+      0.09411764705882353,
+      0.1411764705882353,
+      1.0
+    ]
+  },
+  "gravity": {
+    "$vec2": [
+      0.0,
+      32.0
+    ]
+  },
+  "render_mode": "3d",
+  "objects": [
+    {
+      "id": "1b5050674748",
+      "name": "Sun",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "e42411f5b77e",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "DirectionalLight",
+          "id": "0782bc338682",
+          "enabled": true,
+          "yaw": -38.0,
+          "elevation": 54.0,
+          "color": {
+            "$color": [
+              1.0,
+              0.9450980392156862,
+              0.8470588235294118,
+              1.0
+            ]
+          },
+          "intensity": 1.0,
+          "ambient": 0.4
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "6c29f9348803",
+      "name": "Ground",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "9847c350a8dc",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              0.0,
+              3.6
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "7d78ef9025d3",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.3137254901960784,
+              0.4392156862745098,
+              0.5607843137254902,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              26.0,
+              1.6
+            ]
+          },
+          "depth": 7.0,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -6,
+          "order": 0,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "38925b67ca50",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": false,
+          "size": {
+            "$vec2": [
+              26.0,
+              1.6
+            ]
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "cbfdcee7f6d7",
+      "name": "Deck A",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "50206b3881ec",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -4.2,
+              1.6
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "45e754253328",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.48627450980392156,
+              0.6078431372549019,
+              0.7254901960784313,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.4,
+              0.5
+            ]
+          },
+          "depth": 2.4,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -2,
+          "order": 0,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "c08d5e8f8b71",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": false,
+          "size": {
+            "$vec2": [
+              3.4,
+              0.5
+            ]
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "03924c9d749a",
+      "name": "Deck B",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "e46ce293a324",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -0.4,
+              0.6
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "c01e07dae201",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.5098039215686274,
+              0.6392156862745098,
+              0.7686274509803922,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.0,
+              0.5
+            ]
+          },
+          "depth": 2.4,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -2,
+          "order": 0,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "26fdd2970df0",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": false,
+          "size": {
+            "$vec2": [
+              3.0,
+              0.5
+            ]
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "5b5a3b0f35d2",
+      "name": "Deck C",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "10a017a2f78b",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              3.6,
+              1.4
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "6aad97d39da2",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.47058823529411764,
+              0.592156862745098,
+              0.7098039215686275,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.6,
+              0.5
+            ]
+          },
+          "depth": 2.4,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -2,
+          "order": 0,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "ff3ff7cf21d0",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": false,
+          "size": {
+            "$vec2": [
+              3.6,
+              0.5
+            ]
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "9805e1b8cacf",
+      "name": "Deck D",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "b92d6b5109d9",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              7.4,
+              2.4
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "6e433a97f79a",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.5215686274509804,
+              0.6509803921568628,
+              0.7803921568627451,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.0,
+              0.5
+            ]
+          },
+          "depth": 2.4,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -2,
+          "order": 0,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "01fd3ed3a2ff",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": false,
+          "size": {
+            "$vec2": [
+              3.0,
+              0.5
+            ]
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "870693d55d29",
+      "name": "Pillar 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "bfd629a267ae",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -8.0,
+              2.2
+            ]
+          },
+          "position_z": 6.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "69b18f1c81dc",
+          "enabled": true,
+          "mesh": "cylinder",
+          "color": {
+            "$color": [
+              0.16862745098039217,
+              0.23921568627450981,
+              0.32941176470588235,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              1.6,
+              3.6
+            ]
+          },
+          "depth": 1.4,
+          "segments": 12,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -16,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "06314ac3f6d3",
+      "name": "Pillar 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "86945cd4457e",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -2.0,
+              1.4
+            ]
+          },
+          "position_z": 7.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "fcdf372d335d",
+          "enabled": true,
+          "mesh": "cylinder",
+          "color": {
+            "$color": [
+              0.19215686274509805,
+              0.27450980392156865,
+              0.37254901960784315,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              1.2,
+              2.8
+            ]
+          },
+          "depth": 1.4,
+          "segments": 12,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -16,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "54be52499246",
+      "name": "Pillar 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "72982985bb73",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              4.6,
+              2.0
+            ]
+          },
+          "position_z": 6.4,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "4cf59c071597",
+          "enabled": true,
+          "mesh": "cylinder",
+          "color": {
+            "$color": [
+              0.16470588235294117,
+              0.23529411764705882,
+              0.3215686274509804,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              1.4,
+              3.2
+            ]
+          },
+          "depth": 1.4,
+          "segments": 12,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -16,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "da8735686148",
+      "name": "Pillar 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "bda44f779940",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              10.4,
+              1.6
+            ]
+          },
+          "position_z": 5.8,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "829c229d8282",
+          "enabled": true,
+          "mesh": "cylinder",
+          "color": {
+            "$color": [
+              0.19607843137254902,
+              0.2901960784313726,
+              0.38823529411764707,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              1.8,
+              3.0
+            ]
+          },
+          "depth": 1.4,
+          "segments": 12,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -16,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "3d12aaf61b12",
+      "name": "Skyline 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "0d468409db37",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -13.0,
+              4.1
+            ]
+          },
+          "position_z": 11.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "e69d8a63fd34",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.10588235294117647,
+              0.16862745098039217,
+              0.23921568627450981,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.2,
+              5.4
+            ]
+          },
+          "depth": 1.2,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -24,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "caf69fdedee5",
+      "name": "Skyline 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "734b8e0d82d0",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -8.6,
+              5.0
+            ]
+          },
+          "position_z": 12.4,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "26471399ef1b",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.09411764705882353,
+              0.15294117647058825,
+              0.2196078431372549,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              2.6,
+              7.2
+            ]
+          },
+          "depth": 1.2,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -24,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "6a0034d7ed4b",
+      "name": "Skyline 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "d4cc42bcd636",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -3.4,
+              3.8
+            ]
+          },
+          "position_z": 10.2,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "d39617432a6f",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.11372549019607843,
+              0.1843137254901961,
+              0.25882352941176473,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.6,
+              4.8
+            ]
+          },
+          "depth": 1.2,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -24,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "458881e94281",
+      "name": "Skyline 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "1c0b78627b21",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              1.6,
+              4.699999999999999
+            ]
+          },
+          "position_z": 12.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "dee34c3a8405",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.08627450980392157,
+              0.1411764705882353,
+              0.20392156862745098,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              2.8,
+              6.6
+            ]
+          },
+          "depth": 1.2,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -24,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "7506affa2551",
+      "name": "Skyline 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "226be0cb18cc",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              6.4,
+              3.9
+            ]
+          },
+          "position_z": 10.8,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "0e086f208f14",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.10980392156862745,
+              0.17647058823529413,
+              0.25098039215686274,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.4,
+              5.0
+            ]
+          },
+          "depth": 1.2,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -24,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "1d1044773378",
+      "name": "Skyline 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "b73f9b1d603f",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              11.4,
+              4.9
+            ]
+          },
+          "position_z": 12.6,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "50ac8f568911",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.09411764705882353,
+              0.15294117647058825,
+              0.21176470588235294,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.0,
+              7.0
+            ]
+          },
+          "depth": 1.2,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -24,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "6f138e675f15",
+      "name": "Skyline 7",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "af4f608f2da4",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              16.0,
+              4.0
+            ]
+          },
+          "position_z": 11.2,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "411c1e53aaaa",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.10588235294117647,
+              0.16862745098039217,
+              0.23921568627450981,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              3.8,
+              5.2
+            ]
+          },
+          "depth": 1.2,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": false,
+          "shadow_strength": 0.45,
+          "sorting_layer": -24,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "e9352cb42786",
+      "name": "Crate A",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "8637253c20f4",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -7.5,
+              2.3
+            ]
+          },
+          "position_z": 2.2,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "123959c8f231",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.6627450980392157,
+              0.4745098039215686,
+              0.24705882352941178,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          },
+          "depth": 1.0,
+          "segments": 16,
+          "yaw": 28.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -4,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "eef321ff6fc3",
+      "name": "Crate B",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "ed105f42cbd2",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -6.5,
+              2.3
+            ]
+          },
+          "position_z": 2.2,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "7edd518da576",
+          "enabled": true,
+          "mesh": "box",
+          "color": {
+            "$color": [
+              0.5882352941176471,
+              0.40784313725490196,
+              0.1843137254901961,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          },
+          "depth": 1.0,
+          "segments": 16,
+          "yaw": -14.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -4,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "1be02fdbb6dd",
+      "name": "Barrel A",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "35c8ec9a66e8",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -11.6,
+              2.28
+            ]
+          },
+          "position_z": 2.4,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "865dc27ffa0d",
+          "enabled": true,
+          "mesh": "cylinder",
+          "color": {
+            "$color": [
+              0.4823529411764706,
+              0.41568627450980394,
+              0.2901960784313726,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              0.9,
+              1.0
+            ]
+          },
+          "depth": 1.0,
+          "segments": 14,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -4,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "12b1ed37bd8f",
+      "name": "Barrel B",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "3f545ef35b19",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -12.4,
+              2.34
+            ]
+          },
+          "position_z": 2.4,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "e3db669023d6",
+          "enabled": true,
+          "mesh": "cylinder",
+          "color": {
+            "$color": [
+              0.42745098039215684,
+              0.3686274509803922,
+              0.25882352941176473,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              0.9,
+              1.0
+            ]
+          },
+          "depth": 1.0,
+          "segments": 14,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -4,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "968a431f39f1",
+      "name": "Ramp",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "120613a29129",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -9.6,
+              2.3
+            ]
+          },
+          "position_z": 2.8,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "id": "7ade1f411b27",
+          "enabled": true,
+          "mesh": "wedge",
+          "color": {
+            "$color": [
+              0.36470588235294116,
+              0.47843137254901963,
+              0.5882352941176471,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              2.0,
+              1.1
+            ]
+          },
+          "depth": 1.6,
+          "segments": 16,
+          "yaw": 0.0,
+          "shaded": true,
+          "outline": true,
+          "shadow": true,
+          "shadow_strength": 0.45,
+          "sorting_layer": -4,
+          "order": 0,
+          "visible": true
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "5d6cb389aa3f",
+      "name": "Player",
+      "active": true,
+      "tag": "Player",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "dd23bc15fe30",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -9.4,
+              1.8
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "c0cf8b02ff05",
+          "enabled": true,
+          "sprite": "assets/player.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              64.0,
+              64.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 2,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "0a67f8e8f041",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": false,
+          "size": {
+            "$vec2": [
+              0.52,
+              0.64
+            ]
+          }
+        },
+        {
+          "type": "RigidBody",
+          "id": "2c50779ae801",
+          "enabled": true,
+          "body_type": "dynamic",
+          "mass": 1.0,
+          "gravity_scale": 1.0,
+          "velocity": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "angular_velocity": 0.0,
+          "friction": 0.0,
+          "restitution": 0.0,
+          "linear_damping": 0.0,
+          "angular_damping": 2.0,
+          "freeze_rotation": true
+        },
+        {
+          "type": "Script",
+          "id": "6639453ec1e6",
+          "enabled": true,
+          "script": "scripts/player3d.py",
+          "values": {
+            "speed": 6.5,
+            "jump_force": 12.0,
+            "max_fall_speed": 26.0,
+            "walk_half_depth": 3.1
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "be4e787ebd70",
+      "name": "Main Camera",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "fe24c0b87543",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -9.4,
+              2.0
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "Camera",
+          "id": "1a3cd4ac1c28",
+          "enabled": true,
+          "primary": true,
+          "background": {
+            "$color": [
+              0.058823529411764705,
+              0.09411764705882353,
+              0.1411764705882353,
+              1.0
+            ]
+          },
+          "ortho_height": 10.0,
+          "zoom": 1.0,
+          "projection": "perspective",
+          "field_of_view": 58.0,
+          "distance": 10.0,
+          "yaw": 90.0,
+          "pitch": 20.0,
+          "first_person": false,
+          "target": {
+            "$ref": "5d6cb389aa3f"
+          },
+          "target_offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "follow_smoothing": 6.0,
+          "follow_x": true,
+          "follow_y": false,
+          "follow_z": true
+        },
+        {
+          "type": "Script",
+          "id": "f604ad5e17d9",
+          "enabled": true,
+          "script": "scripts/camera_look.py",
+          "values": {
+            "sensitivity": 0.16,
+            "turn_speed": 110.0,
+            "min_pitch": 6.0,
+            "max_pitch": 55.0,
+            "hide_body": false,
+            "capture_mouse": true
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "589f31ac9a56",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "bcb032ec64d8",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -9.4,
+              2.0
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "2dd240a30948",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "bf67e13545b0",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "e2d0563db4bf",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "d056fc043b0d",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 2.3,
+          "phase": 0.0,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "1ed3d35d6b9c",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "c01d3e315a53",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -6.8,
+              2.0
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "eb5476a61eb8",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "57c5e8ee5d83",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "8c011bddf104",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "85152cda8be5",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 2.42,
+          "phase": 0.6,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "d3713d1f0289",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "80e42398047b",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -4.2,
+              0.7
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "d1b073d25db8",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "c619bdca6df4",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "568d9b76ca22",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "4b02111fcf88",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 2.54,
+          "phase": 1.2,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "901f8f1c26b1",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "b42c6436d9ad",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -2.6,
+              0.7
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "7b552ed584db",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "614adb61f53e",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "5ddc99382452",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "04ac23c71063",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 2.6599999999999997,
+          "phase": 1.7999999999999998,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "a805f94e49fb",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "f0058d7d4164",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -0.4,
+              -0.3
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "6db8d8f4e53f",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "165f660923bc",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "8082fb15ba14",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "89474a0accfc",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 2.78,
+          "phase": 2.4,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "2114e3d06bd5",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "4ffb1e0f3089",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              1.2,
+              -0.3
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "e77e5c0ed690",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "fa3e846901ff",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "5b81d5f99098",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "f6088a7b2390",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 2.9,
+          "phase": 3.0,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "b93805e23339",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "403da73b98cd",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              3.6,
+              0.5
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "1f6fe2b1e593",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "03a153b7f0c5",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "cb34eb8c16b1",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "da8708b38813",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 3.0199999999999996,
+          "phase": 3.5999999999999996,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "7737fb02c35f",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "9cdd30b55c0b",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              5.4,
+              0.5
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "fea96b38715f",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "e2bfab99b157",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "82ac9fb2be0e",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "0a488abcd36f",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 3.1399999999999997,
+          "phase": 4.2,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "ebcd61dacc0d",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "64d9177627d5",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              7.4,
+              1.5
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "d281d5f18035",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "0fcbb47e8e5a",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "19c717b90386",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "1d3304e6341d",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 3.26,
+          "phase": 4.8,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "e3e250c7b021",
+      "name": "Coin",
+      "active": true,
+      "tag": "Coin",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "c836ee4e44b4",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              8.6,
+              1.5
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "f1868630aa75",
+          "enabled": true,
+          "sprite": "assets/coin.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              32.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 3,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "CircleCollider",
+          "id": "b53c3ba0b263",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "radius": 0.2
+        },
+        {
+          "type": "VisualScript",
+          "id": "675b7897e083",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "change",
+                "type": "var_change",
+                "x": 330,
+                "y": 60,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "get",
+                "type": "var_get",
+                "x": 40,
+                "y": 340,
+                "props": {
+                  "name": "score",
+                  "scope": "global"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 450,
+                "props": {
+                  "value": "Coins: "
+                }
+              },
+              {
+                "id": "join",
+                "type": "text_join",
+                "x": 320,
+                "y": 400,
+                "props": {}
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 610,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 610,
+                "y": 210,
+                "props": {
+                  "clip": "assets/coin.wav",
+                  "volume": 0.45
+                }
+              },
+              {
+                "id": "destroy",
+                "type": "action_destroy",
+                "x": 610,
+                "y": 340,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "change",
+                "to_port": "in"
+              },
+              {
+                "from": "change",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "destroy",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "get",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "b"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "join",
+                "to_port": "a"
+              },
+              {
+                "from": "join",
+                "from_port": "result",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {
+              "score": 0
+            }
+          }
+        },
+        {
+          "type": "Bobbing",
+          "id": "639c424bcbca",
+          "enabled": true,
+          "amplitude": 0.09,
+          "speed": 3.38,
+          "phase": 5.3999999999999995,
+          "horizontal": false
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "30f4f0a82847",
+      "name": "Spikes",
+      "active": true,
+      "tag": "Hazard",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "3e2570f64bf9",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              -1.0,
+              2.67
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "c5e5d9719fe2",
+          "enabled": true,
+          "sprite": "assets/spike.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              64.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 1,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "084dee3b4a0c",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "size": {
+            "$vec2": [
+              0.6,
+              0.26
+            ]
+          }
+        },
+        {
+          "type": "VisualScript",
+          "id": "ce30e78a86b3",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 220,
+                "props": {
+                  "name": "Player"
+                }
+              },
+              {
+                "id": "start",
+                "type": "value_vec2",
+                "x": 40,
+                "y": 360,
+                "props": {
+                  "x": -9.4,
+                  "y": 1.8
+                }
+              },
+              {
+                "id": "zero",
+                "type": "value_vec2",
+                "x": 40,
+                "y": 470,
+                "props": {
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              },
+              {
+                "id": "setpos",
+                "type": "action_set_position",
+                "x": 340,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "setvel",
+                "type": "action_set_velocity",
+                "x": 600,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 600,
+                "y": 240,
+                "props": {
+                  "clip": "assets/hit.wav",
+                  "volume": 0.5
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "setpos",
+                "to_port": "in"
+              },
+              {
+                "from": "setpos",
+                "from_port": "then",
+                "to": "setvel",
+                "to_port": "in"
+              },
+              {
+                "from": "setvel",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "setpos",
+                "to_port": "target"
+              },
+              {
+                "from": "start",
+                "from_port": "value",
+                "to": "setpos",
+                "to_port": "position"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "setvel",
+                "to_port": "target"
+              },
+              {
+                "from": "zero",
+                "from_port": "value",
+                "to": "setvel",
+                "to_port": "velocity"
+              }
+            ],
+            "variables": {}
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "896a1ef420e7",
+      "name": "Spikes",
+      "active": true,
+      "tag": "Hazard",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "3b4f67fa8c6b",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              2.6,
+              1.02
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "085c19390350",
+          "enabled": true,
+          "sprite": "assets/spike.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              64.0,
+              32.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 1,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "c3b5c6f2d251",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "size": {
+            "$vec2": [
+              0.6,
+              0.26
+            ]
+          }
+        },
+        {
+          "type": "VisualScript",
+          "id": "cddf378602d5",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 220,
+                "props": {
+                  "name": "Player"
+                }
+              },
+              {
+                "id": "start",
+                "type": "value_vec2",
+                "x": 40,
+                "y": 360,
+                "props": {
+                  "x": -9.4,
+                  "y": 1.8
+                }
+              },
+              {
+                "id": "zero",
+                "type": "value_vec2",
+                "x": 40,
+                "y": 470,
+                "props": {
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              },
+              {
+                "id": "setpos",
+                "type": "action_set_position",
+                "x": 340,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "setvel",
+                "type": "action_set_velocity",
+                "x": 600,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 600,
+                "y": 240,
+                "props": {
+                  "clip": "assets/hit.wav",
+                  "volume": 0.5
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "setpos",
+                "to_port": "in"
+              },
+              {
+                "from": "setpos",
+                "from_port": "then",
+                "to": "setvel",
+                "to_port": "in"
+              },
+              {
+                "from": "setvel",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "setpos",
+                "to_port": "target"
+              },
+              {
+                "from": "start",
+                "from_port": "value",
+                "to": "setpos",
+                "to_port": "position"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "setvel",
+                "to_port": "target"
+              },
+              {
+                "from": "zero",
+                "from_port": "value",
+                "to": "setvel",
+                "to_port": "velocity"
+              }
+            ],
+            "variables": {}
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "03f01c73280c",
+      "name": "Goal",
+      "active": true,
+      "tag": "Goal",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "f40d2a74ca2d",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              11.9,
+              2.1
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "SpriteRenderer",
+          "id": "325e0f0776d1",
+          "enabled": true,
+          "sprite": "assets/flag.png",
+          "color": {
+            "$color": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "size": {
+            "$vec2": [
+              48.0,
+              72.0
+            ]
+          },
+          "pivot": {
+            "$vec2": [
+              0.5,
+              0.5
+            ]
+          },
+          "flip_x": false,
+          "flip_y": false,
+          "sorting_layer": 1,
+          "order": 0,
+          "pixel_art": true,
+          "billboard": true,
+          "draw_mode": "simple",
+          "slice_border": 8,
+          "visible": true
+        },
+        {
+          "type": "BoxCollider",
+          "id": "f601d74de84b",
+          "enabled": true,
+          "offset": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "is_trigger": true,
+          "size": {
+            "$vec2": [
+              0.5,
+              0.7
+            ]
+          }
+        },
+        {
+          "type": "VisualScript",
+          "id": "bcfaff43756d",
+          "enabled": true,
+          "graph": {
+            "format": "pebble.graph/1",
+            "nodes": [
+              {
+                "id": "event",
+                "type": "event_trigger_enter",
+                "x": 40,
+                "y": 60,
+                "props": {
+                  "filter_tag": "Player"
+                }
+              },
+              {
+                "id": "find",
+                "type": "get_object_by_name",
+                "x": 40,
+                "y": 240,
+                "props": {
+                  "name": "Score Text"
+                }
+              },
+              {
+                "id": "label",
+                "type": "value_string",
+                "x": 40,
+                "y": 380,
+                "props": {
+                  "value": "You Win!  \u2b50"
+                }
+              },
+              {
+                "id": "settext",
+                "type": "action_set_text",
+                "x": 340,
+                "y": 60,
+                "props": {}
+              },
+              {
+                "id": "sound",
+                "type": "action_play_sound",
+                "x": 620,
+                "y": 60,
+                "props": {
+                  "clip": "assets/win.wav",
+                  "volume": 0.6
+                }
+              },
+              {
+                "id": "print",
+                "type": "action_print",
+                "x": 620,
+                "y": 200,
+                "props": {}
+              }
+            ],
+            "edges": [
+              {
+                "from": "event",
+                "from_port": "then",
+                "to": "settext",
+                "to_port": "in"
+              },
+              {
+                "from": "settext",
+                "from_port": "then",
+                "to": "sound",
+                "to_port": "in"
+              },
+              {
+                "from": "sound",
+                "from_port": "then",
+                "to": "print",
+                "to_port": "in"
+              },
+              {
+                "from": "find",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "target"
+              },
+              {
+                "from": "label",
+                "from_port": "value",
+                "to": "settext",
+                "to_port": "text"
+              }
+            ],
+            "variables": {}
+          }
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "523fb374b339",
+      "name": "Fireflies",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "723a6d2622c8",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              1.5,
+              0.5
+            ]
+          },
+          "position_z": -2.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "ParticleEmitter",
+          "id": "ccde4fdac344",
+          "enabled": true,
+          "texture": "assets/particle.png",
+          "emitting": true,
+          "rate": 8,
+          "burst": 0,
+          "lifetime": 4.0,
+          "lifetime_variance": 0.4,
+          "speed": 0.35,
+          "speed_variance": 0.3,
+          "angle": -90,
+          "spread": 360,
+          "gravity": {
+            "$vec2": [
+              0.0,
+              -0.2
+            ]
+          },
+          "start_size": 6,
+          "end_size": 2,
+          "start_color": {
+            "$color": [
+              1.0,
+              0.9137254901960784,
+              0.6588235294117647,
+              1.0
+            ]
+          },
+          "end_color": {
+            "$color": [
+              1.0,
+              0.9,
+              0.6,
+              0.0
+            ]
+          },
+          "max_particles": 70,
+          "local_space": false,
+          "sorting_layer": 6,
+          "order": 0
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "93915818289c",
+      "name": "HUD",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "id": "e467a7fa9266",
+          "enabled": true,
+          "position": {
+            "$vec2": [
+              0.0,
+              0.0
+            ]
+          },
+          "position_z": 0.0,
+          "rotation": 0.0,
+          "scale": {
+            "$vec2": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "type": "Canvas",
+          "id": "1884f26d4c46",
+          "enabled": true,
+          "reference": {
+            "$vec2": [
+              1280.0,
+              720.0
+            ]
+          },
+          "scale_mode": "fit_height",
+          "sorting_order": 0,
+          "visible": true
+        }
+      ],
+      "children": [
+        {
+          "id": "b9140bce2c25",
+          "name": "Score Text",
+          "active": true,
+          "tag": "Untagged",
+          "layer": 0,
+          "components": [
+            {
+              "type": "Transform",
+              "id": "4cdea83fb730",
+              "enabled": true,
+              "position": {
+                "$vec2": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "position_z": 0.0,
+              "rotation": 0.0,
+              "scale": {
+                "$vec2": [
+                  1.0,
+                  1.0
+                ]
+              }
+            },
+            {
+              "type": "UIText",
+              "id": "aad96b7d0aea",
+              "enabled": true,
+              "anchor": "top_left",
+              "offset": {
+                "$vec2": [
+                  30.0,
+                  24.0
+                ]
+              },
+              "size": {
+                "$vec2": [
+                  520.0,
+                  54.0
+                ]
+              },
+              "visible": true,
+              "opacity": 1.0,
+              "text": "Coins: 0",
+              "font": "",
+              "font_size": 34,
+              "color": {
+                "$color": [
+                  0.9098039215686274,
+                  0.9333333333333333,
+                  0.9686274509803922,
+                  1.0
+                ]
+              },
+              "bold": true,
+              "italic": false,
+              "align": "left",
+              "vertical_align": "top",
+              "wrap": true,
+              "shadow": true
+            }
+          ],
+          "children": []
+        },
+        {
+          "id": "5acabadc8e9d",
+          "name": "Hint Text",
+          "active": true,
+          "tag": "Untagged",
+          "layer": 0,
+          "components": [
+            {
+              "type": "Transform",
+              "id": "950504c16dd4",
+              "enabled": true,
+              "position": {
+                "$vec2": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "position_z": 0.0,
+              "rotation": 0.0,
+              "scale": {
+                "$vec2": [
+                  1.0,
+                  1.0
+                ]
+              }
+            },
+            {
+              "type": "UIText",
+              "id": "0bd9ac2ddbe5",
+              "enabled": true,
+              "anchor": "bottom_left",
+              "offset": {
+                "$vec2": [
+                  30.0,
+                  -22.0
+                ]
+              },
+              "size": {
+                "$vec2": [
+                  1160.0,
+                  36.0
+                ]
+              },
+              "visible": true,
+              "opacity": 1.0,
+              "text": "W / S  walk      A / D  strafe      mouse  orbit      Space  jump      Esc  free the mouse",
+              "font": "",
+              "font_size": 19,
+              "color": {
+                "$color": [
+                  0.7647058823529411,
+                  0.8235294117647058,
+                  0.8941176470588236,
+                  1.0
+                ]
+              },
+              "bold": false,
+              "italic": false,
+              "align": "left",
+              "vertical_align": "top",
+              "wrap": true,
+              "shadow": false
+            }
+          ],
+          "children": []
+        }
+      ]
+    }
+  ],
+  "metadata": {}
+}

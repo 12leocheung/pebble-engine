@@ -1,0 +1,10 @@
+{
+  "name": "pebble-web",
+  "private": true,
+  "type": "module",
+  "description": "Pebble game engine running as a static site on GitHub Pages",
+  "scripts": {
+    "start": "python -m http.server 8137",
+    "test": "node --test tests/"
+  }
+}

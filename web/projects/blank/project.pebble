@@ -1,0 +1,22 @@
+{
+  "format": "pebble.project/1",
+  "name": "Blank 2D",
+  "version": "0.1.0",
+  "engine": "1.0.0",
+  "start_scene": "scenes/Main.pebblescene",
+  "viewport": [
+    1280,
+    720
+  ],
+  "gravity": [
+    0.0,
+    980.0
+  ],
+  "company": "",
+  "description": "",
+  "build": {
+    "name": "Blank 2D",
+    "windowed": true,
+    "resizable": true
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "format": "pebble.project/1",
+  "name": "3D Blocks (Third Person)",
+  "version": "0.1.0",
+  "engine": "1.0.0",
+  "start_scene": "scenes/Main.pebblescene",
+  "viewport": [
+    1280,
+    720
+  ],
+  "gravity": [
+    0.0,
+    32.0
+  ],
+  "company": "",
+  "description": "",
+  "build": {
+    "name": "3D Blocks (Third Person)",
+    "windowed": true,
+    "resizable": true
+  }
+}
