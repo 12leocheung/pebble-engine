@@ -15,8 +15,9 @@ The same scenes, physics, visual scripting, UI and 3D rendering also run as a st
 website — no install, no server. The `web/` folder contains a JavaScript port of the
 runtime and a small editor (scene tree, inspector, play controls), and
 `tools/export_web_projects.py` rebuilds the starter projects from the real templates.
-It is written to be hosted on GitHub Pages: see [web/README.md](web/README.md) for local
-development, tests and the deployment workflow.
+It is live at <https://12leocheung.github.io/pebble-engine/>; every push to `main`
+redeploys it from `web/`. See [web/README.md](web/README.md) for local development,
+tests and the deployment workflow.
 
 The browser build has one honest limit up front: Python behaviour scripts cannot run
 there. The templates ship JavaScript equivalents; any other script is reported in the
