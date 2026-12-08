@@ -412,7 +412,7 @@ class Renderer3D:
         if painter is None:
             return
         self._queue.sort(key=lambda item: item[:3])
-        for _layer, _depth, _sequence, draw in self._queue:
+        for _depth, _layer, _sequence, draw in self._queue:
             try:
                 draw(painter)
             except Exception:
@@ -436,7 +436,9 @@ class Renderer3D:
         painter.fillRect(QRectF(0.0, 0.0, width, height), QBrush(gradient))
 
     def _submit(self, depth: float, layer: int, draw) -> None:
-        self._queue.append((int(layer), -float(depth), self._sequence, draw))
+        # Distance leads: a sorting layer only breaks ties between surfaces the
+        # camera sees at the same range, so nothing paints through a terrace.
+        self._queue.append((-float(depth), int(layer), self._sequence, draw))
         self._sequence += 1
 
     # -- helpers -------------------------------------------------------------
@@ -755,16 +757,45 @@ class Renderer3D:
             to_face = self._face_center(corners) - eye
             if normal.dot(to_face) >= -1e-4:
                 continue  # facing away from the camera
-            projected = self._project_polygon(corners)
-            if projected is None:
-                continue
-            screen, depth = projected
-            color = self.light.shade(comp.color, normal) if comp.shaded else comp.color
-            color = self._fogged(color, depth)
-            outline = color.lerp(edge, 0.55) if comp.outline else None
-            self._submit(depth, layer,
-                         lambda painter, s=screen, c=color, o=outline:
-                         self._paint_mesh_face(painter, s, c, o))
+            # A big floor quad is chopped into cells so each one sorts by its own
+            # distance; sorting a 56-unit plane by its centre would make it
+            # swallow, or be swallowed by, anything standing on it.
+            chunks = self._split_quad(corners) if comp.mesh == "floor" else (corners,)
+            for chunk in chunks:
+                projected = self._project_polygon(chunk)
+                if projected is None:
+                    continue
+                screen, depth = projected
+                color = self.light.shade(comp.color, normal) if comp.shaded else comp.color
+                color = self._fogged(color, depth)
+                outline = color.lerp(edge, 0.55) if comp.outline else None
+                self._submit(depth, layer,
+                             lambda painter, s=screen, c=color, o=outline:
+                             self._paint_mesh_face(painter, s, c, o))
+
+    @staticmethod
+    def _split_quad(corners, cell: float = 6.0):
+        """Slice a floor quad into a grid of smaller quads, in world space."""
+        p0, p1, p2, p3 = corners
+        across = math.ceil((p1 - p0).length() / cell)
+        along = math.ceil((p3 - p0).length() / cell)
+        if across <= 1 and along <= 1:
+            return (corners,)
+        across = max(1, min(16, across))
+        along = max(1, min(16, along))
+
+        def at(u: float, v: float):
+            near = p0 + (p1 - p0) * u
+            far = p3 + (p2 - p3) * u
+            return near + (far - near) * v
+
+        cells = []
+        for i in range(across):
+            u0, u1 = i / across, (i + 1) / across
+            for j in range(along):
+                v0, v1 = j / along, (j + 1) / along
+                cells.append([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)])
+        return cells
 
     def _fogged(self, color: Color, depth: float) -> Color:
         """Blend a surface towards the sky with distance (aerial perspective)."""

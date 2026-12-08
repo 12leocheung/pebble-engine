@@ -332,6 +332,61 @@ def test_runtime_renders_lit_meshes_from_the_scene_light():
     assert image.pixelColor(320, 180) != QColor("#151a22")
 
 
+def test_a_farther_object_never_paints_over_a_nearer_wall():
+    """Occlusion follows distance; a sorting layer only breaks exact ties."""
+    from pebble.components import DirectionalLight, MeshRenderer
+    from pebble.math2d import Color
+
+    scene = Scene("Occlusion")
+    scene.render_mode = "3d"
+    camera = scene.create_object("Main Camera").add_component(Camera)
+    camera.first_person = True
+    camera.yaw = 0.0
+    camera.pitch = 0.0
+    scene.create_object("Sun").add_component(DirectionalLight)
+
+    wall = scene.create_object("Wall").add_component(MeshRenderer)
+    wall.size = Vec2(20.0, 20.0)
+    wall.depth = 0.5
+    wall.color = Color(0.9, 0.15, 0.15, 1.0)
+    wall.sorting_layer = -2
+    wall.shadow = False
+    wall.transform.position_z = 5.0
+
+    # On a *higher* sorting layer, but further away: the wall still hides it.
+    crate = scene.create_object("Crate").add_component(MeshRenderer)
+    crate.size = Vec2(4.0, 4.0)
+    crate.depth = 1.0
+    crate.color = Color(0.15, 0.3, 0.95, 1.0)
+    crate.sorting_layer = 0
+    crate.shadow = False
+    crate.transform.position_z = 9.0
+
+    runtime = Runtime(scene, None, (320, 180))
+    runtime.start()
+    runtime.tick(1.0 / 60.0)
+    image = runtime.capture_frame(320, 180)
+
+    assert runtime.errors == []
+    centre = image.pixelColor(160, 90)
+    assert centre.red() > centre.blue()
+
+
+def test_large_floors_are_split_so_they_sort_cell_by_cell():
+    from pebble.render3d import Renderer3D
+
+    quad = [Vec3(-28, 0, -28), Vec3(28, 0, -28), Vec3(28, 0, 28), Vec3(-28, 0, 28)]
+    cells = Renderer3D._split_quad(quad)
+    assert len(cells) > 1
+    assert all(len(cell) == 4 for cell in cells)
+    # Cells tile the quad exactly: their centres stay inside it.
+    centres = [sum((point.z for point in cell)) / 4.0 for cell in cells]
+    assert min(centres) >= -28.0 and max(centres) <= 28.0
+
+    small = [Vec3(-2, 0, -2), Vec3(2, 0, -2), Vec3(2, 0, 2), Vec3(-2, 0, 2)]
+    assert Renderer3D._split_quad(small) == (small,)
+
+
 def test_geometry_crossing_the_near_plane_is_clipped_not_dropped():
     from pebble.render3d import Renderer3D
 

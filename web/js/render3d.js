@@ -252,7 +252,7 @@ export class Renderer3D {
 
   end() {
     if (!this.ctx) return;
-    this._queue.sort((a, b) => a.layer - b.layer || a.depth - b.depth || a.seq - b.seq);
+    this._queue.sort((a, b) => a.depth - b.depth || a.layer - b.layer || a.seq - b.seq);
     for (const item of this._queue) {
       try {
         item.draw(this.ctx);
@@ -282,6 +282,8 @@ export class Renderer3D {
   }
 
   _submit(depth, layer, draw) {
+    // Distance leads: a sorting layer only breaks ties between surfaces the
+    // camera sees at the same range, so nothing paints through a terrace.
     this._queue.push({ layer: Math.round(layer) || 0, depth: -Number(depth || 0), seq: this._sequence, draw });
     this._sequence += 1;
   }
@@ -532,13 +534,43 @@ export class Renderer3D {
       const center = corners.reduce((sum, point) => sum.add(point), new Vec3()).scale(1 / corners.length);
       const toFace = center.sub(eye);
       if (normal.dot(toFace) >= -1e-4) continue;
-      const projected = this.projectPolygon(corners);
-      if (!projected) continue;
-      const shaded = comp.shaded ? this.light.shade(comp.color, normal) : comp.color;
-      const color = this._fogged(shaded, projected.depth);
-      const outline = comp.outline ? color.lerp(edge, 0.55) : null;
-      this._submit(projected.depth, layer, () => this._paintPolygon(projected.screen, color, outline));
+      const chunks = comp.mesh === "floor" ? this.splitQuad(corners) : [corners];
+      for (const chunk of chunks) {
+        const projected = this.projectPolygon(chunk);
+        if (!projected) continue;
+        const shaded = comp.shaded ? this.light.shade(comp.color, normal) : comp.color;
+        const color = this._fogged(shaded, projected.depth);
+        const outline = comp.outline ? color.lerp(edge, 0.55) : null;
+        this._submit(projected.depth, layer, () => this._paintPolygon(projected.screen, color, outline));
+      }
     }
+  }
+
+  // Slice a floor quad into a grid of smaller quads, in world space, so each
+  // cell sorts by its own distance instead of the whole plane's centre.
+  splitQuad(corners, cell = 6) {
+    const [p0, p1, p2, p3] = corners;
+    let across = Math.ceil(Math.hypot(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z) / cell);
+    let along = Math.ceil(Math.hypot(p3.x - p0.x, p3.y - p0.y, p3.z - p0.z) / cell);
+    if (across <= 1 && along <= 1) return [corners];
+    across = Math.max(1, Math.min(16, across));
+    along = Math.max(1, Math.min(16, along));
+    const at = (u, v) => {
+      const near = p0.add(p1.sub(p0).scale(u));
+      const far = p3.add(p2.sub(p3).scale(u));
+      return near.add(far.sub(near).scale(v));
+    };
+    const cells = [];
+    for (let i = 0; i < across; i += 1) {
+      const u0 = i / across;
+      const u1 = (i + 1) / across;
+      for (let j = 0; j < along; j += 1) {
+        const v0 = j / along;
+        const v1 = (j + 1) / along;
+        cells.push([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]);
+      }
+    }
+    return cells;
   }
 
   // -- billboards ----------------------------------------------------------
