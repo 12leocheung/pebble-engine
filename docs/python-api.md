@@ -288,12 +288,13 @@ can have a 2x2 collider under a 64x64 image and the image is not scaled.
 
 `offset` is in the object's local space, so it follows rotation and scale.
 
-`depth` limits **trigger** events to the same depth band: physics is 2D, so two triggers
-overlapping in XY still fire only when their objects are within half of each other's
-depth in Z. Leave it at `0` on either side for the plain 2D behaviour, where overlapping
-in XY is enough. The 3D Blocks template sets a depth on the player, the coins, the stats
-and the spikes, so you can walk past them in third person and only touch what you line up
-with.
+`depth` gives a collider a 3D footprint: physics solves on XY, but a pair only exists
+while the two objects are within half of each other's depth in Z. That applies to **solids
+and triggers** alike, so a wall 1 unit deep stops blocking as soon as you step behind it,
+and a pickup only fires when you line up with it. Leave it at `0` on either side for the
+plain 2D behaviour, where overlapping in XY is enough. The 3D Blocks template sets real
+depths on the ground (56), the decks (9), the player (0.6), the coins, spikes and goal, so
+you can step around anything shallow in third person.
 
 ### Raycasts
 

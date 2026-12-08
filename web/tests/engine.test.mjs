@@ -107,6 +107,50 @@ test("a falling body lands on the floor and turns into a sleeping body", () => {
   assert.equal(scene.find("Box").getComponent("RigidBody").sleeping, true);
 });
 
+test("solid colliders only block inside their depth", () => {
+  const scene = sceneFromJSON({
+    name: "DepthSolid",
+    gravity: { $vec2: [0, 0] },
+    objects: [
+      {
+        id: "wall",
+        name: "Wall",
+        components: [
+          { type: "Transform", position: { $vec2: [0, 0] } },
+          { type: "BoxCollider", size: { $vec2: [1, 4] }, depth: 1 },
+        ],
+      },
+      {
+        id: "ball",
+        name: "Ball",
+        components: [
+          { type: "Transform", position: { $vec2: [-3, 0] } },
+          { type: "CircleCollider", radius: 0.4, depth: 1 },
+          { type: "RigidBody", freeze_rotation: true },
+        ],
+      },
+    ],
+  });
+  const world = new PhysicsWorld(scene);
+  world.syncFromScene();
+  const ball = scene.find("Ball");
+  const body = ball.getComponent("RigidBody");
+
+  // Lined up in Z the wall is solid: the ball stops just short of it.
+  ball.transform.position_z = 0;
+  body.velocity = new Vec2(6, 0);
+  for (let frame = 0; frame < 60; frame += 1) world.step(1 / 60);
+  assert.ok(ball.transform.worldPosition.x < -0.5);
+
+  // Three units away in depth the same wall is out of the way.
+  ball.transform.worldPosition = new Vec2(-3, 0);
+  ball.transform.position_z = 3;
+  body.velocity = new Vec2(6, 0);
+  body.sleeping = false;
+  for (let frame = 0; frame < 60; frame += 1) world.step(1 / 60);
+  assert.ok(ball.transform.worldPosition.x > 1);
+});
+
 test("triggers can be limited in depth", () => {
   const scene = sceneFromJSON({
     name: "DepthTrigger",

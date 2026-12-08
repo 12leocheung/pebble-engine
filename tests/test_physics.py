@@ -154,6 +154,38 @@ def test_triggers_can_be_limited_in_depth(qapp):
     assert "trigger_exit" in [event[0] for event in world.step(1 / 60)]
 
 
+def test_solid_colliders_only_block_inside_their_depth(qapp):
+    scene = Scene("DepthSolid")
+    scene.gravity = Vec2(0, 0)
+    wall = scene.create_object("Wall")
+    wall.transform.position = Vec2(0, 0)
+    wall_collider = wall.add_component(BoxCollider)
+    wall_collider.size = Vec2(1, 4)
+    wall_collider.depth = 1.0
+
+    ball = _circle(scene, Vec2(-3, 0), radius=0.4)
+    ball.get_component(CircleCollider).depth = 1.0
+    body = ball.get_component(RigidBody)
+    world = PhysicsWorld(scene)
+    world.sync_from_scene()
+
+    # Lined up in Z the wall is solid: the ball stops just short of it.
+    ball.transform.position_z = 0.0
+    body.velocity = Vec2(6, 0)
+    for _ in range(60):
+        world.step(1 / 60)
+    assert ball.transform.world_position.x < -0.5
+
+    # Three units away in depth the same wall is out of the way.
+    ball.transform.position = Vec2(-3, 0)
+    ball.transform.position_z = 3.0
+    body.velocity = Vec2(6, 0)
+    body.sleeping = False
+    for _ in range(60):
+        world.step(1 / 60)
+    assert ball.transform.world_position.x > 1.0
+
+
 def test_bodies_fall_asleep_when_settled(qapp):
     scene = Scene("Sleep")
     _ground(scene)

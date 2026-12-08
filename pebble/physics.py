@@ -682,7 +682,7 @@ class PhysicsWorld:
                         continue
                     if not active(a) and not active(b) and not (a.trigger or b.trigger):
                         continue
-                    if rect_a.overlaps(b.bounds()):
+                    if rect_a.overlaps(b.bounds()) and PhysicsWorld._depth_overlap(a, b):
                         pairs.append((a, b))
             return pairs
 
@@ -717,7 +717,8 @@ class PhysicsWorld:
                     if not active(a) and not active(b) and not (a.trigger or b.trigger):
                         continue
                     seen.add(key)
-                    if bounds[id(a)].overlaps(bounds[id(b)]):
+                    if (bounds[id(a)].overlaps(bounds[id(b)])
+                            and PhysicsWorld._depth_overlap(a, b)):
                         pairs.append((a, b))
         return pairs
 
@@ -881,7 +882,7 @@ class PhysicsWorld:
 
     @staticmethod
     def _depth_overlap(a: BodyProxy, b: BodyProxy) -> bool:
-        """Whether two triggers also overlap along Z (a depth of 0 ignores it)."""
+        """Whether two colliders share depth (a depth of 0 ignores Z entirely)."""
         depth_a = float(getattr(a.collider, "depth", 0.0) or 0.0)
         depth_b = float(getattr(b.collider, "depth", 0.0) or 0.0)
         if depth_a <= 0.0 or depth_b <= 0.0:

@@ -529,7 +529,7 @@ export class PhysicsWorld {
         const b = proxies[j];
         if (a.obj === b.obj) continue;
         if (!active(a) && !active(b) && !(a.trigger || b.trigger)) continue;
-        if (boundsA.overlaps(b.bounds())) pairs.push([a, b]);
+        if (boundsA.overlaps(b.bounds()) && this._depthOverlap(a, b)) pairs.push([a, b]);
       }
     }
     return pairs;
@@ -651,8 +651,8 @@ export class PhysicsWorld {
     }
   }
 
-  // Physics is 2D, so a trigger that does not overlap in depth is not an
-  // overlap at all: it is skipped before enter/stay/exit are built.
+  // Physics is 2D, so a pair that does not overlap in depth is not an overlap
+  // at all: it never reaches the solver, for solids or for triggers.
   _depthOverlap(a, b) {
     const depthA = Number(a.collider.depth) || 0;
     const depthB = Number(b.collider.depth) || 0;

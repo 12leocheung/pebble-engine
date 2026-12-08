@@ -1115,6 +1115,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     # The top of the ground sits exactly on Y 0, so the world grid is the floor.
     # It is deliberately huge: a 3D level should not end at a visible cliff.
     ground = block("Ground", Vec2(0, 0.8), Vec2(56, 1.6), 56, "#3f5b75", -6, solid=True)
+    ground.get_component(BoxCollider).depth = 56.0   # it really is 56 units deep
     ground.get_component(MeshRenderer).shadow = False
 
     # Flat plates break up the plaza without adding collision or draw cost.
@@ -1149,7 +1150,9 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     for name, x, width, top, shade in decks:
         # Each deck is a solid terrace from the ground up to its own top, so the
         # staircase has real walls instead of slabs floating in mid-air.
-        block(name, Vec2(x, top * 0.5), Vec2(width, -top), 9.0, shade, -2, solid=True)
+        deck = block(name, Vec2(x, top * 0.5), Vec2(width, -top), 9.0, shade, -2,
+                     solid=True)
+        deck.get_component(BoxCollider).depth = 9.0
         # A lighter inset top breaks each slab into a readable surface.
         inlay = block(f"{name} Surface", Vec2(x, top - 0.02), Vec2(width - 0.6, 0.04),
                       8.2, "#86a7c6", -1)
