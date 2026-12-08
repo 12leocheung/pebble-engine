@@ -155,19 +155,31 @@ export class Player3D extends Behaviour {
     this.model = (owner && owner.children)
       ? owner.children.find((child) => child.name === "Model") || null
       : null;
-    this.facing = 1;
+    // Remember where each part sits, so the whole body can be spun around the
+    // vertical axis to any angle instead of only flipped left or right.
+    this.parts = this.model
+      ? (this.model.children || []).map((child) => ({
+          child,
+          restX: child.transform.position.x,
+          mesh: child.getComponent("MeshRenderer"),
+        }))
+      : [];
+    this.facing = 90;
     this.startPosition = this.position.copy();
     this.coyote = 0;
   }
 
-  // Turn the modelled body to face the way it is walking.
-  face(direction) {
-    if (!this.model || direction === this.facing) return;
-    this.facing = direction;
-    for (const child of this.model.children || []) {
-      child.transform.position.x = Math.abs(child.transform.position.x) * direction;
-      const mesh = child.getComponent("MeshRenderer");
-      if (mesh) mesh.yaw = direction > 0 ? 0 : 180;
+  // Turn the modelled body to face `angle` (camera yaw degrees).
+  face(angle) {
+    if (!this.model || Math.abs(angle - this.facing) < 0.5) return;
+    this.facing = angle;
+    const turn = degToRad(angle - 90);
+    const cosTurn = Math.cos(turn);
+    const sinTurn = Math.sin(turn);
+    for (const part of this.parts) {
+      part.child.transform.position.x = part.restX * cosTurn;
+      part.child.transform.position_z = -part.restX * sinTurn;
+      if (part.mesh) part.mesh.yaw = angle - 90;
     }
   }
 
@@ -192,9 +204,8 @@ export class Player3D extends Behaviour {
     this.body.velocity.x = wishX * values.speed;
     if (this.body.velocity.x) this.body.sleeping = false;
     // The body faces away from the camera, so orbiting turns the character with
-    // the view instead of leaving it stuck facing one way.
-    const faceX = Math.sin(yaw);
-    if (Math.abs(faceX) > 0.35) this.face(faceX > 0 ? 1 : -1);
+    // the view at any angle rather than only left or right.
+    this.face(camera ? camera.yaw : 90);
 
     if (wishZ) {
       const limit = Math.max(0, values.walk_half_depth);

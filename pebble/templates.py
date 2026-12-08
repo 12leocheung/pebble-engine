@@ -387,20 +387,30 @@ class Player3D(Behaviour):
         for child in self.game_object.children:
             if child.name == "Model":
                 self.model = child
-        self.facing = 1
+        # Remember where each part sits, so the whole body can be spun around
+        # the vertical axis to any angle instead of only flipped left or right.
+        self.parts = []
+        if self.model is not None:
+            for child in self.model.children:
+                self.parts.append((child, child.transform.position.x,
+                                   child.get_component(MeshRenderer)))
+        self.facing = 90.0          # the model is built facing +X, like yaw 90
         self.start_position = self.position.copy()
         self.coyote = 0.0
 
-    def face(self, direction):
-        """Turn the modelled body to face the way it is walking."""
-        if self.model is None or direction == self.facing:
+    def face(self, angle):
+        """Turn the modelled body to face ``angle`` (camera yaw degrees)."""
+        if self.model is None or abs(angle - self.facing) < 0.5:
             return
-        self.facing = direction
-        for child in self.model.children:
-            child.transform.position.x = abs(child.transform.position.x) * direction
-            mesh = child.get_component(MeshRenderer)
+        self.facing = angle
+        turn = math.radians(angle - 90.0)
+        cos_turn = math.cos(turn)
+        sin_turn = math.sin(turn)
+        for child, rest_x, mesh in self.parts:
+            child.transform.position.x = rest_x * cos_turn
+            child.transform.position_z = -rest_x * sin_turn
             if mesh is not None:
-                mesh.yaw = 0.0 if direction > 0 else 180.0
+                mesh.yaw = angle - 90.0
 
     def update(self, dt):
         if self.body is None:
@@ -426,10 +436,8 @@ class Player3D(Behaviour):
         if self.body.velocity.x:
             self.body.sleeping = False
         # The body faces away from the camera, so orbiting turns the character
-        # with the view instead of leaving it stuck facing one way.
-        face_x = math.sin(yaw)
-        if abs(face_x) > 0.35:
-            self.face(1 if face_x > 0 else -1)
+        # with the view at any angle rather than only left or right.
+        self.face(camera.yaw if camera is not None else 90.0)
 
         if wish_z:
             limit = max(0.0, self.values["walk_half_depth"])
@@ -1128,13 +1136,15 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         rail.transform.position_z = z
 
     # -- the route -----------------------------------------------------------
+    # Each deck overlaps the next by a few centimetres: a player can never drop
+    # into a crack between two terraces and get stuck under the level.
     decks = (
-        ("Deck A", -12.5, 4.2, -0.4, "#6a8daf"),
-        ("Deck B", -8.0, 3.6, -1.0, "#7c9cba"),
-        ("Deck C", -3.5, 4.0, -1.6, "#5f82a4"),
-        ("Deck D", 1.0, 4.4, -2.2, "#83a3c0"),
-        ("Deck E", 6.0, 4.0, -2.8, "#698daf"),
-        ("Deck F", 11.0, 5.0, -3.4, "#88a8c5"),
+        ("Deck A", -12.5, 5.0, -0.4, "#6a8daf"),
+        ("Deck B", -8.0, 4.4, -1.0, "#7c9cba"),
+        ("Deck C", -3.5, 4.8, -1.6, "#5f82a4"),
+        ("Deck D", 1.0, 5.4, -2.2, "#83a3c0"),
+        ("Deck E", 6.0, 4.8, -2.8, "#698daf"),
+        ("Deck F", 11.0, 5.8, -3.4, "#88a8c5"),
     )
     for name, x, width, top, shade in decks:
         # Each deck is a solid terrace from the ground up to its own top, so the
@@ -1319,10 +1329,12 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
             tooth_mesh = tooth.get_component(MeshRenderer)
             tooth_mesh.mesh = "pyramid"
             tooth_mesh.shadow = False
-        # The trigger matches the teeth, so brushing past them is safe.
-        collider = spike.add_component(BoxCollider)
-        collider.size = Vec2(1.4, 0.5)
-        collider.is_trigger = True
+        # One small trigger per tooth: only the spike you actually touch hurts.
+        for offset in (-0.5, 0.0, 0.5):
+            collider = spike.add_component(BoxCollider)
+            collider.size = Vec2(0.34, 0.3)
+            collider.offset = Vec2(offset, 0.0)
+            collider.is_trigger = True
         spike_script = spike.add_component(VisualScript)
         spike_script.graph = _deep_copy(hazard_graph)
 

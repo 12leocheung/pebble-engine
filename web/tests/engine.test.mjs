@@ -257,6 +257,28 @@ test("every exported template loads and plays", () => {
   }
 });
 
+test("each spike tooth has its own small trigger", () => {
+  const { project, scene } = loadProject("world3d");
+  const runtime = new Runtime(scene, null, project.viewport, null);
+  runtime.start();
+  tick(runtime, 20);
+
+  const player = scene.find("Player");
+  const spikes = scene.allObjects().find((object) => object.name === "Spikes");
+  const triggers = spikes.components.filter((comp) => comp.typeName === "BoxCollider");
+  assert.equal(triggers.length, 3);
+  assert.deepEqual(triggers.map((comp) => comp.offset.x), [-0.5, 0, 0.5]);
+  assert.ok(triggers.every((comp) => comp.size.x < 0.5 && comp.is_trigger));
+
+  // Walking into a tooth sends the player back to the start of the level.
+  const startX = player.transform.worldPosition.x;
+  player.transform.worldPosition = spikes.transform.worldPosition.add(new Vec2(0.5, 0));
+  player.getComponent("RigidBody").sleeping = false;
+  tick(runtime, 6);
+  // The hazard sends the player back to the start before the next frame.
+  assert.ok(Math.abs(player.transform.worldPosition.x - startX) < 0.2);
+});
+
 test("the platformer moves, lands and scores in the web runtime", () => {
   const { project, scene } = loadProject("platformer");
   const runtime = new Runtime(scene, null, project.viewport, null);
@@ -310,10 +332,18 @@ test("3D templates walk relative to the camera and lock the mouse", () => {
   const arm = model.children.find((child) => child.name === "Arm Right");
   look.yaw = 270;
   tick(runtime, 6);
-  assert.ok(arm.transform.position.x < 0);
+  assert.ok(Math.abs(arm.transform.position.x + 0.3) < 0.05);
+  assert.ok(Math.abs(arm.transform.position_z) < 0.05);
+
+  // Any angle turns the body, not just a 180 flip: 0 faces into the scene.
+  look.yaw = 0;
+  tick(runtime, 6);
+  assert.ok(Math.abs(arm.transform.position.x) < 0.05);
+  assert.ok(Math.abs(arm.transform.position_z - 0.3) < 0.05);
+
   look.yaw = 90;
   tick(runtime, 6);
-  assert.ok(arm.transform.position.x > 0);
+  assert.ok(Math.abs(arm.transform.position.x - 0.3) < 0.05);
   assert.deepEqual(runtime.errors, []);
 });
 
