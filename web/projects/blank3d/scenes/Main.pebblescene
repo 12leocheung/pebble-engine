@@ -18,7 +18,7 @@
   "render_mode": "3d",
   "objects": [
     {
-      "id": "98a21dcec848",
+      "id": "2cfb0d980007",
       "name": "Sun",
       "active": true,
       "tag": "Untagged",
@@ -26,7 +26,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "358e2621252e",
+          "id": "92e5822a8bf5",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -45,7 +45,7 @@
         },
         {
           "type": "DirectionalLight",
-          "id": "cbf917796abb",
+          "id": "f8482ac080af",
           "enabled": true,
           "yaw": -40.0,
           "elevation": 52.0,
@@ -64,7 +64,7 @@
       "children": []
     },
     {
-      "id": "efd174a33e16",
+      "id": "050f9a36b948",
       "name": "Floor",
       "active": true,
       "tag": "Untagged",
@@ -72,7 +72,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "f2f043cde315",
+          "id": "81415c20824b",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -91,7 +91,7 @@
         },
         {
           "type": "MeshRenderer",
-          "id": "3e55baae9078",
+          "id": "3fea088135f0",
           "enabled": true,
           "mesh": "box",
           "color": {
@@ -123,7 +123,7 @@
         },
         {
           "type": "BoxCollider",
-          "id": "6a874a05ae09",
+          "id": "013d3fc4051d",
           "enabled": true,
           "offset": {
             "$vec2": [
@@ -143,7 +143,7 @@
       "children": []
     },
     {
-      "id": "846666377339",
+      "id": "37becacbc7be",
       "name": "Mascot",
       "active": true,
       "tag": "Untagged",
@@ -151,7 +151,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "846b517403cf",
+          "id": "d2fe0d98bd9a",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -170,7 +170,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "c421dcbe646a",
+          "id": "98b5ed1e0096",
           "enabled": true,
           "sprite": "assets/player.png",
           "color": {
@@ -206,7 +206,7 @@
       "children": []
     },
     {
-      "id": "dc9e27dc35b6",
+      "id": "be06e67b2d7f",
       "name": "Main Camera",
       "active": true,
       "tag": "Untagged",
@@ -214,7 +214,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "0336068309d1",
+          "id": "c44d85b72b6e",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -233,7 +233,7 @@
         },
         {
           "type": "Camera",
-          "id": "7345a998e1f6",
+          "id": "1a99bde5425e",
           "enabled": true,
           "primary": true,
           "background": {
@@ -262,7 +262,9 @@
           "follow_smoothing": 8.0,
           "follow_x": true,
           "follow_y": true,
-          "follow_z": true
+          "follow_z": true,
+          "fog_start": 0.0,
+          "fog_end": 0.0
         }
       ],
       "children": []

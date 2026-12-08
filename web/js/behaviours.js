@@ -147,11 +147,10 @@ export class DepthCamera extends Behaviour {
 // -- 3D ---------------------------------------------------------------------
 
 export class Player3D extends Behaviour {
-  defaultValues = { speed: 6.5, jump_force: 12, max_fall_speed: 26, walk_half_depth: 3.1 };
+  defaultValues = { speed: 6.5, jump_force: 12, max_fall_speed: 26, walk_half_depth: 4 };
 
   start() {
     this.body = this.getComponent("RigidBody");
-    this.sprite = this.getComponent("SpriteRenderer");
     this.startPosition = this.position.copy();
     this.coyote = 0;
   }
@@ -182,8 +181,6 @@ export class Player3D extends Behaviour {
       const depth = this.transform.position_z + wishZ * values.speed * dt;
       this.transform.position_z = Math.max(-limit, Math.min(limit, depth));
     }
-
-    if (this.sprite && wishX) this.sprite.flip_x = wishX < -0.05;
 
     if (this.body.grounded) this.coyote = 0.12;
     else this.coyote = Math.max(0, this.coyote - dt);
@@ -230,7 +227,11 @@ export class CameraLook extends Behaviour {
     if (values.capture_mouse) this.input.lockMouse(true);
     if (!values.hide_body) return;
     const body = this.cameraComponent.target;
-    const sprite = body ? body.getComponent("SpriteRenderer") : null;
+    if (!body) return;
+    for (const child of body.children || []) {
+      if (child.name === "Model") child.active = false;
+    }
+    const sprite = body.getComponent("SpriteRenderer");
     if (sprite) sprite.visible = false;
   }
 

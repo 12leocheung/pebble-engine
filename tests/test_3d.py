@@ -416,6 +416,52 @@ def test_wedge_is_a_five_sided_ramp():
     assert slope.y < 0 and slope.x > 0
 
 
+def test_pyramid_is_a_four_sided_spike():
+    from pebble.components import MeshRenderer
+    from pebble.render3d import Renderer3D
+
+    scene = Scene("Spike")
+    mesh = scene.create_object("Spike").add_component(MeshRenderer)
+    mesh.mesh = "pyramid"
+    mesh.size = Vec2(0.6, 1.2)
+    mesh.depth = 0.6
+
+    faces = Renderer3D(None).mesh_faces(mesh)
+    assert sorted(len(corners) for _normal, corners in faces) == [3, 3, 3, 3, 4]
+
+    # The point sits straight up (-Y) over the centre and the base is a square
+    # at +Y, so a pyramid stands on the surface its collider does.
+    points = [point for _normal, corners in faces for point in corners]
+    apex = min(points, key=lambda point: point.y)
+    assert apex.y == pytest.approx(-0.6)
+    assert apex.x == pytest.approx(0.0) and apex.z == pytest.approx(0.0)
+    base_normal, base = faces[-1]
+    assert base_normal.y > 0.9
+    assert all(point.y == pytest.approx(0.6) for point in base)
+    assert max(abs(point.x) for point in base) == pytest.approx(0.3)
+
+
+def test_fog_fades_distance_towards_the_sky():
+    from pebble.render3d import Camera3D
+
+    camera = Camera3D()
+    camera.fog_start = 10.0
+    camera.fog_end = 50.0
+    assert camera.fog_factor(5.0) == pytest.approx(0.0)
+    assert camera.fog_factor(30.0) == pytest.approx(0.45)
+    assert camera.fog_factor(50.0) == pytest.approx(0.9)
+    assert camera.fog_factor(90.0) == pytest.approx(0.9)
+
+    # Fog Start 0 hazes from the camera; leaving Fog End at 0 switches it off.
+    camera.fog_start = 0.0
+    assert camera.fog_factor(40.0) == pytest.approx(0.72)
+    camera.fog_end = 0.0
+    assert camera.fog_factor(40.0) == pytest.approx(0.0)
+
+    camera.fog_end = 50.0
+    assert camera.copy().fog_end == pytest.approx(50.0)
+
+
 def test_mesh_shadows_land_on_the_surface_below_and_follow_the_light():
     from pebble.components import MeshRenderer
     from pebble.render3d import Light3D, Renderer3D

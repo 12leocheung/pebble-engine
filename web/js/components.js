@@ -41,6 +41,8 @@ export class Camera extends Component {
     { name: "follow_x", kind: "bool", label: "Follow X" },
     { name: "follow_y", kind: "bool", label: "Follow Y" },
     { name: "follow_z", kind: "bool", label: "Follow Z" },
+    { name: "fog_start", kind: "float", label: "Fog Start", min: 0, max: 1000, step: 1 },
+    { name: "fog_end", kind: "float", label: "Fog End", min: 0, max: 4000, step: 1 },
   ];
 
   constructor() {
@@ -61,6 +63,8 @@ export class Camera extends Component {
     this.follow_x = true;
     this.follow_y = true;
     this.follow_z = true;
+    this.fog_start = 0;
+    this.fog_end = 0;
     this._shakeTime = 0;
     this._shakeStrength = 0;
     this._shakeOffset = new Vec2();
@@ -104,6 +108,8 @@ export class Camera extends Component {
       viewport,
       background: this.background,
       firstPerson: this.first_person,
+      fogStart: this.fog_start,
+      fogEnd: this.fog_end,
     });
   }
 }
@@ -324,7 +330,7 @@ export class ShapeRenderer extends Component {
 export class MeshRenderer extends Component {
   static typeName = "MeshRenderer";
   static PROPS = [
-    { name: "mesh", kind: "enum", label: "Mesh", options: ["box", "floor", "cylinder", "wedge"] },
+    { name: "mesh", kind: "enum", label: "Mesh", options: ["box", "floor", "cylinder", "wedge", "pyramid"] },
     { name: "color", kind: "color", label: "Color" },
     { name: "size", kind: "vec2", label: "Size (world)", step: 0.05 },
     { name: "depth", kind: "float", label: "Depth (Z)", min: 0.02, max: 400, step: 0.05 },

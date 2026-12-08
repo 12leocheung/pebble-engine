@@ -120,6 +120,8 @@ class Camera3D:
         background: Color = None,
         near: float = 0.08,
         first_person: bool = False,
+        fog_start: float = 0.0,
+        fog_end: float = 0.0,
     ):
         self._ready = False
         self.first_person = bool(first_person)
@@ -132,6 +134,8 @@ class Camera3D:
         self._ortho_height = max(0.01, float(ortho_height))
         self.background = background.copy() if background is not None else Color.from_hex("#151a22")
         self.near = max(1e-3, float(near))
+        self.fog_start = max(0.0, float(fog_start))
+        self.fog_end = max(0.0, float(fog_end))
         self.viewport = (1.0, 1.0)
         self.center = Vec2(0.5, 0.5)
         self.focal = 1.0
@@ -248,6 +252,7 @@ class Camera3D:
             self.focus, self.yaw, self.pitch, self.distance, self.fov,
             self.projection, self.ortho_height, self.viewport,
             self.background, self.near, self.first_person,
+            self.fog_start, self.fog_end,
         )
 
     def with_viewport(self, viewport: Sequence[float], background: Color = None) -> "Camera3D":
@@ -282,6 +287,13 @@ class Camera3D:
         if self.projection == "orthographic":
             return self.ortho_scale
         return self.focal / max(self.near, depth)
+
+    def fog_factor(self, depth: float) -> float:
+        """How much distance haze to blend in at ``depth`` (0..0.9)."""
+        if self.fog_end <= self.fog_start:
+            return 0.0
+        span = self.fog_end - self.fog_start
+        return clamp((depth - self.fog_start) / span, 0.0, 1.0) * 0.9
 
     def screen_to_plane(self, screen: Vec2, plane_z: float = 0.0) -> Optional[Vec3]:
         """Unproject a screen point onto the horizontal plane at ``plane_z``."""
@@ -620,6 +632,28 @@ class Renderer3D:
             ]),
         ]
 
+    def _pyramid_faces(self, turn, place, half_w, half_h, half_d):
+        """A four-sided spike: a square base at +Y with the point straight up."""
+        apex = place(*turn(0.0, -half_h, 0.0))
+        origin = place(*turn(0.0, 0.0, 0.0))
+        ring = ((-half_w, -half_d), (half_w, -half_d),
+                (half_w, half_d), (-half_w, half_d))
+        faces = []
+        for index, (x0, z0) in enumerate(ring):
+            x1, z1 = ring[(index + 1) % 4]
+            p0 = place(*turn(x0, half_h, z0))
+            p1 = place(*turn(x1, half_h, z1))
+            normal = (p1 - p0).cross(apex - p0).normalized()
+            face_center = Vec3((p0.x + p1.x + apex.x) / 3.0,
+                               (p0.y + p1.y + apex.y) / 3.0,
+                               (p0.z + p1.z + apex.z) / 3.0)
+            if normal.dot(face_center - origin) < 0:
+                normal = -normal
+            faces.append((normal, [p0, p1, apex]))
+        faces.append((Vec3(*turn(0.0, 1.0, 0.0)).normalized(),
+                      [place(*turn(x, half_h, z)) for x, z in reversed(ring)]))
+        return faces
+
     def mesh_faces(self, comp) -> List[Tuple[Vec3, List[Vec3]]]:
         """World-space faces of a :class:`MeshRenderer`, as (normal, corners)."""
         turn, place, half_w, half_h, half_d = self.mesh_space(comp)
@@ -629,6 +663,9 @@ class Renderer3D:
 
         if comp.mesh == "wedge":
             return self._wedge_faces(turn, place, half_w, half_h, half_d)
+
+        if comp.mesh == "pyramid":
+            return self._pyramid_faces(turn, place, half_w, half_h, half_d)
 
         if comp.mesh == "floor":
             corners = [turn(-half_w, 0.0, -half_d), turn(half_w, 0.0, -half_d),
@@ -723,10 +760,19 @@ class Renderer3D:
                 continue
             screen, depth = projected
             color = self.light.shade(comp.color, normal) if comp.shaded else comp.color
+            color = self._fogged(color, depth)
             outline = color.lerp(edge, 0.55) if comp.outline else None
             self._submit(depth, layer,
                          lambda painter, s=screen, c=color, o=outline:
                          self._paint_mesh_face(painter, s, c, o))
+
+    def _fogged(self, color: Color, depth: float) -> Color:
+        """Blend a surface towards the sky with distance (aerial perspective)."""
+        amount = self.camera.fog_factor(depth)
+        if amount <= 0.001:
+            return color
+        base = self.camera.background
+        return color.lerp(Color(base.r, base.g, base.b, color.a), amount)
 
     def _paint_mesh_face(self, painter: QPainter, screen, color: Color,
                          outline: Optional[Color]) -> None:
@@ -762,7 +808,7 @@ class Renderer3D:
 
     def _texture_quad(self, pixmap: QPixmap, corners: List[QPointF], source_w: float,
                       source_h: float, color: Color, opacity: float,
-                      smoothing: bool) -> None:
+                      smoothing: bool, fog: float = 0.0) -> None:
         painter = self.painter
         if painter is None:
             return
@@ -779,6 +825,8 @@ class Renderer3D:
         painter.drawPixmap(target, pixmap, target)
         if self._is_tinted(color):
             self._paint_tinted(painter, target, color)
+        if fog > 0.01:
+            painter.fillRect(target, _qcolor(self.camera.background, fog))
         painter.restore()
         self.draw_calls += 1
 
@@ -804,7 +852,8 @@ class Renderer3D:
         self._submit(depth, 0,
                      lambda painter, p=pixmap, c=corners, t=tint,
                      w=pixmap.width(), h=pixmap.height(), o=opacity,
-                     s=smoothing: self._texture_quad(p, c, w, h, t, o, s))
+                     s=smoothing, f=self.camera.fog_factor(depth):
+                     self._texture_quad(p, c, w, h, t, o, s, f))
 
     def draw_sprite_component(self, comp, assets=None) -> None:
         assets = assets or self.assets
@@ -829,8 +878,8 @@ class Renderer3D:
         self._submit(depth, int(getattr(comp, "sorting_layer", 0)),
                      lambda painter, p=pixmap, c=corners, t=tint,
                      w=pixmap.width(), h=pixmap.height(),
-                     o=1.0, s=not comp.pixel_art:
-                     self._texture_quad(p, c, w, h, t, o, s))
+                     o=1.0, s=not comp.pixel_art, f=self.camera.fog_factor(depth):
+                     self._texture_quad(p, c, w, h, t, o, s, f))
 
     # -- shapes --------------------------------------------------------------
     def draw_shape_component(self, comp) -> None:
@@ -1076,8 +1125,9 @@ class Renderer3D:
                         continue
                     self._submit(depth, layer,
                                  lambda painter, p=pixmap, c=corners, t=color,
-                                 w=pixmap.width(), h=pixmap.height():
-                                 self._texture_quad(p, c, w, h, t, 1.0, False))
+                                 w=pixmap.width(), h=pixmap.height(),
+                                 f=self.camera.fog_factor(depth):
+                                 self._texture_quad(p, c, w, h, t, 1.0, False, f))
                     continue
             self._submit(depth, layer,
                          lambda painter, x=screen_x, y=screen_y, r=size_px * 0.5,

@@ -370,15 +370,16 @@ anim.play("Run")
 
 ### MeshRenderer
 
-`mesh` (`"box"`, `"floor"`, `"cylinder"` or `"wedge"`), `color`, `size` (`Vec2`, world
-units), `depth` (Z extent), `segments` (cylinder sides), `yaw` (degrees around the vertical
-axis), `shaded`, `outline`, `shadow`, `shadow_strength`, sorting fields. `world_size()`
-returns the drawn width and height in world units.
+`mesh` (`"box"`, `"floor"`, `"cylinder"`, `"wedge"` or `"pyramid"`), `color`, `size`
+(`Vec2`, world units), `depth` (Z extent), `segments` (cylinder sides), `yaw` (degrees
+around the vertical axis), `shaded`, `outline`, `shadow`, `shadow_strength`, sorting
+fields. `world_size()` returns the drawn width and height in world units.
 
 A cylinder stands on its Y axis, so equal `size.x` and `depth` give a round column; a wedge
-is a five-sided ramp that climbs towards local `-X`. Shadows are cast along the scene's
-`DirectionalLight` onto the plane the mesh's base sits on, so they follow the light when it
-turns.
+is a five-sided ramp that climbs towards local `-X`; a pyramid climbs to a point over its
+centre, which makes it a spike (set `yaw = 45` to square it up with the axes). Shadows are
+cast along the scene's `DirectionalLight` onto the plane the mesh's base sits on, so they
+follow the light when it turns.
 
 ```python
 box = self.get_component(MeshRenderer)

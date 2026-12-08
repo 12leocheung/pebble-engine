@@ -180,11 +180,13 @@ with an orbit camera. Full guide: [docs/3d.md](docs/3d.md).
 - Sprites and shapes become camera-facing billboards, so characters and pickups stay
   readable from any angle instead of collapsing edge-on; tilemaps stay projected world
   quads, and text and particles billboard too.
-- A **Mesh Renderer** adds solid geometry: a box, floor, cylinder (upright column) or
-  wedge (ramp), drawn in perspective, back-face culled and lit by a **Directional Light**,
-  with **Yaw**, **Pitch** and **Roll** to turn it and a soft contact **Shadow** that follows
-  the light. Pair it with a Box Collider of the same size and the block you see is the
-  block you collide with.
+- A **Mesh Renderer** adds solid geometry: a box, floor, cylinder (upright column), wedge
+  (ramp) or pyramid (spike), drawn in perspective, back-face culled and lit by a
+  **Directional Light**, with **Yaw**, **Pitch** and **Roll** to turn it and a soft contact
+  **Shadow** that follows the light. Pair it with a Box Collider of the same size and the
+  block you see is the block you collide with.
+- Camera **Fog Start** / **Fog End** blends distance into the sky colour, so a level reads
+  as layers instead of one flat wall of blocks.
 - Everything projects into one queue that is drawn far-to-near inside each sorting layer,
   so meshes and sprites occlude each other correctly, over a soft sky gradient. Existing
   2D scenes look unchanged because everything sits at Z 0.

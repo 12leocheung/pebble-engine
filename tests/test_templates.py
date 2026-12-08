@@ -322,7 +322,10 @@ def test_the_two_3d_blocks_templates_are_one_level_with_two_cameras(
     assert eyes.first_person is True
     assert chase.yaw == pytest.approx(90.0)
     assert eyes.yaw == pytest.approx(90.0)
-    assert chase.distance == pytest.approx(10.0)
+    assert chase.distance == pytest.approx(10.5)
+    assert chase.pitch == pytest.approx(26.0)
+    assert chase.fog_start == pytest.approx(8.0)
+    assert chase.fog_end == pytest.approx(42.0)
     assert eyes.pitch == pytest.approx(0.0)
 
     # Both options are the same level, a different point of view, and the same
@@ -338,10 +341,12 @@ def test_the_two_3d_blocks_templates_are_one_level_with_two_cameras(
         look = scene.find("Main Camera").get_component(ScriptComponent)
         assert look.script == "scripts/camera_look.py"
         assert look.values["capture_mouse"] is True
-        # Sprites are camera-facing in 3D without a per-sprite flag to set.
-        player_sprite = scene.find("Player").get_component(SpriteRenderer)
-        assert player_sprite is not None
-        assert not hasattr(player_sprite, "billboard")
+        # The character is a modelled group of meshes, not a sprite.
+        player = scene.find("Player")
+        assert player.get_component(SpriteRenderer) is None
+        model = next(child for child in player.children if child.name == "Model")
+        assert any(comp.type_name == "MeshRenderer" for child in model.children
+                   for comp in child.components)
         # The only extra object in first person is the crosshair.
         chase_names = {item.name for item in chase_scene.iter_objects()}
         eyes_names = {item.name for item in eyes_scene.iter_objects()}
@@ -438,20 +443,21 @@ def test_first_person_template_hides_the_player_and_draws_the_pickups(
     runtime = _runtime(world_fps_project, 30)
     assert runtime.errors == []
     assert runtime.camera3d.first_person is True
-    player_sprite = runtime.scene.find("Player").get_component(SpriteRenderer)
-    assert player_sprite.visible is False
+    from pebble.components import MeshRenderer
 
-    # A pickup is drawn by the 3D renderer even though it is not a flat card in
-    # front of the camera: put one straight ahead and hiding it changes the frame.
-    coin = [obj for obj in runtime.scene.iter_objects() if obj.tag == "Coin"][0]
-    coin_sprite = coin.get_component(SpriteRenderer)
-    assert coin_sprite.visible is True
     player = runtime.scene.find("Player")
+    model = next(child for child in player.children if child.name == "Model")
+    assert model.active is False
+
+    # A solid pickup in front of the camera: hiding its mesh changes the frame.
+    coin = [obj for obj in runtime.scene.iter_objects() if obj.tag == "Coin"][0]
+    coin_mesh = coin.get_component(MeshRenderer)
+    assert coin_mesh.visible is True
     coin.transform.position = Vec2(player.transform.world_position.x + 3.0,
                                    player.transform.world_position.y)
     coin.transform.position_z = 0.0
     with_coin = runtime.capture_frame(640, 360)
-    coin_sprite.visible = False
+    coin_mesh.visible = False
     without_coin = runtime.capture_frame(640, 360)
     assert not with_coin.isNull()
     assert with_coin != without_coin

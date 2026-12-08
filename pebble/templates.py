@@ -331,9 +331,15 @@ class CameraLook(Behaviour):
             self.input.lock_mouse(True)
         if not self.values["hide_body"]:
             return
-        # Your own sprite would fill the screen from inside your head.
+        # Your own body would fill the screen from inside your head: hide the
+        # Model group (and any sprite, for scenes that still use one).
         body = self.camera_component.target
-        sprite = body.get_component(SpriteRenderer) if body is not None else None
+        if body is None:
+            return
+        for child in body.children:
+            if child.name == "Model":
+                child.active = False
+        sprite = body.get_component(SpriteRenderer)
         if sprite is not None:
             sprite.visible = False
 
@@ -364,7 +370,7 @@ the level with ``walk_half_depth``.
 
 import math
 
-from pebble import Behaviour, RigidBody, SpriteRenderer, Vec2
+from pebble import Behaviour, RigidBody, Vec2
 
 
 class Player3D(Behaviour):
@@ -377,7 +383,6 @@ class Player3D(Behaviour):
 
     def start(self):
         self.body = self.get_component(RigidBody)
-        self.sprite = self.get_component(SpriteRenderer)
         self.start_position = self.position.copy()
         self.coyote = 0.0
 
@@ -409,9 +414,6 @@ class Player3D(Behaviour):
             limit = max(0.0, self.values["walk_half_depth"])
             depth = self.transform.position_z + wish_z * speed * dt
             self.transform.position_z = max(-limit, min(limit, depth))
-
-        if self.sprite is not None and wish_x:
-            self.sprite.flip_x = wish_x < -0.05
 
         if self.body.grounded:
             self.coyote = 0.12
@@ -1044,8 +1046,9 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     light = sun.add_component(DirectionalLight)
     light.yaw = -42.0
     light.elevation = 52.0
-    light.color = Color.from_hex("#fff2d8")
-    light.ambient = 0.46
+    light.color = Color.from_hex("#fff4e0")
+    light.intensity = 1.0
+    light.ambient = 0.42
 
     def block(name: str, position: Vec2, size: Vec2, depth: float,
               color: str, layer: int = 0, solid: bool = False,
@@ -1064,36 +1067,58 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
             collider.size = size
         return obj
 
+    def part(parent: GameObject, name: str, position: Vec2, size: Vec2,
+             depth: float, color: str, yaw: float = 0.0, pitch: float = 0.0,
+             roll: float = 0.0) -> GameObject:
+        """A mesh child: the building blocks of the player, spikes and flag."""
+        obj = scene.create_object(name, parent)
+        obj.transform.position = position
+        mesh = obj.add_component(MeshRenderer)
+        mesh.size = size
+        mesh.depth = depth
+        mesh.color = Color.from_hex(color)
+        mesh.yaw = yaw
+        mesh.pitch = pitch
+        mesh.roll = roll
+        return obj
+
     # -- the plaza -----------------------------------------------------------
     # The top of the ground sits exactly on Y 0, so the world grid is the floor.
     # It is deliberately huge: a 3D level should not end at a visible cliff.
-    ground = block("Ground", Vec2(0, 0.8), Vec2(56, 1.6), 56, "#4a6784", -6, solid=True)
+    ground = block("Ground", Vec2(0, 0.8), Vec2(56, 1.6), 56, "#3f5b75", -6, solid=True)
     ground.get_component(MeshRenderer).shadow = False
 
     # Flat plates break up the plaza without adding collision or draw cost.
     for name, x, z, width, depth, shade in (
-        ("Path", 0.0, 0.0, 36.0, 9.0, "#577692"),
-        ("Path Edge", 0.0, 6.0, 36.0, 1.0, "#506d89"),
-        ("Plaza Patch West", -17.0, -9.0, 10.0, 8.0, "#4e6b87"),
-        ("Plaza Patch East", 15.0, 10.0, 9.0, 7.0, "#4e6b87"),
+        ("Path", 0.0, 0.0, 36.0, 9.0, "#4a6784"),
+        ("Plaza Patch West", -17.0, -9.0, 10.0, 8.0, "#466279"),
+        ("Plaza Patch East", 15.0, 10.0, 9.0, 7.0, "#466279"),
     ):
         plate = block(name, Vec2(x, -0.03), Vec2(width, 0.06), depth, shade, -5)
         plate.get_component(MeshRenderer).mesh = "floor"
 
-    # A low parapet closes the route and gives the eye a horizon.
-    block("Back Wall", Vec2(0, -0.6), Vec2(56, 1.2), 1.0, "#2b4157", -8)
+    # A low parapet closes the route and gives the eye a horizon, and two side
+    # rails frame the walkable width so the plaza reads as a room, not a plane.
+    block("Back Wall", Vec2(0, -0.6), Vec2(56, 1.2), 1.0, "#24384c", -8)
+    for name, z in (        ("North Rail", 9.5), ("South Rail", -9.5)):
+        rail = block(name, Vec2(0, -0.35), Vec2(40, 0.7), 0.7, "#33506e", -3)
+        rail.transform.position_z = z
 
     # -- the route -----------------------------------------------------------
     decks = (
-        ("Deck A", -12.5, 4.2, -0.4, "#6f93b6"),
-        ("Deck B", -8.0, 3.6, -1.0, "#779bbe"),
-        ("Deck C", -3.5, 4.0, -1.6, "#6d90b2"),
-        ("Deck D", 1.0, 4.4, -2.2, "#7aa0c3"),
-        ("Deck E", 6.0, 4.0, -2.8, "#7094b6"),
-        ("Deck F", 11.0, 5.0, -3.4, "#7da2c5"),
+        ("Deck A", -12.5, 4.2, -0.4, "#6a8daf"),
+        ("Deck B", -8.0, 3.6, -1.0, "#7c9cba"),
+        ("Deck C", -3.5, 4.0, -1.6, "#5f82a4"),
+        ("Deck D", 1.0, 4.4, -2.2, "#83a3c0"),
+        ("Deck E", 6.0, 4.0, -2.8, "#698daf"),
+        ("Deck F", 11.0, 5.0, -3.4, "#88a8c5"),
     )
     for name, x, width, top, shade in decks:
         block(name, Vec2(x, top + 0.25), Vec2(width, 0.5), 9.0, shade, -2, solid=True)
+        # A lighter inset top breaks each slab into a readable surface.
+        inlay = block(f"{name} Surface", Vec2(x, top - 0.02), Vec2(width - 0.6, 0.04),
+                      8.2, "#86a7c6", -1)
+        inlay.get_component(MeshRenderer).mesh = "floor"
 
     # -- scenery behind the route -------------------------------------------
     pillars = (
@@ -1156,13 +1181,30 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     tilted.transform.position_z = 8.0
 
     # -- player --------------------------------------------------------------
+    # The character is modelled from solid parts, not a flat sprite: legs,
+    # torso, head, visor, antenna and a backpack.  The Model group is what the
+    # first-person look script hides.
     player = scene.create_object("Player")
     player.tag = "Player"
     player.transform.position = Vec2(-12.5, -0.72)
-    player_sprite = player.add_component(SpriteRenderer)
-    player_sprite.sprite = art["player.png"]
-    player_sprite.size = Vec2(64, 64)
-    player_sprite.sorting_layer = 0
+    model = scene.create_object("Model", player)
+    # Scale the model about its centre, then lift it so the feet still meet the
+    # collider: a 1.2-unit character reads at third-person distance.
+    model.transform.scale = Vec2(1.6, 1.6)
+    model.transform.position = Vec2(0.0, -0.19)
+    part(model, "Leg Left", Vec2(-0.09, 0.23), Vec2(0.12, 0.16), 0.16, "#3c7bb0")
+    part(model, "Leg Right", Vec2(0.09, 0.23), Vec2(0.12, 0.16), 0.16, "#3c7bb0")
+    part(model, "Torso", Vec2(0.0, 0.02), Vec2(0.42, 0.30), 0.30, "#79c9ff")
+    part(model, "Chest Plate", Vec2(0.22, 0.02), Vec2(0.03, 0.18), 0.20, "#5fb0e8")
+    part(model, "Shoulder Left", Vec2(-0.28, 0.06), Vec2(0.16, 0.14), 0.24, "#5fb0e8")
+    part(model, "Shoulder Right", Vec2(0.28, 0.06), Vec2(0.16, 0.14), 0.24, "#5fb0e8")
+    part(model, "Arm Left", Vec2(-0.30, 0.19), Vec2(0.11, 0.22), 0.14, "#4a8cc0")
+    part(model, "Arm Right", Vec2(0.30, 0.19), Vec2(0.11, 0.22), 0.14, "#4a8cc0")
+    part(model, "Head", Vec2(0.0, -0.24), Vec2(0.30, 0.20), 0.26, "#9ad8ff")
+    part(model, "Visor", Vec2(0.16, -0.24), Vec2(0.03, 0.10), 0.20, "#12283a")
+    part(model, "Antenna", Vec2(0.0, -0.40), Vec2(0.04, 0.10), 0.04, "#ffd257")
+    part(model, "Backpack", Vec2(-0.24, 0.02), Vec2(0.10, 0.18), 0.20, "#3f7fb0")
+    part(model, "Back Light", Vec2(-0.30, 0.02), Vec2(0.02, 0.08), 0.10, "#b6e8ff")
     body_collider = player.add_component(BoxCollider)
     body_collider.size = Vec2(0.52, 0.64)
     body = player.add_component(RigidBody)
@@ -1176,10 +1218,12 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
                      "walk_half_depth": 4.0}
 
     camera_obj = scene.create_object("Main Camera")
-    camera_obj.transform.position = Vec2(-22.0, -2.6)
+    camera_obj.transform.position = Vec2(-24.5, -3.4)
     camera = camera_obj.add_component(Camera)
     camera.background = scene.background.copy()
     camera.projection = "perspective"
+    camera.fog_start = 8.0
+    camera.fog_end = 42.0
     camera.target = player
     camera.yaw = 90.0                # look along +X, the way the route runs
     look = camera_obj.add_component(ScriptComponent)
@@ -1198,13 +1242,14 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     else:
         # Behind the player looking down the route, so forward on the keyboard
         # is away from the camera and the mouse orbits around the character.
-        camera.distance = 10.0
+        camera.distance = 10.5
         camera.field_of_view = 58.0
-        camera.pitch = 17.0
-        camera.follow_smoothing = 6.0
-        camera.follow_y = False
+        camera.pitch = 26.0
+        camera.follow_smoothing = 8.0
+        camera.follow_y = True
+        camera.target_offset = Vec2(0.0, -1.3)
         look.values = {"sensitivity": 0.16, "turn_speed": 110.0,
-                       "min_pitch": 6.0, "max_pitch": 55.0,
+                       "min_pitch": 8.0, "max_pitch": 55.0,
                        "hide_body": False, "capture_mouse": True}
 
     # -- pickups, hazards and the goal ---------------------------------------
@@ -1212,10 +1257,18 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     coin_index = 0
     for _name, x, width, top, _shade in decks:
         for offset, z in ((-width * 0.24, -1.8), (width * 0.24, 1.8)):
-            coin = _sprite(scene, "Coin", art["coin.png"],
-                           Vec2(x + offset, top - 1.0), Vec2(40, 40), 0)
+            coin = scene.create_object("Coin")
+            coin.transform.position = Vec2(x + offset, top - 1.0)
             coin.transform.position_z = z
             coin.tag = "Coin"
+            # A thin cylinder turned to stand upright: a real coin, not a sprite.
+            coin_mesh = coin.add_component(MeshRenderer)
+            coin_mesh.mesh = "cylinder"
+            coin_mesh.size = Vec2(0.5, 0.08)
+            coin_mesh.depth = 0.5
+            coin_mesh.roll = 90.0
+            coin_mesh.segments = 18
+            coin_mesh.color = Color.from_hex("#ffd257")
             collider = coin.add_component(CircleCollider)
             collider.radius = 0.2
             collider.is_trigger = True
@@ -1229,18 +1282,25 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
 
     hazard_graph = create_hazard_graph(Vec2(-12.5, -0.72))
     for x, top in ((-3.5, -1.6), (6.0, -2.8)):
-        spike = _sprite(scene, "Spikes", art["spike.png"],
-                        Vec2(x, top - 0.13), Vec2(64, 32), 0)
+        spike = scene.create_object("Spikes")
+        spike.transform.position = Vec2(x, top - 0.13)
         spike.tag = "Hazard"
+        # Three pyramids in a row: triangular spikes with real volume.
+        for index, offset in enumerate((-0.3, 0.0, 0.3)):
+            tooth = part(spike, f"Spike {index + 1}", Vec2(offset, 0.0),
+                         Vec2(0.28, 0.36), 0.28, "#d7e6f5", yaw=45.0)
+            tooth.get_component(MeshRenderer).shadow = False
         collider = spike.add_component(BoxCollider)
         collider.size = Vec2(0.6, 0.26)
         collider.is_trigger = True
         spike_script = spike.add_component(VisualScript)
         spike_script.graph = _deep_copy(hazard_graph)
 
-    goal = _sprite(scene, "Goal", art["flag.png"], Vec2(11.9, -3.76),
-                   Vec2(48, 72), 0)
+    goal = scene.create_object("Goal")
+    goal.transform.position = Vec2(11.9, -3.8)
     goal.tag = "Goal"
+    part(goal, "Pole", Vec2(0.0, 0.0), Vec2(0.06, 0.8), 0.06, "#dbe8f5")
+    part(goal, "Flag", Vec2(0.24, -0.26), Vec2(0.44, 0.26), 0.04, "#ff7b6b")
     goal_collider = goal.add_component(BoxCollider)
     goal_collider.size = Vec2(0.5, 0.7)
     goal_collider.is_trigger = True

@@ -22,6 +22,8 @@ export class Camera3D {
     background = Color.fromHex("#151a22"),
     near = 0.08,
     firstPerson = false,
+    fogStart = 0,
+    fogEnd = 0,
   } = {}) {
     this.focus = new Vec3(focus.x, focus.y, focus.z);
     this.yaw = Number(yaw) || 0;
@@ -33,6 +35,8 @@ export class Camera3D {
     this.background = background;
     this.near = Math.max(1e-3, near);
     this.firstPerson = !!firstPerson;
+    this.fogStart = Math.max(0, Number(fogStart) || 0);
+    this.fogEnd = Math.max(0, Number(fogEnd) || 0);
     this.eye = new Vec3();
     this.forward = new Vec3(0, 0, 1);
     this.right = new Vec3(1, 0, 0);
@@ -86,6 +90,8 @@ export class Camera3D {
       background: background || this.background,
       near: this.near,
       firstPerson: this.firstPerson,
+      fogStart: this.fogStart,
+      fogEnd: this.fogEnd,
     });
   }
 
@@ -109,6 +115,11 @@ export class Camera3D {
   pixelsPerUnit(depth) {
     if (this.projection === "orthographic") return this.orthoScale;
     return this.focal / Math.max(this.near, depth);
+  }
+
+  fogFactor(depth) {
+    if (this.fogEnd <= this.fogStart) return 0;
+    return clamp((depth - this.fogStart) / (this.fogEnd - this.fogStart), 0, 1) * 0.9;
   }
 
   screenToPlane(screen, planeZ = 0) {
@@ -314,6 +325,13 @@ export class Renderer3D {
     return { screen, depth };
   }
 
+  _fogged(color, depth) {
+    const amount = this.camera.fogFactor(depth);
+    if (amount <= 0.001) return color;
+    const base = this.camera.background;
+    return color.lerp(new Color(base.r, base.g, base.b, color.a), amount);
+  }
+
   _paintPolygon(screen, color, outline = null) {
     const ctx = this.ctx;
     ctx.beginPath();
@@ -403,10 +421,31 @@ export class Renderer3D {
     ];
   }
 
+  pyramidFaces(space) {
+    const { turn, place, halfW, halfH, halfD } = space;
+    const apex = place(...turn(0, -halfH, 0));
+    const origin = place(...turn(0, 0, 0));
+    const ring = [[-halfW, -halfD], [halfW, -halfD], [halfW, halfD], [-halfW, halfD]];
+    const faces = [];
+    for (let index = 0; index < 4; index += 1) {
+      const [x0, z0] = ring[index];
+      const [x1, z1] = ring[(index + 1) % 4];
+      const p0 = place(...turn(x0, halfH, z0));
+      const p1 = place(...turn(x1, halfH, z1));
+      let normal = p1.sub(p0).cross(apex.sub(p0)).normalized();
+      const center = new Vec3((p0.x + p1.x + apex.x) / 3, (p0.y + p1.y + apex.y) / 3, (p0.z + p1.z + apex.z) / 3);
+      if (normal.dot(center.sub(origin)) < 0) normal = normal.scale(-1);
+      faces.push([normal, [p0, p1, apex]]);
+    }
+    faces.push([turn(0, 1, 0).normalized(), ring.slice().reverse().map(([x, z]) => place(...turn(x, halfH, z)))]);
+    return faces;
+  }
+
   meshFaces(comp) {
     const space = this.meshSpace(comp);
     if (comp.mesh === "cylinder") return this.cylinderFaces(comp, space);
     if (comp.mesh === "wedge") return this.wedgeFaces(space);
+    if (comp.mesh === "pyramid") return this.pyramidFaces(space);
     const { turn, place, halfW, halfH, halfD } = space;
     if (comp.mesh === "floor") {
       const corners = [
@@ -495,7 +534,8 @@ export class Renderer3D {
       if (normal.dot(toFace) >= -1e-4) continue;
       const projected = this.projectPolygon(corners);
       if (!projected) continue;
-      const color = comp.shaded ? this.light.shade(comp.color, normal) : comp.color;
+      const shaded = comp.shaded ? this.light.shade(comp.color, normal) : comp.color;
+      const color = this._fogged(shaded, projected.depth);
       const outline = comp.outline ? color.lerp(edge, 0.55) : null;
       this._submit(projected.depth, layer, () => this._paintPolygon(projected.screen, color, outline));
     }
@@ -528,7 +568,7 @@ export class Renderer3D {
     return corners;
   }
 
-  _queueTexture(depth, layer, image, corners, color, opacity, flipX, flipY, smoothing) {
+  _queueTexture(depth, layer, image, corners, color, opacity, flipX, flipY, smoothing, fog = 0) {
     const width = Math.max(1, image.width);
     const height = Math.max(1, image.height);
     const [tl, tr, , bl] = corners;
@@ -556,6 +596,11 @@ export class Renderer3D {
         ctx.fillRect(0, 0, width, height);
         ctx.globalCompositeOperation = "source-over";
       }
+      if (fog > 0.01) {
+        const base = this.camera.background;
+        ctx.fillStyle = `rgba(${Math.round(base.r * 255)}, ${Math.round(base.g * 255)}, ${Math.round(base.b * 255)}, ${fog})`;
+        ctx.fillRect(0, 0, width, height);
+      }
       ctx.restore();
       this.drawCalls += 1;
     });
@@ -578,9 +623,11 @@ export class Renderer3D {
     );
     if (!corners) return;
     const projected = this.camera.project(position);
+    const depth = projected ? projected[2] : 1;
     this._queueTexture(
-      projected ? projected[2] : 1, comp.sorting_layer || 0, image, corners,
+      depth, comp.sorting_layer || 0, image, corners,
       comp.color, 1, comp.flip_x, comp.flip_y, !comp.pixel_art,
+      this.camera.fogFactor(depth),
     );
   }
 
@@ -610,7 +657,8 @@ export class Renderer3D {
       const corners = this.billboardQuad(center, new Vec2(size, size), particle.rotation, new Vec2(0.5, 0.5));
       if (!corners) continue;
       if (image) {
-        this._queueTexture(projected[2], layer, image, corners, color, 1, false, false, false);
+        this._queueTexture(projected[2], layer, image, corners, color, 1, false, false, false,
+          this.camera.fogFactor(projected[2]));
       } else {
         const radius = (size * 0.5 * this.camera.pixelsPerUnit(projected[2]));
         if (radius < 0.4) continue;

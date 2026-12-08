@@ -57,6 +57,10 @@ class Camera(Component):
         Property("follow_y", "bool", True, "Follow Y"),
         Property("follow_z", "bool", True, "Follow Z",
                  tooltip="Follow the target in depth too (3D scenes)"),
+        Property("fog_start", "float", 0.0, "Fog Start", min=0.0, max=1000.0, step=1.0,
+                 tooltip="Distance where distance haze begins (0 turns it off)"),
+        Property("fog_end", "float", 0.0, "Fog End", min=0.0, max=4000.0, step=1.0,
+                 tooltip="Distance where surfaces fade fully into the sky"),
     ]
 
     def __init__(self):
@@ -77,6 +81,8 @@ class Camera(Component):
         self.follow_x = True
         self.follow_y = True
         self.follow_z = True
+        self.fog_start = 0.0
+        self.fog_end = 0.0
         self._shake_time = 0.0
         self._shake_strength = 0.0
         self._shake_offset = Vec2(0, 0)
@@ -115,7 +121,8 @@ class Camera(Component):
         return Camera3D(
             focus, self.yaw, self.pitch, self.distance, self.field_of_view,
             self.projection, self.effective_height(), viewport, self.background,
-            first_person=self.first_person,
+            first_person=self.first_person, fog_start=self.fog_start,
+            fog_end=self.fog_end,
         )
 
     def serialize_extra(self) -> dict:
@@ -409,8 +416,9 @@ class ShapeRenderer(Component):
 class MeshRenderer(Component):
     """A solid 3D primitive with flat-shaded faces.
 
-    Four shapes share one component: ``box`` (a block), ``floor`` (a flat
-    horizontal plane), ``cylinder`` (a column or barrel) and ``wedge`` (a ramp).
+    Five shapes share one component: ``box`` (a block), ``floor`` (a flat
+    horizontal plane), ``cylinder`` (a column or barrel), ``wedge`` (a ramp) and
+    ``pyramid`` (a spike).
 
     The mesh is geometry only.  Physics stays on the XY plane, so a box of size
     ``(w, h)`` occupies exactly the same footprint as a ``BoxCollider`` of that
@@ -425,9 +433,9 @@ class MeshRenderer(Component):
     category = "Rendering"
     PROPS = [
         Property("mesh", "enum", "box", "Mesh",
-                 options=["box", "floor", "cylinder", "wedge"],
+                 options=["box", "floor", "cylinder", "wedge", "pyramid"],
                  tooltip="box = block, floor = flat plane, cylinder = column, "
-                         "wedge = ramp"),
+                         "wedge = ramp, pyramid = spike"),
         Property("color", "color", Color.from_hex("#8aa6c4"), "Color"),
         Property("size", "vec2", Vec2(1.0, 1.0), "Size (world)", step=0.05),
         Property("depth", "float", 1.0, "Depth (Z)", min=0.02, max=400.0, step=0.05),
