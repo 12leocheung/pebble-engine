@@ -1202,26 +1202,26 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         ("Crate B", -2.1, 7.6, "#9a6a34", -16.0),
         ("Crate C", 12.6, -6.8, "#a8743d", 12.0),
     ):
-        crate = block(name, Vec2(x, -0.6), Vec2(1.2, 1.2), 1.2, shade, 0, yaw=yaw)
+        crate = block(name, Vec2(x, -0.6), Vec2(1.2, 1.2), 1.2, shade, -3, yaw=yaw)
         crate.transform.position_z = z
 
     for name, x, z, shade in (
         ("Barrel A", 4.9, -7.6, "#8a7550"),
         ("Barrel B", 6.1, -8.2, "#776343"),
     ):
-        barrel = block(name, Vec2(x, -0.5), Vec2(0.9, 1.0), 0.9, shade, 0)
+        barrel = block(name, Vec2(x, -0.5), Vec2(0.9, 1.0), 0.9, shade, -3)
         barrel.transform.position_z = z
         mesh = barrel.get_component(MeshRenderer)
         mesh.mesh = "cylinder"
         mesh.segments = 14
 
-    ramp = block("Ramp", Vec2(-16.4, -0.55), Vec2(2.4, 1.1), 1.8, "#5d7d9b", 0)
+    ramp = block("Ramp", Vec2(-16.4, -0.55), Vec2(2.4, 1.1), 1.8, "#5d7d9b", -3)
     ramp.transform.position_z = -6.0
     ramp.get_component(MeshRenderer).mesh = "wedge"
 
     # One crate is turned on two axes, so the editor shows real 3D rotation.
     tilted = block("Tilted Block", Vec2(16.0, -0.9), Vec2(1.8, 1.8), 1.8,
-                   "#5b7fa3", 0, yaw=32.0, pitch=14.0)
+                   "#5b7fa3", -3, yaw=32.0, pitch=14.0)
     tilted.transform.position_z = 8.0
 
     # -- player --------------------------------------------------------------

@@ -305,12 +305,34 @@ button { font: inherit; }
   aspect-ratio: 16 / 9;
   width: auto;
   height: auto;
-  background: #000;
+  background: transparent;
   border: 1px solid #233247;
   border-radius: 10px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
   display: block;
   cursor: crosshair;
+  position: relative;
+  z-index: 1;
+}
+/* WebGL layer: three.js renders 3D scenes here, under the overlay canvas. */
+#gl {
+  display: none;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  width: auto;
+  height: auto;
+  background: #000;
+  border: 1px solid #233247;
+  border-radius: 10px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+}
+.stage-frame.gl-on #gl {
+  display: block;
 }
 .stage-hint {
   position: absolute;

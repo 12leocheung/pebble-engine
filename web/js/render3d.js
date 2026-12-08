@@ -252,7 +252,7 @@ export class Renderer3D {
 
   end() {
     if (!this.ctx) return;
-    this._queue.sort((a, b) => a.depth - b.depth || a.layer - b.layer || a.seq - b.seq);
+    this._queue.sort((a, b) => a.layer - b.layer || a.depth - b.depth || a.seq - b.seq);
     for (const item of this._queue) {
       try {
         item.draw(this.ctx);
@@ -282,8 +282,9 @@ export class Renderer3D {
   }
 
   _submit(depth, layer, draw) {
-    // Distance leads: a sorting layer only breaks ties between surfaces the
-    // camera sees at the same range, so nothing paints through a terrace.
+    // Sorting layers lead and distance breaks ties inside a layer.  Depth-first
+    // ordering looks tempting, but a huge floor plane would then paint over
+    // whatever stands further along it.
     this._queue.push({ layer: Math.round(layer) || 0, depth: -Number(depth || 0), seq: this._sequence, draw });
     this._sequence += 1;
   }

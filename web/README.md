@@ -17,7 +17,8 @@ web/
 │   ├── physics.js      impulse solver, triggers, raycasts, sleeping
 │   ├── components.js   camera, sprites, text, meshes, lights, particles, UI hooks
 │   ├── render2d.js     orthographic sprite/UI renderer
-│   ├── render3d.js     perspective camera, lit meshes, contact shadows
+│   ├── render3d.js     perspective camera, projection, canvas 3D fallback
+│   ├── three3d.js      WebGL viewport: three.js meshes, lights, shadow maps
 │   ├── ui.js           canvas, panels, text, buttons
 │   ├── vscript.js      all 78 visual-scripting nodes
 │   ├── behaviours.js   JavaScript equivalents of the template Python scripts
@@ -27,6 +28,7 @@ web/
 │   ├── runtime.js      fixed-step game loop and scene switching
 │   ├── editor.js       scene tree, inspector, play controls, console
 │   └── app.js          hub, hash routing, startup checks
+├── vendor/             three.js (MIT), vendored for the WebGL viewport
 ├── projects/           exported starter projects (generated)
 └── tests/              Node tests for the engine itself
 ```
@@ -83,9 +85,10 @@ and at a custom domain root.
 
 - The complete runtime: scene graph, parenting, prefabs, multiple scenes, fixed-step
   physics, triggers, collision/trigger callbacks, raycasts, UI, particles, audio,
-  tilemaps, sprite animation, visual scripting (all 78 nodes) and 3D mode with a
-  depth-sorted pipeline, lit boxes, floors, cylinders, wedges, pyramids, fog, billboards and contact
-  shadows.
+  tilemaps, sprite animation, visual scripting (all 78 nodes) and 3D mode: a three.js
+  WebGL viewport with a real depth buffer, lit boxes, floors, cylinders, wedges and
+  pyramids, shadow maps, fog and billboards, with a canvas painter as the fallback when
+  WebGL is unavailable.
 - The editor: scene tree, generic inspector generated from each component's property
   metadata, live 2D/3D toggle, Play/Pause/Stop/Reload, F5/Shift+F5 shortcuts, and a log
   console.

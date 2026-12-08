@@ -12,6 +12,7 @@ import { Vec2 } from "./math.js";
 import { AssetStore } from "./assets.js";
 import { sceneFromJSON } from "./scene.js";
 import { Runtime } from "./runtime.js";
+import { Three3D } from "./three3d.js";
 import { Editor } from "./editor.js";
 
 const state = {
@@ -21,6 +22,8 @@ const state = {
   raf: 0,
   last: 0,
   base: "",
+  gl: null,
+  glView: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -189,6 +192,7 @@ async function openEditor(entry) {
       editor.select(editor.scene.objects[0]);
     }
     const ctx = canvas.getContext("2d");
+    state.gl = $("gl");
     state.last = performance.now();
     const hint = $("stage-hint");
     if (hint) {
@@ -200,6 +204,7 @@ async function openEditor(entry) {
       const dt = Math.min(0.05, (now - state.last) / 1000);
       state.last = now;
       editor.frame(dt);
+      syncThree(editor);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       editor.render(ctx);
       if (hint) hint.classList.toggle("hidden", editor.runtime.running && editor.input.mouseLocked);
@@ -212,9 +217,33 @@ async function openEditor(entry) {
   }
 }
 
+// Keep the WebGL layer in step with the editor: it is switched on only for 3D
+// scenes once three.js has loaded, and off again for 2D, where the canvas
+// painter draws everything on its own.
+function syncThree(editor) {
+  const runtime = editor.runtime;
+  const scene = runtime && runtime.scene;
+  const frame = state.gl && state.gl.parentElement;
+  const wants = !!scene && scene.renderMode === "3d";
+  if (!wants) {
+    if (frame) frame.classList.remove("gl-on");
+    if (runtime && runtime.three) runtime.detachThree();
+    return;
+  }
+  if (runtime && !runtime.three) {
+    if (!state.glView) state.glView = new Three3D(state.gl);
+    runtime.attachThree(state.glView);
+  }
+  if (frame) frame.classList.toggle("gl-on", !!(runtime && runtime.three && runtime.three.ready));
+}
+
 function teardownEditor() {
   if (state.raf) cancelAnimationFrame(state.raf);
   state.raf = 0;
+  if (state.glView) {
+    state.glView.dispose();
+    state.glView = null;
+  }
   if (state.editor) {
     state.editor.dispose();
     state.editor = null;
@@ -281,9 +310,31 @@ async function runSelftest() {
       await preloadTextures(project.assets, scene);
       const runtime = new Runtime(scene, project.assets, [640, 360], project);
       runtime.start();
+      let glView = null;
+      if (scene.renderMode === "3d") {
+        const glCanvas = document.createElement("canvas");
+        glCanvas.width = 640;
+        glCanvas.height = 360;
+        glView = new Three3D(glCanvas);
+        await glView.load();
+        if (glView.ready) runtime.attachThree(glView);
+        record.three = !!glView.ready;
+        if (glView.error) record.threeError = glView.error;
+      }
       for (let frame = 0; frame < 60; frame += 1) runtime.tick(1 / 60);
       runtime.render(ctx, [640, 360]);
-      const stats = pixelStats(ctx, 640, 360);
+      let statsCtx = ctx;
+      if (glView && glView.ready) {
+        const composite = document.createElement("canvas");
+        composite.width = 640;
+        composite.height = 360;
+        statsCtx = composite.getContext("2d", { willReadFrequently: true });
+        statsCtx.fillStyle = "#000";
+        statsCtx.fillRect(0, 0, 640, 360);
+        statsCtx.drawImage(glView.canvas, 0, 0);
+        statsCtx.drawImage(canvas, 0, 0);
+      }
+      const stats = pixelStats(statsCtx, 640, 360);
       record.objects = scene.allObjects().length;
       record.drawCalls = runtime.drawCalls;
       record.colors = stats.colors;

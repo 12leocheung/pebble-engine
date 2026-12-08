@@ -318,8 +318,24 @@ export class Runtime {
       if (this.camera3d.viewport[0] !== target[0] || this.camera3d.viewport[1] !== target[1]) {
         this.camera3d = this.camera3d.withViewport(target, this.scene.background);
       }
+      const items = this.collectDrawItems();
+      if (this.three && this.three.ready) {
+        // three.js draws the solids with a real depth buffer; the canvas keeps
+        // the billboards, text, particles and UI on top of that image.
+        this.three.sync(this);
+        this.three.render();
+        this.renderer3d.begin(ctx, target, this.camera3d, false);
+        for (const item of items) {
+          if (item.hidden || item.kind === "MeshRenderer") continue;
+          this._draw3d(item);
+        }
+        this.renderer3d.end();
+        this.drawCalls = this.renderer3d.drawCalls + this.three.drawCalls;
+        this.ui.render(ctx, target);
+        return;
+      }
       this.renderer3d.begin(ctx, target, this.camera3d, true);
-      for (const item of this.collectDrawItems()) {
+      for (const item of items) {
         if (item.hidden) continue;
         this._draw3d(item);
       }
@@ -332,6 +348,21 @@ export class Runtime {
       this.drawCalls = this.renderer.drawCalls;
     }
     this.ui.render(ctx, target);
+  }
+
+  // Attach a three.js viewport (see js/three3d.js).  Until it has finished
+  // loading, and whenever WebGL is unavailable, the canvas painter is used.
+  attachThree(view) {
+    if (!view) return;
+    this.three = view;
+    this.three.load();
+  }
+
+  detachThree() {
+    if (this.three) {
+      this.three.dispose();
+      this.three = null;
+    }
   }
 
   _draw2d(item) {

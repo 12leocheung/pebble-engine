@@ -412,7 +412,7 @@ class Renderer3D:
         if painter is None:
             return
         self._queue.sort(key=lambda item: item[:3])
-        for _depth, _layer, _sequence, draw in self._queue:
+        for _layer, _depth, _sequence, draw in self._queue:
             try:
                 draw(painter)
             except Exception:
@@ -436,9 +436,10 @@ class Renderer3D:
         painter.fillRect(QRectF(0.0, 0.0, width, height), QBrush(gradient))
 
     def _submit(self, depth: float, layer: int, draw) -> None:
-        # Distance leads: a sorting layer only breaks ties between surfaces the
-        # camera sees at the same range, so nothing paints through a terrace.
-        self._queue.append((-float(depth), int(layer), self._sequence, draw))
+        # Sorting layers lead and distance breaks ties inside a layer.  Depth-first
+        # ordering looks tempting, but a huge floor plane would then paint over
+        # whatever stands further along it.
+        self._queue.append((int(layer), -float(depth), self._sequence, draw))
         self._sequence += 1
 
     # -- helpers -------------------------------------------------------------

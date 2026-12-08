@@ -332,8 +332,8 @@ def test_runtime_renders_lit_meshes_from_the_scene_light():
     assert image.pixelColor(320, 180) != QColor("#151a22")
 
 
-def test_a_farther_object_never_paints_over_a_nearer_wall():
-    """Occlusion follows distance; a sorting layer only breaks exact ties."""
+def test_props_behind_a_terrace_stay_hidden_behind_it():
+    """Scenery sits on a lower layer than the decks, so it cannot show through."""
     from pebble.components import DirectionalLight, MeshRenderer
     from pebble.math2d import Color
 
@@ -353,12 +353,12 @@ def test_a_farther_object_never_paints_over_a_nearer_wall():
     wall.shadow = False
     wall.transform.position_z = 5.0
 
-    # On a *higher* sorting layer, but further away: the wall still hides it.
+    # Further away *and* on the scenery layer the template uses for props.
     crate = scene.create_object("Crate").add_component(MeshRenderer)
     crate.size = Vec2(4.0, 4.0)
     crate.depth = 1.0
     crate.color = Color(0.15, 0.3, 0.95, 1.0)
-    crate.sorting_layer = 0
+    crate.sorting_layer = -3
     crate.shadow = False
     crate.transform.position_z = 9.0
 
