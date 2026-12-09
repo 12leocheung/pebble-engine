@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>probe</title>
+<style>body{margin:0;background:#111;display:flex;gap:8px}canvas{width:640px;height:360px;background:#000}</style>
+</head>
+<body>
+<canvas id="gl" width="640" height="360"></canvas>
+<canvas id="c2d" width="640" height="360"></canvas>
+<canvas id="overlay" width="640" height="360" style="display:none"></canvas>
+<script type="module">
+import "./js/components.js";
+import "./js/physics.js";
+import "./js/ui.js";
+import "./js/behaviours.js";
+import { sceneFromJSON } from "./js/scene.js";
+import { Runtime } from "./js/runtime.js";
+import { Three3D } from "./js/three3d.js";
+import { Vec3 } from "./js/math.js";
+
+const data = await (await fetch("projects/world3d/scenes/Main.pebblescene")).json();
+const glCanvas = document.getElementById("gl");
+const three = new Three3D(glCanvas);
+await three.load();
+const rtA = new Runtime(sceneFromJSON(JSON.parse(JSON.stringify(data))), null, [640, 360]);
+rtA.start();
+rtA.attachThree(three);
+const rtB = new Runtime(sceneFromJSON(JSON.parse(JSON.stringify(data))), null, [640, 360]);
+rtB.start();
+for (let i = 0; i < 40; i += 1) { rtA.tick(1 / 60); rtB.tick(1 / 60); }
+rtA.render(document.getElementById("overlay").getContext("2d"), [640, 360]);
+rtB.render(document.getElementById("c2d").getContext("2d"), [640, 360]);
+const player = rtA.scene.find("Player");
+const p = rtA.camera3d.project(new Vec3(player.transform.worldPosition.x, player.transform.worldPosition.y - 0.6, player.transform.worldZ));
+document.title = JSON.stringify({ threeOk: three.ready, eye: [rtA.camera3d.eye.x, rtA.camera3d.eye.y], playerScreen: p && [Math.round(p[0]), Math.round(p[1])], meshes: three._meshes.size });
+</script>
+</body>
+</html>

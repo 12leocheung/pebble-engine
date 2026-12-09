@@ -435,9 +435,11 @@ class Player3D(Behaviour):
         self.body.velocity.x = wish_x * speed
         if self.body.velocity.x:
             self.body.sleeping = False
-        # The body faces away from the camera, so orbiting turns the character
-        # with the view at any angle rather than only left or right.
-        self.face(camera.yaw if camera is not None else 90.0)
+        # Face the way the body is travelling, not the way the camera looks:
+        # orbiting the view leaves the character standing as it was, and
+        # walking turns it to the direction it actually moves in.
+        if length > 0.001:
+            self.face(math.degrees(math.atan2(-wish_z, wish_x)) + 90.0)
 
         if wish_z:
             limit = max(0.0, self.values["walk_half_depth"])

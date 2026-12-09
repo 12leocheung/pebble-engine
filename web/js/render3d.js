@@ -364,10 +364,12 @@ export class Renderer3D {
     const turn = rotator(comp);
     const matrix = transform.worldMatrix();
     const baseZ = transform.worldZ;
-    const place = (x, y, z) => {
-      const [a, b, c, d, tx, ty] = matrix;
-      return new Vec3(a * x + b * y + tx, c * x + d * y + ty, baseZ + z);
-    };
+    const [a, b, c, d, tx, ty] = matrix;
+    // A yawed mesh has to scale along all three of its own axes, or the width a
+    // part scales up swaps places with a depth that never does and the model
+    // changes shape as it turns.
+    const scaleZ = 0.5 * (Math.hypot(a, c) + Math.hypot(b, d)) || 1;
+    const place = (x, y, z) => new Vec3(a * x + b * y + tx, c * x + d * y + ty, baseZ + z * scaleZ);
     return { turn, place, halfW, halfH, halfD };
   }
 

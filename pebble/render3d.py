@@ -558,6 +558,11 @@ class Renderer3D:
         cos_r, sin_r = math.cos(roll), math.sin(roll)
         matrix = transform.world_matrix()
         base_z = transform.world_z
+        # A yawed mesh has to scale along all three of its own axes, or the
+        # width a part scales up swaps places with a depth that never does and
+        # the model changes shape as it turns.
+        a, b, c, d, _tx, _ty = matrix
+        scale_z = 0.5 * (math.hypot(a, c) + math.hypot(b, d)) or 1.0
 
         def turn(x: float, y: float, z: float):
             if roll:
@@ -570,7 +575,7 @@ class Renderer3D:
 
         def place(x: float, y: float, z: float) -> Vec3:
             world = mat_apply(matrix, Vec2(x, y))
-            return Vec3(world.x, world.y, base_z + z)
+            return Vec3(world.x, world.y, base_z + z * scale_z)
 
         return turn, place, half_w, half_h, half_d
 

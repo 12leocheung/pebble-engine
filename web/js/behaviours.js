@@ -203,9 +203,10 @@ export class Player3D extends Behaviour {
 
     this.body.velocity.x = wishX * values.speed;
     if (this.body.velocity.x) this.body.sleeping = false;
-    // The body faces away from the camera, so orbiting turns the character with
-    // the view at any angle rather than only left or right.
-    this.face(camera ? camera.yaw : 90);
+    // Face the way the body is travelling, not the way the camera looks:
+    // orbiting the view leaves the character standing as it was, and walking
+    // turns it to the direction it actually moves in.
+    if (length > 0.001) this.face((Math.atan2(-wishZ, wishX) * 180) / Math.PI + 90);
 
     if (wishZ) {
       const limit = Math.max(0, values.walk_half_depth);

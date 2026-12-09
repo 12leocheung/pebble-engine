@@ -402,6 +402,40 @@ def test_the_world_template_needs_you_to_line_up_with_pickups(world_project):
     assert player.transform.world_position.x < -10.0      # sent back to the start
 
 
+def test_the_modelled_player_keeps_its_shape_whichever_way_it_faces(world_project):
+    """Turning the body must rotate it, never squash it sideways."""
+    from pebble.components import MeshRenderer, ScriptComponent
+    from pebble.render3d import Renderer3D
+
+    runtime = _runtime(world_project, 5)
+    player = runtime.scene.find("Player")
+    script = player.get_component(ScriptComponent).behaviour
+    model = next(child for child in player.children if child.name == "Model")
+    renderer = Renderer3D(None)
+
+    def span():
+        xs, ys, zs = [], [], []
+        for child in model.children:
+            mesh = child.get_component(MeshRenderer)
+            if mesh is None:
+                continue
+            for _normal, corners in renderer.mesh_faces(mesh):
+                for point in corners:
+                    xs.append(point.x)
+                    ys.append(point.y)
+                    zs.append(point.z)
+        return max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs)
+
+    script.face(90.0)
+    wide, tall, flat = span()
+    script.face(0.0)
+    turned_wide, turned_tall, turned_deep = span()
+
+    assert turned_tall == pytest.approx(tall, abs=1e-6)   # no vertical squash
+    assert turned_wide < wide * 0.75                      # shoulders now run in Z
+    assert turned_deep > flat * 1.2
+
+
 def test_first_person_movement_follows_the_mouse(world_fps_project):
     from pebble.components import Camera, ScriptComponent
 
@@ -420,22 +454,17 @@ def test_first_person_movement_follows_the_mouse(world_fps_project):
     assert player.transform.world_position.x > start.x + 1.0
     assert player.transform.position_z == pytest.approx(0.0, abs=1e-6)
 
-    # Orbiting past the player turns the modelled body with the view.
+    # Walking +X left the body facing +X, where it started.
     model = next(child for child in player.children if child.name == "Model")
     arm = next(child for child in model.children if child.name == "Arm Right")
     assert arm.transform.position.x == pytest.approx(0.3, abs=0.05)
+    assert arm.transform.position_z == pytest.approx(0.0, abs=0.05)
+
+    # Orbiting the camera does not turn the character on the spot.
     look.yaw = 270.0
     for _ in range(4):
         runtime.tick(1 / 60)
-    assert arm.transform.position.x == pytest.approx(-0.3, abs=0.05)
-    assert arm.transform.position_z == pytest.approx(0.0, abs=0.05)
-
-    # Any angle turns the body, not just a 180 flip: 0 faces into the scene.
-    look.yaw = 0.0
-    for _ in range(4):
-        runtime.tick(1 / 60)
-    assert arm.transform.position.x == pytest.approx(0.0, abs=0.05)
-    assert arm.transform.position_z == pytest.approx(0.3, abs=0.05)
+    assert arm.transform.position.x == pytest.approx(0.3, abs=0.05)
 
     look.yaw = 90.0
     for _ in range(4):
@@ -452,6 +481,9 @@ def test_first_person_movement_follows_the_mouse(world_fps_project):
     runtime.input.feed_key_up("w")
     assert player.transform.position_z > 0.8
     assert abs(player.transform.world_position.x - before.x) < 0.1
+    # Walking into the scene turned the body to face +Z.
+    assert arm.transform.position.x == pytest.approx(0.0, abs=0.05)
+    assert arm.transform.position_z == pytest.approx(0.3, abs=0.05)
     # The chase camera and the view follow that depth.
     assert camera_obj.transform.world_z == pytest.approx(
         player.transform.world_z, abs=0.2)

@@ -59,6 +59,10 @@ export class Three3D {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+    // The canvas painter strokes every face, which is what gives the engine its
+    // crisp look; the WebGL meshes get the same edge lines.
+    this.edgeMaterial = new THREE.LineBasicMaterial({ color: 0x0a1220 });
+
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.08, 1200);
     this.ambient = new THREE.AmbientLight(0xffffff, 0.42);
@@ -161,6 +165,7 @@ export class Three3D {
       this.scene.remove(entry.mesh);
       entry.mesh.geometry.dispose();
       entry.mesh.material.dispose();
+      for (const child of entry.mesh.children) child.geometry.dispose();
       this._meshes.delete(component);
     }
   }
@@ -187,6 +192,7 @@ export class Three3D {
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
       mesh.castShadow = comp.shadow !== false;
       mesh.receiveShadow = true;
+      mesh.add(new THREE.LineSegments(new THREE.BufferGeometry(), this.edgeMaterial));
       this.scene.add(mesh);
       entry = { mesh, signature: "", tint: "" };
       this._meshes.set(comp, entry);
@@ -247,6 +253,13 @@ export class Three3D {
     geometry.computeBoundingSphere();
     mesh.geometry.dispose();
     mesh.geometry = geometry;
+
+    const edges = mesh.children[0];
+    if (edges) {
+      edges.geometry.dispose();
+      edges.geometry = new THREE.EdgesGeometry(geometry, 20);
+      edges.visible = comp.outline !== false;
+    }
   }
 
   // The engine's sky is a vertical gradient; the WebGL clear is flat, so the
