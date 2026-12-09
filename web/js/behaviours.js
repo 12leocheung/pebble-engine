@@ -147,7 +147,7 @@ export class DepthCamera extends Behaviour {
 // -- 3D ---------------------------------------------------------------------
 
 export class Player3D extends Behaviour {
-  defaultValues = { speed: 6.5, jump_force: 12, max_fall_speed: 26, walk_half_depth: 4 };
+  defaultValues = { speed: 6.5, jump_force: 12, max_fall_speed: 26, walk_half_depth: 4, turn_speed: 540 };
 
   start() {
     this.body = this.getComponent("RigidBody");
@@ -180,6 +180,7 @@ export class Player3D extends Behaviour {
     this.stride = 0;
     this.swing = 0;
     this.facing = 90;
+    this.targetFacing = 90;
     this.startPosition = this.position.copy();
     this.coyote = 0;
   }
@@ -206,11 +207,27 @@ export class Player3D extends Behaviour {
     if (this.model) this.model.transform.position.y = this.modelHeight - Math.abs(phase) * 0.045;
   }
 
-  // Turn the modelled body to face `angle` (camera yaw degrees).
+  // Ask the modelled body to turn to `angle` (camera yaw degrees).
   face(angle) {
-    if (!this.model || Math.abs(angle - this.facing) < 0.5) return;
-    this.facing = angle;
-    const turn = degToRad(angle - 90);
+    this.targetFacing = angle;
+  }
+
+  // Ease the body round to the heading it is walking towards. Turning at a
+  // fixed rate instead of snapping means the character sweeps through every
+  // angle in between, so it never jumps between headings.
+  turn(dt) {
+    if (!this.model) return;
+    const delta = ((this.targetFacing - this.facing + 540) % 360) - 180;
+    if (Math.abs(delta) < 0.01) return;
+    const rate = Number(this.values && this.values.turn_speed) || this.defaultValues.turn_speed;
+    const step = Math.min(Math.abs(delta), rate * dt);
+    this.facing = (this.facing + Math.sign(delta) * step + 360) % 360;
+    this.applyFacing();
+  }
+
+  // Place every part for the current heading, keeping the body rigid.
+  applyFacing() {
+    const turn = degToRad(this.facing - 90);
     const cosTurn = Math.cos(turn);
     const sinTurn = Math.sin(turn);
     for (const part of this.parts) {
@@ -218,7 +235,7 @@ export class Player3D extends Behaviour {
       // by the same angle, so the model stays a rigid object.
       part.child.transform.position.x = part.restX * cosTurn + part.restZ * sinTurn;
       part.child.transform.position_z = -part.restX * sinTurn + part.restZ * cosTurn;
-      if (part.mesh) part.mesh.yaw = angle - 90;
+      if (part.mesh) part.mesh.yaw = this.facing - 90;
     }
   }
 
@@ -246,6 +263,7 @@ export class Player3D extends Behaviour {
     // orbiting the view leaves the character standing as it was, and walking
     // turns it to the direction it actually moves in.
     if (length > 0.001) this.face((Math.atan2(-wishZ, wishX) * 180) / Math.PI + 90);
+    this.turn(dt);
     this.animate(dt, length > 0.001 && this.body.grounded);
 
     if (wishZ) {

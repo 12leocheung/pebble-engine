@@ -450,13 +450,28 @@ def test_the_modelled_player_keeps_its_shape_whichever_way_it_faces(world_projec
         return max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs)
 
     script.face(90.0)
+    script.turn(1.0)
     across, tall, along = span()
     script.face(0.0)
+    script.turn(1.0)
     turned_across, turned_tall, turned_along = span()
 
     assert turned_tall == pytest.approx(tall, abs=1e-6)    # no vertical squash
     assert along > across                                  # arms sit out to the sides
     assert turned_across > across * 1.5                    # the long axis turns into X
+
+
+def test_the_body_turns_through_the_angles_between_headings(world_project):
+    """A quarter turn sweeps round, instead of snapping to the new heading."""
+    from pebble.components import ScriptComponent
+
+    runtime = _runtime(world_project, 5)
+    script = runtime.scene.find("Player").get_component(ScriptComponent).behaviour
+    script.face(0.0)                 # a quarter turn away from where it stands
+    script.turn(1 / 60)              # one frame at 540 deg/s is 9 degrees
+    assert script.facing == pytest.approx(81.0, abs=0.5)
+    script.turn(1.0)                 # long enough to finish the turn
+    assert script.facing == pytest.approx(0.0, abs=0.01)
 
 
 def test_3d_templates_have_no_stray_particle_cloud(world_project, world_fps_project):

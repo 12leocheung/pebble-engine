@@ -379,6 +379,7 @@ class Player3D(Behaviour):
         "jump_force": 12.0,
         "max_fall_speed": 26.0,
         "walk_half_depth": 4.0,
+        "turn_speed": 540.0,
     }
 
     def start(self):
@@ -401,6 +402,7 @@ class Player3D(Behaviour):
                                               float(mesh.pitch),
                                               child.transform.position.y)
         self.facing = 90.0          # the model is built facing +X, like yaw 90
+        self.target_facing = 90.0
         self.model_height = self.model.transform.position.y if self.model is not None else 0.0
         self.stride = 0.0           # walk-cycle phase, in radians
         self.swing = 0.0            # how much of the walk pose is showing, 0..1
@@ -408,11 +410,27 @@ class Player3D(Behaviour):
         self.coyote = 0.0
 
     def face(self, angle):
-        """Turn the modelled body to face ``angle`` (camera yaw degrees)."""
-        if self.model is None or abs(angle - self.facing) < 0.5:
+        """Ask the modelled body to turn to ``angle`` (camera yaw degrees)."""
+        self.target_facing = angle
+
+    def turn(self, dt):
+        """Ease the body round to the heading it is walking towards.
+
+        Turning at a fixed rate instead of snapping means the character sweeps
+        through every angle in between, so it never jumps between headings.
+        """
+        if self.model is None:
             return
-        self.facing = angle
-        turn = math.radians(angle - 90.0)
+        delta = (self.target_facing - self.facing + 180.0) % 360.0 - 180.0
+        if abs(delta) < 0.01:
+            return
+        step = min(abs(delta), self.values.get("turn_speed", 540.0) * dt)
+        self.facing = (self.facing + math.copysign(step, delta)) % 360.0
+        self.apply_facing()
+
+    def apply_facing(self):
+        """Place every part for the current heading, keeping the body rigid."""
+        turn = math.radians(self.facing - 90.0)
         cos_turn = math.cos(turn)
         sin_turn = math.sin(turn)
         for child, rest_x, rest_z, mesh in self.parts:
@@ -421,7 +439,7 @@ class Player3D(Behaviour):
             child.transform.position.x = rest_x * cos_turn + rest_z * sin_turn
             child.transform.position_z = -rest_x * sin_turn + rest_z * cos_turn
             if mesh is not None:
-                mesh.yaw = angle - 90.0
+                mesh.yaw = self.facing - 90.0
 
     def animate(self, dt, walking):
         """Swing the arms and legs so walking reads as walking, not sliding.
@@ -480,6 +498,7 @@ class Player3D(Behaviour):
         # walking turns it to the direction it actually moves in.
         if length > 0.001:
             self.face(math.degrees(math.atan2(-wish_z, wish_x)) + 90.0)
+        self.turn(dt)
         self.animate(dt, length > 0.001 and self.body.grounded)
 
         if wish_z:
@@ -1303,7 +1322,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     script = player.add_component(ScriptComponent)
     script.script = "scripts/player3d.py"
     script.values = {"speed": 6.5, "jump_force": 12.0, "max_fall_speed": 26.0,
-                     "walk_half_depth": 4.0}
+                     "walk_half_depth": 4.0, "turn_speed": 540.0}
 
     camera_obj = scene.create_object("Main Camera")
     camera_obj.transform.position = Vec2(-24.5, -3.4)
