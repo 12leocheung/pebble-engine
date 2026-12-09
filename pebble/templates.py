@@ -1231,37 +1231,49 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     tilted.transform.position_z = 8.0
 
     # -- player --------------------------------------------------------------
-    # The character is modelled from solid parts, not a flat sprite: legs,
-    # torso, head, visor, antenna and a backpack.  The Model group is what the
-    # first-person look script hides.
+    # The robot is modelled from solid parts, not a flat sprite, and every part
+    # is measured in one frame, so there is nothing to guess about:
+    #
+    #   X  forward  — the direction the route runs and the way the body faces
+    #   Y  down     — the engine's Y axis; the feet sit on Y 0
+    #   Z  left     — across the shoulders
+    #
+    # `size` is length x height and `depth` is the width across the shoulders,
+    # so the torso is long in X, tall in Y and wide in Z.  The model is built at
+    # its final size with no scale on the group: a scaled group would stretch a
+    # part that turned sideways, because a 2D matrix only scales X and Y.
+    #
+    # The Model group is the child the first-person look script hides.
     player = scene.create_object("Player")
     player.tag = "Player"
     player.transform.position = Vec2(-12.5, -0.72)
     model = scene.create_object("Model", player)
-    # Scale the model about its centre, then lift it so the feet still meet the
-    # collider: a 1.2-unit character reads at third-person distance.
-    model.transform.scale = Vec2(1.6, 1.6)
-    model.transform.position = Vec2(0.0, -0.19)
-    # The robot faces +X.  Legs, shoulders and arms sit either side of it along
-    # Z, so it reads as a body from behind the camera instead of a plank; the
-    # visor and chest plate are thin panels on the +X face.
-    part(model, "Leg Left", Vec2(0.0, 0.23), Vec2(0.12, 0.16), 0.14, "#3c7bb0", z=0.07)
-    part(model, "Leg Right", Vec2(0.0, 0.23), Vec2(0.12, 0.16), 0.14, "#3c7bb0", z=-0.07)
-    # The torso is the one part that casts a shadow, so the character reads as
-    # a single body on the deck instead of a pile of dark blobs.
-    torso = part(model, "Torso", Vec2(0.0, 0.02), Vec2(0.28, 0.30), 0.42, "#79c9ff",
-                 shadow=True)
-    torso.get_component(MeshRenderer).shadow_strength = 0.3
-    part(model, "Chest Plate", Vec2(0.155, 0.02), Vec2(0.03, 0.18), 0.20, "#5fb0e8")
-    part(model, "Shoulder Left", Vec2(0.0, 0.06), Vec2(0.16, 0.14), 0.26, "#5fb0e8", z=0.29)
-    part(model, "Shoulder Right", Vec2(0.0, 0.06), Vec2(0.16, 0.14), 0.26, "#5fb0e8", z=-0.29)
-    part(model, "Arm Left", Vec2(0.0, 0.19), Vec2(0.11, 0.22), 0.13, "#4a8cc0", z=0.34)
-    part(model, "Arm Right", Vec2(0.0, 0.19), Vec2(0.11, 0.22), 0.13, "#4a8cc0", z=-0.34)
-    part(model, "Head", Vec2(0.0, -0.24), Vec2(0.26, 0.20), 0.30, "#9ad8ff")
-    part(model, "Visor", Vec2(0.135, -0.24), Vec2(0.03, 0.10), 0.20, "#12283a")
-    part(model, "Antenna", Vec2(0.0, -0.40), Vec2(0.04, 0.10), 0.04, "#ffd257")
-    part(model, "Backpack", Vec2(-0.18, 0.02), Vec2(0.08, 0.18), 0.22, "#3f7fb0")
-    part(model, "Back Light", Vec2(-0.23, 0.02), Vec2(0.02, 0.08), 0.10, "#b6e8ff")
+    # The collider is 0.64 tall about the player's centre, so its floor is at
+    # +0.32 and the model's feet go there.
+    model.transform.position = Vec2(0.0, 0.32)
+
+    # name, forward, down, side, length, height, width, colour, shadow
+    for name, forward, down, side, length, height, width, shade, shadow in (
+        ("Leg Left", 0.0, -0.19, 0.12, 0.18, 0.38, 0.19, "#3c7bb0", False),
+        ("Leg Right", 0.0, -0.19, -0.12, 0.18, 0.38, 0.19, "#3c7bb0", False),
+        # The torso is the one part that casts a shadow, so the character reads
+        # as a single body on the deck instead of a pile of dark blobs.
+        ("Torso", 0.0, -0.58, 0.0, 0.36, 0.38, 0.54, "#79c9ff", True),
+        ("Chest Plate", 0.19, -0.58, 0.0, 0.03, 0.21, 0.27, "#5fb0e8", False),
+        ("Shoulder Left", 0.0, -0.40, 0.32, 0.18, 0.13, 0.21, "#5fb0e8", False),
+        ("Shoulder Right", 0.0, -0.40, -0.32, 0.18, 0.13, 0.21, "#5fb0e8", False),
+        ("Arm Left", 0.0, -0.59, 0.36, 0.14, 0.35, 0.16, "#4a8cc0", False),
+        ("Arm Right", 0.0, -0.59, -0.36, 0.14, 0.35, 0.16, "#4a8cc0", False),
+        ("Head", 0.0, -0.92, 0.0, 0.32, 0.30, 0.40, "#9ad8ff", False),
+        ("Visor", 0.17, -0.92, 0.0, 0.03, 0.13, 0.27, "#12283a", False),
+        ("Antenna", 0.0, -1.14, 0.0, 0.05, 0.14, 0.05, "#ffd257", False),
+        ("Backpack", -0.23, -0.58, 0.0, 0.10, 0.24, 0.29, "#3f7fb0", False),
+        ("Back Light", -0.29, -0.58, 0.0, 0.02, 0.10, 0.13, "#b6e8ff", False),
+    ):
+        piece = part(model, name, Vec2(forward, down), Vec2(length, height), width,
+                     shade, shadow=shadow, z=side)
+        if name == "Torso":
+            piece.get_component(MeshRenderer).shadow_strength = 0.3
     body_collider = player.add_component(BoxCollider)
     body_collider.size = Vec2(0.52, 0.64)
     # Depth-aware triggers: coins and spikes only fire when you are lined up

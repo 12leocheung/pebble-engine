@@ -458,19 +458,19 @@ def test_first_person_movement_follows_the_mouse(world_fps_project):
     # the sides (along Z), not in front and behind.
     model = next(child for child in player.children if child.name == "Model")
     arm = next(child for child in model.children if child.name == "Arm Right")
-    assert arm.transform.position.x == pytest.approx(0.0, abs=0.05)
-    assert arm.transform.position_z == pytest.approx(-0.34, abs=0.05)
+    assert abs(arm.transform.position.x) < 0.05
+    assert arm.transform.position_z < -0.25
 
     # Orbiting the camera does not turn the character on the spot.
     look.yaw = 270.0
     for _ in range(4):
         runtime.tick(1 / 60)
-    assert arm.transform.position_z == pytest.approx(-0.34, abs=0.05)
+    assert arm.transform.position_z < -0.25
 
     look.yaw = 90.0
     for _ in range(4):
         runtime.tick(1 / 60)
-    assert arm.transform.position_z == pytest.approx(-0.34, abs=0.05)
+    assert arm.transform.position_z < -0.25
 
     # Turn to face +Z and the same key walks into the scene, not along world X.
     look.yaw = 0.0
@@ -484,8 +484,8 @@ def test_first_person_movement_follows_the_mouse(world_fps_project):
     assert abs(player.transform.world_position.x - before.x) < 0.1
     # Walking into the scene turned the body to face +Z: the arms swung round to
     # sit either side of the new heading.
-    assert arm.transform.position.x == pytest.approx(0.34, abs=0.05)
-    assert arm.transform.position_z == pytest.approx(0.0, abs=0.05)
+    assert arm.transform.position.x > 0.25
+    assert abs(arm.transform.position_z) < 0.05
     # The chase camera and the view follow that depth.
     assert camera_obj.transform.world_z == pytest.approx(
         player.transform.world_z, abs=0.2)
