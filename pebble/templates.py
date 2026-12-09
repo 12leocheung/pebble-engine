@@ -774,7 +774,7 @@ def _build_platformer(project, art: Dict[str, str], audio: Dict[str, str]) -> No
     ]
     coin_graph = create_coin_graph(audio["coin.wav"])
     for index, position in enumerate(coin_positions):
-        coin = _sprite(scene, "Coin", art["coin.png"], position, Vec2(32, 32), 3)
+        coin = _sprite(scene, f"Coin {index + 1}", art["coin.png"], position, Vec2(32, 32), 3)
         coin.tag = "Coin"
         collider = coin.add_component(CircleCollider)
         collider.radius = 0.2
@@ -788,8 +788,8 @@ def _build_platformer(project, art: Dict[str, str], audio: Dict[str, str]) -> No
 
     # Hazards
     hazard_graph = create_hazard_graph(Vec2(-8.6, 1.4))
-    for position in (Vec2(3.4, 2.66), Vec2(-4.2, 2.66)):
-        spike = _sprite(scene, "Spikes", art["spike.png"], position, Vec2(64, 32), 1)
+    for index, position in enumerate((Vec2(3.4, 2.66), Vec2(-4.2, 2.66))):
+        spike = _sprite(scene, f"Spikes {index + 1}", art["spike.png"], position, Vec2(64, 32), 1)
         spike.tag = "Hazard"
         collider = spike.add_component(BoxCollider)
         collider.size = Vec2(0.6, 0.26)
@@ -1012,7 +1012,7 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
     ]
     coin_graph = create_coin_graph(audio["coin.wav"], "Coins: ")
     for index, position in enumerate(coin_positions):
-        coin = _sprite(scene, "Coin", art["coin.png"], position, Vec2(32, 32), 3)
+        coin = _sprite(scene, f"Coin {index + 1}", art["coin.png"], position, Vec2(32, 32), 3)
         coin.tag = "Coin"
         collider = coin.add_component(CircleCollider)
         collider.radius = 0.2
@@ -1025,8 +1025,8 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
         bobbing.phase = index * 0.7
 
     hazard_graph = create_hazard_graph(Vec2(-10, 1.4))
-    for position in (Vec2(3.4, 2.66), Vec2(-4.2, 2.66)):
-        spike = _sprite(scene, "Spikes", art["spike.png"], position, Vec2(64, 32), 1)
+    for index, position in enumerate((Vec2(3.4, 2.66), Vec2(-4.2, 2.66))):
+        spike = _sprite(scene, f"Spikes {index + 1}", art["spike.png"], position, Vec2(64, 32), 1)
         spike.tag = "Hazard"
         collider = spike.add_component(BoxCollider)
         collider.size = Vec2(0.6, 0.26)
@@ -1365,7 +1365,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     coin_index = 0
     for _name, x, width, top, _shade in decks:
         for offset, z in ((-width * 0.24, -1.8), (width * 0.24, 1.8)):
-            coin = scene.create_object("Coin")
+            coin = scene.create_object(f"Coin {coin_index + 1}")
             coin.transform.position = Vec2(x + offset, top - 0.34)
             coin.transform.position_z = z
             coin.tag = "Coin"
@@ -1390,8 +1390,8 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
             coin_index += 1
 
     hazard_graph = create_hazard_graph(Vec2(-12.5, -0.72))
-    for x, top in ((-3.5, -1.6), (6.0, -2.8)):
-        spike = scene.create_object("Spikes")
+    for index, (x, top) in enumerate(((-3.5, -1.6), (6.0, -2.8))):
+        spike = scene.create_object(f"Spikes {index + 1}")
         spike.transform.position = Vec2(x, top - 0.31)
         spike.tag = "Hazard"
         # Three pyramids in a row: triangular spikes with real volume.

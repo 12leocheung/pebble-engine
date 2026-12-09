@@ -43,6 +43,43 @@ def test_window_builds_with_all_panels(window, qapp):
     qapp.processEvents()
 
 
+def test_hierarchy_filters_by_kind_and_searches_tags(window, qapp):
+    from pebble.editor.hierarchy import object_kinds
+
+    panel = window.hierarchy
+    document = window.document
+    player = document.scene.find("Player")
+    assert {"sprite", "script"} <= set(object_kinds(player).split("|"))
+
+    panel.kind_filter.setCurrentIndex(3)          # Cameras
+    qapp.processEvents()
+    camera = document.scene.find("Main Camera")
+    assert not panel._items[camera.id].isHidden()
+    assert panel._items[player.id].isHidden()
+
+    panel.kind_filter.setCurrentIndex(0)
+    panel.search.setText("coin")                  # the tag, not just the name
+    qapp.processEvents()
+    visible = [item.text(0) for item in panel._items.values() if not item.isHidden()]
+    assert visible and all("coin" in name.lower() for name in visible)
+
+
+def test_hierarchy_keeps_open_branches_open(window, qapp):
+    panel = window.hierarchy
+    document = window.document
+    parent = document.create_object("Group")
+    child = document.create_object("Child")
+    document.set_parent(child, parent)
+    qapp.processEvents()
+    # A big scene opens as a short list: branches start closed.
+    assert not panel._items[parent.id].isExpanded()
+
+    panel._items[parent.id].setExpanded(True)
+    qapp.processEvents()
+    panel.rebuild()
+    assert panel._items[parent.id].isExpanded()
+
+
 def test_selection_inspector_and_property_edit(window, qapp):
     document = window.document
     player = document.scene.find("Player")
@@ -122,7 +159,7 @@ def test_prefab_save_and_instantiate(window, qapp, tmp_path):
 
 def test_graph_editor_opens_edits_and_saves(window, qapp):
     document = window.document
-    coin = document.scene.find("Coin")
+    coin = next(obj for obj in document.scene.iter_objects() if obj.tag == "Coin")
     component = coin.get_component(VisualScript)
     assert component is not None
     dialog = GraphEditorDialog(document, component, window)

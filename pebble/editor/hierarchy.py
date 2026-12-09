@@ -7,12 +7,13 @@ from typing import Dict, Optional
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
-    QAbstractItemView, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMenu,
-    QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QComboBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+    QMenu, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from ..components import (
-    Camera, ParticleEmitter, ShapeRenderer, SpriteRenderer, TextRenderer, Tilemap,
+    Camera, MeshRenderer, ParticleEmitter, ScriptComponent, ShapeRenderer,
+    SpriteRenderer, TextRenderer, Tilemap, VisualScript,
 )
 from ..scene import GameObject
 from ..ui import UIButton, UIImage, UIPanel, UIText
@@ -25,6 +26,8 @@ __all__ = ["HierarchyPanel"]
 def object_icon_name(obj: GameObject) -> str:
     if obj.get_component(Camera):
         return "camera"
+    if obj.get_component(MeshRenderer):
+        return "cube"
     if obj.get_component(SpriteRenderer):
         return "sprite"
     if obj.get_component(TextRenderer):
@@ -38,6 +41,37 @@ def object_icon_name(obj: GameObject) -> str:
     if any(obj.get_component(t) for t in (UIPanel, UIImage, UIText, UIButton)):
         return "ui"
     return "scene"
+
+
+# The kind filter above the tree.  Each entry is a label and the key stored on
+# every item, so filtering never has to look the object up again.
+FILTERS = (
+    ("All objects", ""),
+    ("3D meshes", "mesh"),
+    ("Sprites", "sprite"),
+    ("Cameras", "camera"),
+    ("UI", "ui"),
+    ("Particles", "particles"),
+    ("Scripts", "script"),
+)
+
+
+def object_kinds(obj: GameObject) -> str:
+    """The filter keys an object matches, joined with ``|``."""
+    kinds = []
+    if obj.get_component(MeshRenderer):
+        kinds.append("mesh")
+    if obj.get_component(SpriteRenderer):
+        kinds.append("sprite")
+    if obj.get_component(Camera):
+        kinds.append("camera")
+    if any(obj.get_component(t) for t in (UIPanel, UIImage, UIText, UIButton)):
+        kinds.append("ui")
+    if obj.get_component(ParticleEmitter):
+        kinds.append("particles")
+    if obj.get_component(ScriptComponent) or obj.get_component(VisualScript):
+        kinds.append("script")
+    return "|".join(kinds)
 
 
 class HierarchyTree(QTreeWidget):
@@ -117,6 +151,17 @@ class HierarchyPanel(QWidget):
         header_layout.addWidget(self.search, 1)
         layout.addWidget(header)
 
+        filter_row = QWidget()
+        filter_layout = QHBoxLayout(filter_row)
+        filter_layout.setContentsMargins(10, 0, 8, 6)
+        filter_layout.setSpacing(6)
+        self.kind_filter = QComboBox()
+        self.kind_filter.addItems([label for label, _key in FILTERS])
+        self.kind_filter.setToolTip("Show only one kind of object")
+        self.kind_filter.currentIndexChanged.connect(lambda _index: self._apply_filter())
+        filter_layout.addWidget(self.kind_filter, 1)
+        layout.addWidget(filter_row)
+
         self.tree = HierarchyTree()
         self.tree.setIconSize(QSize(18, 18))
         self.tree.itemSelectionChanged.connect(self._on_selection)
@@ -124,6 +169,8 @@ class HierarchyPanel(QWidget):
         self.tree.itemDoubleClicked.connect(self._on_double_click)
         self.tree.reparent_requested.connect(self._on_reparent)
         self.tree.customContextMenuRequested.connect(self._on_context_menu)
+        self.tree.itemExpanded.connect(self._on_expanded)
+        self.tree.itemCollapsed.connect(self._on_collapsed)
         layout.addWidget(self.tree, 1)
 
         document.hierarchy_changed.connect(self.rebuild)
@@ -149,6 +196,7 @@ class HierarchyPanel(QWidget):
         item = QTreeWidgetItem(parent)
         item.setText(0, obj.name)
         item.setData(0, Qt.UserRole, obj.id)
+        item.setData(0, Qt.UserRole + 1, object_kinds(obj))
         item.setFlags(item.flags() | Qt.ItemIsUserCheckable | Qt.ItemIsDragEnabled | Qt.ItemIsDropEnabled)
         item.setCheckState(0, Qt.Checked if obj.active else Qt.Unchecked)
         item.setIcon(0, icon(object_icon_name(obj), COLORS["text_dim"], 48))
@@ -157,8 +205,24 @@ class HierarchyPanel(QWidget):
         self._items[obj.id] = item
         for child in obj.children:
             self._add_object(item, child)
-        item.setExpanded(obj.id in self._expanded or len(self._expanded) == 0)
+        # Only the branches the user opened are expanded, so a big scene opens
+        # as a short list of top-level objects instead of a wall of rows.
+        item.setExpanded(obj.id in self._expanded)
         return item
+
+    def _on_expanded(self, item: QTreeWidgetItem) -> None:
+        if self._updating:
+            return
+        object_id = item.data(0, Qt.UserRole)
+        if object_id:
+            self._expanded.add(object_id)
+
+    def _on_collapsed(self, item: QTreeWidgetItem) -> None:
+        if self._updating:
+            return
+        object_id = item.data(0, Qt.UserRole)
+        if object_id:
+            self._expanded.discard(object_id)
 
     # -- selection ------------------------------------------------------------
     def _sync_selection(self) -> None:
@@ -170,7 +234,14 @@ class HierarchyPanel(QWidget):
             item.setSelected(object_id in selected)
         primary = self.document.primary_object()
         if primary is not None and primary.id in self._items:
-            self.tree.scrollToItem(self._items[primary.id])
+            item = self._items[primary.id]
+            # Open the branches above it, so a selected child is never hidden
+            # inside a collapsed parent.
+            parent = item.parent()
+            while parent is not None:
+                parent.setExpanded(True)
+                parent = parent.parent()
+            self.tree.scrollToItem(item)
         self._updating = False
 
     def _on_selection(self) -> None:
@@ -213,23 +284,32 @@ class HierarchyPanel(QWidget):
         self._apply_filter()
 
     def _apply_filter(self) -> None:
-        if not self._filter:
+        index = self.kind_filter.currentIndex()
+        kind = FILTERS[index][1] if 0 <= index < len(FILTERS) else ""
+        text = self._filter
+        if not text and not kind:
             for item in self._items.values():
                 item.setHidden(False)
             return
 
         def visit(item: QTreeWidgetItem) -> bool:
-            match = self._filter in item.text(0).lower()
+            match = True
+            if text:
+                # The tag counts as a name too, so "coin" finds every pickup.
+                tag = item.toolTip(0)
+                match = text in item.text(0).lower() or (bool(tag) and text in tag.lower())
+            if match and kind:
+                match = kind in str(item.data(0, Qt.UserRole + 1) or "").split("|")
             child_match = False
-            for index in range(item.childCount()):
-                child_match = visit(item.child(index)) or child_match
+            for child_index in range(item.childCount()):
+                child_match = visit(item.child(child_index)) or child_match
             item.setHidden(not (match or child_match))
             if child_match:
                 item.setExpanded(True)
             return match or child_match
 
-        for index in range(self.tree.topLevelItemCount()):
-            visit(self.tree.topLevelItem(index))
+        for root_index in range(self.tree.topLevelItemCount()):
+            visit(self.tree.topLevelItem(root_index))
 
     # -- menus ----------------------------------------------------------------
     def _show_create_menu(self) -> None:

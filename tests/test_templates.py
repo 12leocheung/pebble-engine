@@ -144,7 +144,7 @@ def test_player_moves_jumps_and_lands(platformer_project):
 
 def test_coin_collects_updates_hud_and_scores(platformer_project):
     runtime = _runtime(platformer_project, 30)
-    coins = [obj for obj in runtime.scene.iter_objects() if obj.name == "Coin"]
+    coins = [obj for obj in runtime.scene.iter_objects() if obj.tag == "Coin"]
     assert coins
     player = runtime.scene.find("Player")
     player.transform.world_position = coins[0].transform.world_position.copy()
@@ -163,7 +163,7 @@ def test_coin_collects_updates_hud_and_scores(platformer_project):
 def test_hazard_respawns_player(platformer_project):
     runtime = _runtime(platformer_project, 30)
     player = runtime.scene.find("Player")
-    spikes = [obj for obj in runtime.scene.iter_objects() if obj.name == "Spikes"]
+    spikes = [obj for obj in runtime.scene.iter_objects() if obj.tag == "Hazard"]
     assert spikes
     player.transform.world_position = spikes[0].transform.world_position.copy()
     for _ in range(3):
@@ -386,7 +386,7 @@ def test_the_world_template_needs_you_to_line_up_with_pickups(world_project):
     assert runtime.variables.get("score", 0) == 1
 
     # The same rule applies to spikes: you can walk around them in depth.
-    spikes = next(obj for obj in runtime.scene.iter_objects() if obj.name == "Spikes")
+    spikes = next(obj for obj in runtime.scene.iter_objects() if obj.tag == "Hazard")
     spike_at = spikes.transform.world_position
     player.transform.position = Vec2(spike_at.x, spike_at.y + 0.31)
     player.transform.position_z = 2.5
