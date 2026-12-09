@@ -459,12 +459,22 @@ def icon(name: str, color: str = None, size: int = 64) -> QIcon:
     return result
 
 
-def editor_logo(size: int = 128) -> QPixmap:
-    """The Pebble mark: a stone silhouette with a geometric P cut into it.
+# The mark is designed on a 128-unit grid. These are the only coordinates the
+# three renderers (this painter, web/favicon.svg and tools/make_icon.py) share,
+# so keep them in step.
+_LOGO_STONE = (
+    (32, 39), (47, 28), (79, 26), (98, 36), (102, 58),
+    (95, 79), (73, 96), (42, 94), (26, 75), (26, 51),
+)
+_LOGO_CRACK = ((81, 22), (61, 48), (71, 60), (57, 84), (62, 102))
 
-    Black and white only, and drawn on a 128-unit grid so the Qt, SVG and ICO
-    versions of the mark stay identical. A white body with a black rim reads on
-    both the dark editor chrome and a light browser tab.
+
+def editor_logo(size: int = 128) -> QPixmap:
+    """The Pebble mark: a white stone split by a fracture on a black badge.
+
+    Black and white only. The dark badge keeps the mark readable on a light
+    browser tab, and the white stone keeps it readable on the dark editor
+    chrome.
     """
     result = QPixmap(size, size)
     result.fill(Qt.transparent)
@@ -472,26 +482,26 @@ def editor_logo(size: int = 128) -> QPixmap:
     painter.setRenderHint(QPainter.Antialiasing, True)
     painter.scale(size / 128.0, size / 128.0)
 
-    # Stone body. The pen is centred on the path, so the rect is inset by half
-    # the rim width to keep the whole mark inside the 128 box.
-    pen = QPen(QColor("#000000"), 5)
-    pen.setJoinStyle(Qt.RoundJoin)
-    painter.setPen(pen)
-    painter.setBrush(QColor("#ffffff"))
-    painter.drawRoundedRect(QRectF(14.5, 18.5, 99, 91), 27.5, 27.5)
-
-    # The P: a stem united with a round-cornered bowl, with the counter cut out
-    # so the stone shows through the hole.
-    stem = QPainterPath()
-    stem.addRect(QRectF(36, 30, 15, 68))
-    bowl = QPainterPath()
-    bowl.addRoundedRect(QRectF(36, 30, 56, 48), 17, 17)
-    counter = QPainterPath()
-    counter.addRoundedRect(QRectF(51, 45, 26, 18), 9, 9)
-    letter = stem.united(bowl).subtracted(counter)
-
     painter.setPen(Qt.NoPen)
     painter.setBrush(QColor("#000000"))
-    painter.drawPath(letter)
+    painter.drawRoundedRect(QRectF(6, 6, 116, 116), 30, 30)
+
+    stone = QPainterPath(QPointF(*_LOGO_STONE[0]))
+    for point in _LOGO_STONE[1:]:
+        stone.lineTo(QPointF(*point))
+    stone.closeSubpath()
+    painter.setBrush(QColor("#ffffff"))
+    painter.drawPath(stone)
+
+    # The fracture is painted in the badge colour, so it reads as a split stone.
+    crack = QPainterPath(QPointF(*_LOGO_CRACK[0]))
+    for point in _LOGO_CRACK[1:]:
+        crack.lineTo(QPointF(*point))
+    pen = QPen(QColor("#000000"), 7)
+    pen.setJoinStyle(Qt.MiterJoin)
+    pen.setCapStyle(Qt.FlatCap)
+    painter.setPen(pen)
+    painter.setBrush(Qt.NoBrush)
+    painter.drawPath(crack)
     painter.end()
     return result

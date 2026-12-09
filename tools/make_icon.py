@@ -1,7 +1,7 @@
 """Generate the Pebble application icon (assets/pebble.ico).
 
-The mark matches the editor logo: a white stone with a black rim and a black
-geometric P cut into it. Coordinates use the same 128-unit grid as
+The mark matches the editor logo: a white stone split by a fracture, on a black
+badge. Coordinates use the same 128-unit grid as
 ``pebble.editor.icons.editor_logo`` and ``web/favicon.svg``.
 Run from the project root:  python tools/make_icon.py
 """
@@ -18,35 +18,28 @@ OUT = ROOT / "assets" / "pebble.ico"
 BLACK = (0, 0, 0, 255)
 WHITE = (255, 255, 255, 255)
 
+STONE = (
+    (32, 39), (47, 28), (79, 26), (98, 36), (102, 58),
+    (95, 79), (73, 96), (42, 94), (26, 75), (26, 51),
+)
+CRACK = ((81, 22), (61, 48), (71, 60), (57, 84), (62, 102))
+
 
 def make_image(size: int = 1024) -> Image.Image:
     scale = size / 128
     image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
 
-    def s(value: float) -> int:
-        return int(round(value * scale))
+    def pts(points: tuple[tuple[float, float], ...]) -> list[tuple[int, int]]:
+        return [(int(round(x * scale)), int(round(y * scale))) for x, y in points]
 
-    def box(x1: float, y1: float, x2: float, y2: float) -> tuple[int, int, int, int]:
-        return (s(x1), s(y1), s(x2), s(y2))
-
-    # Stone body: white fill, black rim drawn inside the bounds.
-    rim = s(5)
-    x1, y1, x2, y2 = box(14.5, 18.5, 113.5, 109.5)
-    inset = rim // 2
-    radius = s(27.5)
     draw.rounded_rectangle(
-        (x1 + inset, y1 + inset, x2 - inset, y2 - inset),
-        radius=radius,
-        fill=WHITE,
-        outline=BLACK,
-        width=rim,
+        (int(round(6 * scale)), int(round(6 * scale)), int(round(122 * scale)), int(round(122 * scale))),
+        radius=int(round(30 * scale)),
+        fill=BLACK,
     )
-
-    # The P: stem plus a bowl, with the counter punched back to the stone white.
-    draw.rectangle(box(36, 30, 51, 98), fill=BLACK)
-    draw.rounded_rectangle(box(36, 30, 92, 78), radius=s(17), fill=BLACK)
-    draw.rounded_rectangle(box(51, 45, 77, 63), radius=s(9), fill=WHITE)
+    draw.polygon(pts(STONE), fill=WHITE)
+    draw.line(pts(CRACK), fill=BLACK, width=max(1, int(round(7 * scale))), joint="curve")
     return image
 
 

@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Pebble">
-  <rect x="14.5" y="18.5" width="99" height="91" rx="27.5" fill="#fff" stroke="#000" stroke-width="5"/>
-  <rect x="36" y="30" width="15" height="68" fill="#000"/>
-  <rect x="36" y="30" width="56" height="48" rx="17" fill="#000"/>
-  <rect x="51" y="45" width="26" height="18" rx="9" fill="#fff"/>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="#000"/>
+  <path d="M32 39 L47 28 L79 26 L98 36 L102 58 L95 79 L73 96 L42 94 L26 75 L26 51 Z" fill="#fff"/>
+  <path d="M81 22 L61 48 L71 60 L57 84 L62 102" fill="none" stroke="#000" stroke-width="7" stroke-linejoin="miter"/>
 </svg>
