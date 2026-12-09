@@ -393,6 +393,7 @@ class Player3D(Behaviour):
         if self.model is not None:
             for child in self.model.children:
                 self.parts.append((child, child.transform.position.x,
+                                   child.transform.position_z,
                                    child.get_component(MeshRenderer)))
         self.facing = 90.0          # the model is built facing +X, like yaw 90
         self.start_position = self.position.copy()
@@ -406,9 +407,11 @@ class Player3D(Behaviour):
         turn = math.radians(angle - 90.0)
         cos_turn = math.cos(turn)
         sin_turn = math.sin(turn)
-        for child, rest_x, mesh in self.parts:
-            child.transform.position.x = rest_x * cos_turn
-            child.transform.position_z = -rest_x * sin_turn
+        for child, rest_x, rest_z, mesh in self.parts:
+            # Rotate the part's whole offset around the body and turn the part
+            # itself by the same angle, so the model stays a rigid object.
+            child.transform.position.x = rest_x * cos_turn + rest_z * sin_turn
+            child.transform.position_z = -rest_x * sin_turn + rest_z * cos_turn
             if mesh is not None:
                 mesh.yaw = angle - 90.0
 
@@ -1100,7 +1103,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
 
     def part(parent: GameObject, name: str, position: Vec2, size: Vec2,
              depth: float, color: str, yaw: float = 0.0, pitch: float = 0.0,
-             roll: float = 0.0, shadow: bool = False) -> GameObject:
+             roll: float = 0.0, shadow: bool = False, z: float = 0.0) -> GameObject:
         """A mesh child: the building blocks of the player, spikes and flag.
 
         Parts do not cast their own shadows by default: a dozen overlapping
@@ -1108,6 +1111,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         """
         obj = scene.create_object(name, parent)
         obj.transform.position = position
+        obj.transform.position_z = z
         mesh = obj.add_component(MeshRenderer)
         mesh.size = size
         mesh.depth = depth
@@ -1238,23 +1242,26 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     # collider: a 1.2-unit character reads at third-person distance.
     model.transform.scale = Vec2(1.6, 1.6)
     model.transform.position = Vec2(0.0, -0.19)
-    part(model, "Leg Left", Vec2(-0.09, 0.23), Vec2(0.12, 0.16), 0.16, "#3c7bb0")
-    part(model, "Leg Right", Vec2(0.09, 0.23), Vec2(0.12, 0.16), 0.16, "#3c7bb0")
+    # The robot faces +X.  Legs, shoulders and arms sit either side of it along
+    # Z, so it reads as a body from behind the camera instead of a plank; the
+    # visor and chest plate are thin panels on the +X face.
+    part(model, "Leg Left", Vec2(0.0, 0.23), Vec2(0.12, 0.16), 0.14, "#3c7bb0", z=0.07)
+    part(model, "Leg Right", Vec2(0.0, 0.23), Vec2(0.12, 0.16), 0.14, "#3c7bb0", z=-0.07)
     # The torso is the one part that casts a shadow, so the character reads as
     # a single body on the deck instead of a pile of dark blobs.
-    torso = part(model, "Torso", Vec2(0.0, 0.02), Vec2(0.42, 0.30), 0.30, "#79c9ff",
+    torso = part(model, "Torso", Vec2(0.0, 0.02), Vec2(0.28, 0.30), 0.42, "#79c9ff",
                  shadow=True)
     torso.get_component(MeshRenderer).shadow_strength = 0.3
-    part(model, "Chest Plate", Vec2(0.22, 0.02), Vec2(0.03, 0.18), 0.20, "#5fb0e8")
-    part(model, "Shoulder Left", Vec2(-0.28, 0.06), Vec2(0.16, 0.14), 0.24, "#5fb0e8")
-    part(model, "Shoulder Right", Vec2(0.28, 0.06), Vec2(0.16, 0.14), 0.24, "#5fb0e8")
-    part(model, "Arm Left", Vec2(-0.30, 0.19), Vec2(0.11, 0.22), 0.14, "#4a8cc0")
-    part(model, "Arm Right", Vec2(0.30, 0.19), Vec2(0.11, 0.22), 0.14, "#4a8cc0")
-    part(model, "Head", Vec2(0.0, -0.24), Vec2(0.30, 0.20), 0.26, "#9ad8ff")
-    part(model, "Visor", Vec2(0.16, -0.24), Vec2(0.03, 0.10), 0.20, "#12283a")
+    part(model, "Chest Plate", Vec2(0.155, 0.02), Vec2(0.03, 0.18), 0.20, "#5fb0e8")
+    part(model, "Shoulder Left", Vec2(0.0, 0.06), Vec2(0.16, 0.14), 0.26, "#5fb0e8", z=0.29)
+    part(model, "Shoulder Right", Vec2(0.0, 0.06), Vec2(0.16, 0.14), 0.26, "#5fb0e8", z=-0.29)
+    part(model, "Arm Left", Vec2(0.0, 0.19), Vec2(0.11, 0.22), 0.13, "#4a8cc0", z=0.34)
+    part(model, "Arm Right", Vec2(0.0, 0.19), Vec2(0.11, 0.22), 0.13, "#4a8cc0", z=-0.34)
+    part(model, "Head", Vec2(0.0, -0.24), Vec2(0.26, 0.20), 0.30, "#9ad8ff")
+    part(model, "Visor", Vec2(0.135, -0.24), Vec2(0.03, 0.10), 0.20, "#12283a")
     part(model, "Antenna", Vec2(0.0, -0.40), Vec2(0.04, 0.10), 0.04, "#ffd257")
-    part(model, "Backpack", Vec2(-0.24, 0.02), Vec2(0.10, 0.18), 0.20, "#3f7fb0")
-    part(model, "Back Light", Vec2(-0.30, 0.02), Vec2(0.02, 0.08), 0.10, "#b6e8ff")
+    part(model, "Backpack", Vec2(-0.18, 0.02), Vec2(0.08, 0.18), 0.22, "#3f7fb0")
+    part(model, "Back Light", Vec2(-0.23, 0.02), Vec2(0.02, 0.08), 0.10, "#b6e8ff")
     body_collider = player.add_component(BoxCollider)
     body_collider.size = Vec2(0.52, 0.64)
     # Depth-aware triggers: coins and spikes only fire when you are lined up

@@ -411,21 +411,22 @@ test("3D templates walk relative to the camera and lock the mouse", () => {
   assert.ok(player.transform.position_z > 0.5);
   assert.ok(Math.abs(player.transform.worldPosition.x - before) < 0.2);
 
-  // Walking into the scene turned the body to face +Z.
+  // Walking into the scene turned the body to face +Z: the arms swung round to
+  // sit either side of the new heading.
   const model = player.children.find((child) => child.name === "Model");
   const arm = model.children.find((child) => child.name === "Arm Right");
-  assert.ok(Math.abs(arm.transform.position.x) < 0.05);
-  assert.ok(Math.abs(arm.transform.position_z - 0.3) < 0.05);
+  assert.ok(Math.abs(arm.transform.position.x - 0.34) < 0.05);
+  assert.ok(Math.abs(arm.transform.position_z) < 0.05);
 
   // Orbiting the camera does not turn the character on the spot.
   look.yaw = 270;
   tick(runtime, 6);
-  assert.ok(Math.abs(arm.transform.position.x) < 0.05);
-  assert.ok(Math.abs(arm.transform.position_z - 0.3) < 0.05);
+  assert.ok(Math.abs(arm.transform.position.x - 0.34) < 0.05);
+  assert.ok(Math.abs(arm.transform.position_z) < 0.05);
 
   look.yaw = 90;
   tick(runtime, 6);
-  assert.ok(Math.abs(arm.transform.position_z - 0.3) < 0.05);
+  assert.ok(Math.abs(arm.transform.position.x - 0.34) < 0.05);
   assert.deepEqual(runtime.errors, []);
 });
 

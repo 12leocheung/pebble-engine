@@ -161,6 +161,7 @@ export class Player3D extends Behaviour {
       ? (this.model.children || []).map((child) => ({
           child,
           restX: child.transform.position.x,
+          restZ: child.transform.position_z,
           mesh: child.getComponent("MeshRenderer"),
         }))
       : [];
@@ -177,8 +178,10 @@ export class Player3D extends Behaviour {
     const cosTurn = Math.cos(turn);
     const sinTurn = Math.sin(turn);
     for (const part of this.parts) {
-      part.child.transform.position.x = part.restX * cosTurn;
-      part.child.transform.position_z = -part.restX * sinTurn;
+      // Rotate the part's whole offset around the body and turn the part itself
+      // by the same angle, so the model stays a rigid object.
+      part.child.transform.position.x = part.restX * cosTurn + part.restZ * sinTurn;
+      part.child.transform.position_z = -part.restX * sinTurn + part.restZ * cosTurn;
       if (part.mesh) part.mesh.yaw = angle - 90;
     }
   }
