@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pebble">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7fc6ff"/>
-      <stop offset="1" stop-color="#3f8fd4"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="#0d131c"/>
-  <ellipse cx="32" cy="36" rx="20" ry="15" fill="url(#g)"/>
-  <ellipse cx="25" cy="30" rx="7" ry="4" fill="#eaf6ff" opacity="0.65"/>
+  <ellipse cx="32" cy="52.5" rx="20" ry="5" fill="#000" opacity="0.16"/>
+  <rect x="11" y="9.4" width="42" height="42.1" rx="11.9" fill="#ee8b4a" stroke="#c4602a" stroke-width="0.9"/>
+  <rect x="15.3" y="13.4" width="33.5" height="11.6" rx="7.5" fill="#f8b076"/>
+  <ellipse cx="24.8" cy="29.8" rx="4.1" ry="5.25" fill="#261f23"/>
+  <ellipse cx="39.2" cy="29.8" rx="4.1" ry="5.25" fill="#261f23"/>
+  <ellipse cx="24.2" cy="27.6" rx="1.35" ry="1.5" fill="#fff"/>
+  <ellipse cx="38.7" cy="27.6" rx="1.35" ry="1.5" fill="#fff"/>
+  <path d="M22.8 39.9A9.75 6.6 0 0 0 41.2 39.9" fill="none" stroke="#261f23" stroke-width="2.1" stroke-linecap="round"/>
+  <ellipse cx="19.2" cy="37" rx="2.6" ry="1.95" fill="#e2704a"/>
+  <ellipse cx="44.8" cy="37" rx="2.6" ry="1.95" fill="#e2704a"/>
 </svg>
