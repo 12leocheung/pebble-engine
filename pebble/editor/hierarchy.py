@@ -23,7 +23,15 @@ from .theme import COLORS, editor_font
 __all__ = ["HierarchyPanel"]
 
 
+def is_group(obj: GameObject) -> bool:
+    """True for an object that only holds children: nothing but its Transform."""
+    return bool(obj.children) and all(comp.type_name == "Transform" for comp in obj.components)
+
+
 def object_icon_name(obj: GameObject) -> str:
+    if is_group(obj):
+        # An object that only holds others is a folder, not a scene.
+        return "folder"
     if obj.get_component(Camera):
         return "camera"
     if obj.get_component(MeshRenderer):
@@ -80,7 +88,7 @@ class HierarchyTree(QTreeWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setHeaderHidden(True)
-        self.setIndentation(14)
+        self.setIndentation(16)
         self.setUniformRowHeights(True)
         self.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.setDragDropMode(QAbstractItemView.InternalMove)

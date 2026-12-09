@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
+
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PySide6.QtWidgets import QApplication
 
@@ -262,6 +265,14 @@ QTreeView::item:selected, QListView::item:selected {
 QTreeView::branch {
     background: transparent;
 }
+QTreeView::branch:has-children:!has-siblings:closed,
+QTreeView::branch:closed:has-children:has-siblings {
+    image: url("%(branch_right)s");
+}
+QTreeView::branch:open:has-children:!has-siblings,
+QTreeView::branch:open:has-children:has-siblings {
+    image: url("%(branch_down)s");
+}
 QHeaderView::section {
     background: %(panel_alt)s;
     color: %(text_dim)s;
@@ -420,6 +431,26 @@ QGraphicsView {
 """
 
 
+def _branch_icons() -> dict:
+    """Chevron PNGs for the tree's expand/collapse arrows.
+
+    Qt stops drawing its own branch indicator as soon as ``QTreeView::branch``
+    is styled, so the arrows are painted here and handed to the stylesheet as
+    file paths.  Without them a branch looks like a plain row and nothing in
+    the hierarchy appears foldable.
+    """
+    from .icons import pixmap
+
+    folder = os.path.join(tempfile.gettempdir(), "pebble_editor_branch")
+    os.makedirs(folder, exist_ok=True)
+    paths = {}
+    for name in ("chevron_right", "chevron_down"):
+        path = os.path.join(folder, f"{name}.png")
+        pixmap(name, COLORS["text_dim"], 14).save(path, "PNG")
+        paths["branch_" + name.split("_")[1]] = path.replace("\\", "/")
+    return paths
+
+
 def apply_theme(app: QApplication) -> None:
     ensure_fonts()
     app.setStyle("Fusion")
@@ -438,4 +469,6 @@ def apply_theme(app: QApplication) -> None:
     palette.setColor(QPalette.ToolTipText, QColor(COLORS["text"]))
     palette.setColor(QPalette.PlaceholderText, QColor(COLORS["text_faint"]))
     app.setPalette(palette)
-    app.setStyleSheet(STYLESHEET % COLORS)
+    values = dict(COLORS)
+    values.update(_branch_icons())
+    app.setStyleSheet(STYLESHEET % values)

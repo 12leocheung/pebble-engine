@@ -876,6 +876,11 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
     _make_script(project, "scripts/parallax.py", PARALLAX_SCRIPT)
     _make_script(project, "scripts/depth_camera.py", DEPTH_CAMERA_SCRIPT)
 
+    scenery = scene.create_object("Scenery")
+    level = scene.create_object("Level")
+    pickups = scene.create_object("Pickups")
+    hazards = scene.create_object("Hazards")
+
     # -- depth scenery --------------------------------------------------------
     # A sky group that follows the camera with a little parallax, holding the
     # moon and clouds far behind the level.
@@ -905,7 +910,7 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
         (24.0, 5.8, 7.0, 5.2, "#172940"),
     ]
     for index, (x, z, width, height, shade) in enumerate(blocks):
-        block = scene.create_object(f"Building {index + 1}")
+        block = scene.create_object(f"Building {index + 1}", scenery)
         block.transform.position = Vec2(x, 4.4 - height * 0.5)
         block.transform.position_z = z
         shape = block.add_component(ShapeRenderer)
@@ -920,12 +925,12 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
         ("Island Near", Vec2(-1.6, -2.7), Vec2(500, 125), 3.0),
         ("Island Far", Vec2(7.6, -1.8), Vec2(560, 140), 3.8),
     ):
-        island = _sprite(scene, name, art["platform.png"], position, size, -12)
+        island = _sprite(scene, name, art["platform.png"], position, size, -12, scenery)
         island.transform.position_z = depth
 
     # -- ground plane (Z 0, where the physics lives) -------------------------
     ground = _sprite(scene, "Ground", art["dirt.png"], Vec2(6, 3.6),
-                     Vec2(4400, 160), -5)
+                     Vec2(4400, 160), -5, level)
     ground_renderer = ground.get_component(SpriteRenderer)
     ground_renderer.draw_mode = "tiled"
     ground_collider = ground.add_component(BoxCollider)
@@ -942,7 +947,7 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
         ("Ledge D", Vec2(9.0, 1.5), Vec2(240, 48)),
     ]
     for name, position, size in platform_specs:
-        platform = _sprite(scene, name, art["platform.png"], position, size, -2)
+        platform = _sprite(scene, name, art["platform.png"], position, size, -2, level)
         collider = platform.add_component(BoxCollider)
         collider.size = Vec2(size.x / 100.0, size.y / 100.0)
 
@@ -1012,7 +1017,8 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
     ]
     coin_graph = create_coin_graph(audio["coin.wav"], "Coins: ")
     for index, position in enumerate(coin_positions):
-        coin = _sprite(scene, f"Coin {index + 1}", art["coin.png"], position, Vec2(32, 32), 3)
+        coin = _sprite(scene, f"Coin {index + 1}", art["coin.png"], position, Vec2(32, 32), 3,
+                       pickups)
         coin.tag = "Coin"
         collider = coin.add_component(CircleCollider)
         collider.radius = 0.2
@@ -1026,7 +1032,8 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
 
     hazard_graph = create_hazard_graph(Vec2(-10, 1.4))
     for index, position in enumerate((Vec2(3.4, 2.66), Vec2(-4.2, 2.66))):
-        spike = _sprite(scene, f"Spikes {index + 1}", art["spike.png"], position, Vec2(64, 32), 1)
+        spike = _sprite(scene, f"Spikes {index + 1}", art["spike.png"], position, Vec2(64, 32), 1,
+                        hazards)
         spike.tag = "Hazard"
         collider = spike.add_component(BoxCollider)
         collider.size = Vec2(0.6, 0.26)
@@ -1121,8 +1128,9 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
 
     def block(name: str, position: Vec2, size: Vec2, depth: float,
               color: str, layer: int = 0, solid: bool = False,
-              yaw: float = 0.0, pitch: float = 0.0) -> GameObject:
-        obj = scene.create_object(name)
+              yaw: float = 0.0, pitch: float = 0.0,
+              parent: GameObject = None) -> GameObject:
+        obj = scene.create_object(name, parent)
         obj.transform.position = position
         mesh = obj.add_component(MeshRenderer)
         mesh.size = size
@@ -1157,10 +1165,22 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         mesh.shadow = shadow
         return obj
 
+    def group(name: str) -> GameObject:
+        """An empty folder object: no components, just a branch in the tree."""
+        return scene.create_object(name)
+
+    environment = group("Environment")
+    route = group("Route")
+    scenery = group("Scenery")
+    props = group("Props")
+    pickups = group("Pickups")
+    hazards = group("Hazards")
+
     # -- the plaza -----------------------------------------------------------
     # The top of the ground sits exactly on Y 0, so the world grid is the floor.
     # It is deliberately huge: a 3D level should not end at a visible cliff.
-    ground = block("Ground", Vec2(0, 0.8), Vec2(56, 1.6), 56, "#3f5b75", -6, solid=True)
+    ground = block("Ground", Vec2(0, 0.8), Vec2(56, 1.6), 56, "#3f5b75", -6, solid=True,
+                  parent=environment)
     ground.get_component(BoxCollider).depth = 56.0   # it really is 56 units deep
     ground.get_component(MeshRenderer).shadow = False
 
@@ -1170,16 +1190,19 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         ("Plaza Patch West", -17.0, -9.0, 10.0, 8.0, "#466279"),
         ("Plaza Patch East", 15.0, 10.0, 9.0, 7.0, "#466279"),
     ):
-        plate = block(name, Vec2(x, -0.03), Vec2(width, 0.06), depth, shade, -5)
+        plate = block(name, Vec2(x, -0.03), Vec2(width, 0.06), depth, shade, -5,
+                      parent=environment)
         plate.transform.position_z = z
         plate.get_component(MeshRenderer).mesh = "floor"
 
     # A low parapet closes the route and gives the eye a horizon, and two side
     # rails frame the walkable width so the plaza reads as a room, not a plane.
     # The parapet closes the far end of the route in X, not the middle of it.
-    block("Back Wall", Vec2(28.0, -0.6), Vec2(1.0, 1.2), 56.0, "#24384c", -8)
+    block("Back Wall", Vec2(28.0, -0.6), Vec2(1.0, 1.2), 56.0, "#24384c", -8,
+          parent=environment)
     for name, z in (        ("North Rail", 9.5), ("South Rail", -9.5)):
-        rail = block(name, Vec2(0, -0.35), Vec2(40, 0.7), 0.7, "#33506e", -3)
+        rail = block(name, Vec2(0, -0.35), Vec2(40, 0.7), 0.7, "#33506e", -3,
+                     parent=environment)
         rail.transform.position_z = z
 
     # -- the route -----------------------------------------------------------
@@ -1197,11 +1220,11 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         # Each deck is a solid terrace from the ground up to its own top, so the
         # staircase has real walls instead of slabs floating in mid-air.
         deck = block(name, Vec2(x, top * 0.5), Vec2(width, -top), 9.0, shade, -2,
-                     solid=True)
+                     solid=True, parent=route)
         deck.get_component(BoxCollider).depth = 9.0
         # A lighter inset top breaks each slab into a readable surface.
         inlay = block(f"{name} Surface", Vec2(x, top - 0.02), Vec2(width - 0.6, 0.04),
-                      8.2, "#86a7c6", -1)
+                      8.2, "#86a7c6", -1, parent=route)
         inlay.get_component(MeshRenderer).mesh = "floor"
 
     # -- scenery behind the route -------------------------------------------
@@ -1214,7 +1237,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     )
     for index, (x, height, width, z, shade) in enumerate(pillars):
         pillar = block(f"Pillar {index + 1}", Vec2(x, -height * 0.5),
-                       Vec2(width, height), 1.6, shade, -4)
+                       Vec2(width, height), 1.6, shade, -4, parent=scenery)
         pillar.transform.position_z = z
         mesh = pillar.get_component(MeshRenderer)
         mesh.mesh = "cylinder"
@@ -1233,7 +1256,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     )
     for index, (x, width, height, z, shade) in enumerate(skyline):
         tower = block(f"Skyline {index + 1}", Vec2(x, -height * 0.5),
-                      Vec2(width, height), 1.5, shade, -24)
+                      Vec2(width, height), 1.5, shade, -24, parent=scenery)
         tower.transform.position_z = z
         tower.get_component(MeshRenderer).shadow = False
 
@@ -1243,26 +1266,29 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
         ("Crate B", -2.1, 7.6, "#9a6a34", -16.0),
         ("Crate C", 12.6, -6.8, "#a8743d", 12.0),
     ):
-        crate = block(name, Vec2(x, -0.6), Vec2(1.2, 1.2), 1.2, shade, -3, yaw=yaw)
+        crate = block(name, Vec2(x, -0.6), Vec2(1.2, 1.2), 1.2, shade, -3, yaw=yaw,
+                      parent=props)
         crate.transform.position_z = z
 
     for name, x, z, shade in (
         ("Barrel A", 4.9, -7.6, "#8a7550"),
         ("Barrel B", 6.1, -8.2, "#776343"),
     ):
-        barrel = block(name, Vec2(x, -0.5), Vec2(0.9, 1.0), 0.9, shade, -3)
+        barrel = block(name, Vec2(x, -0.5), Vec2(0.9, 1.0), 0.9, shade, -3,
+                       parent=props)
         barrel.transform.position_z = z
         mesh = barrel.get_component(MeshRenderer)
         mesh.mesh = "cylinder"
         mesh.segments = 14
 
-    ramp = block("Ramp", Vec2(-16.4, -0.55), Vec2(2.4, 1.1), 1.8, "#5d7d9b", -3)
+    ramp = block("Ramp", Vec2(-16.4, -0.55), Vec2(2.4, 1.1), 1.8, "#5d7d9b", -3,
+                 parent=props)
     ramp.transform.position_z = -6.0
     ramp.get_component(MeshRenderer).mesh = "wedge"
 
     # One crate is turned on two axes, so the editor shows real 3D rotation.
     tilted = block("Tilted Block", Vec2(16.0, -0.9), Vec2(1.8, 1.8), 1.8,
-                   "#5b7fa3", -3, yaw=32.0, pitch=14.0)
+                   "#5b7fa3", -3, yaw=32.0, pitch=14.0, parent=props)
     tilted.transform.position_z = 8.0
 
     # -- player --------------------------------------------------------------
@@ -1365,7 +1391,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     coin_index = 0
     for _name, x, width, top, _shade in decks:
         for offset, z in ((-width * 0.24, -1.8), (width * 0.24, 1.8)):
-            coin = scene.create_object(f"Coin {coin_index + 1}")
+            coin = scene.create_object(f"Coin {coin_index + 1}", pickups)
             coin.transform.position = Vec2(x + offset, top - 0.34)
             coin.transform.position_z = z
             coin.tag = "Coin"
@@ -1391,7 +1417,7 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
 
     hazard_graph = create_hazard_graph(Vec2(-12.5, -0.72))
     for index, (x, top) in enumerate(((-3.5, -1.6), (6.0, -2.8))):
-        spike = scene.create_object(f"Spikes {index + 1}")
+        spike = scene.create_object(f"Spikes {index + 1}", hazards)
         spike.transform.position = Vec2(x, top - 0.31)
         spike.tag = "Hazard"
         # Three pyramids in a row: triangular spikes with real volume.

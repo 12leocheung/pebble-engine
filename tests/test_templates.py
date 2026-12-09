@@ -485,6 +485,20 @@ def test_3d_templates_have_no_stray_particle_cloud(world_project, world_fps_proj
                     assert not comp.emitting
 
 
+def test_3d_scenes_are_folded_into_collapsible_groups(qapp, tmp_path):
+    """A demo opens as a few short branches in the hierarchy, not forty rows."""
+    for template in ("world3d", "depth3d"):
+        project = Project.create(str(tmp_path / template), template, template)
+        scene = project.default_scene()
+        groups = {obj.name: obj for obj in scene.objects
+                  if obj.children and [c.type_name for c in obj.components] == ["Transform"]}
+        assert {"Scenery", "Pickups", "Hazards"} <= set(groups)
+        # The level itself lives inside those groups, not loose at the top.
+        assert scene.find("Ground").parent in groups.values()
+        coin = next(obj for obj in scene.iter_objects() if obj.tag == "Coin")
+        assert coin.parent is groups["Pickups"]
+
+
 def test_first_person_movement_follows_the_mouse(world_fps_project):
     from pebble.components import Camera, ScriptComponent
 
