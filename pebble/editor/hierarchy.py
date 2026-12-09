@@ -5,7 +5,8 @@ from __future__ import annotations
 import os
 from typing import Dict, Optional
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QPointF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
     QMenu, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -87,6 +88,7 @@ class HierarchyTree(QTreeWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.setObjectName("HierarchyTree")
         self.setHeaderHidden(True)
         self.setIndentation(16)
         self.setUniformRowHeights(True)
@@ -97,6 +99,89 @@ class HierarchyTree(QTreeWidget):
         self.setDropIndicatorShown(True)
         self.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.setContextMenuPolicy(Qt.CustomContextMenu)
+
+    # -- tree drawing ---------------------------------------------------------
+    @staticmethod
+    def _depth(index) -> int:
+        depth = 0
+        parent = index.parent()
+        while parent.isValid():
+            depth += 1
+            parent = parent.parent()
+        return depth
+
+    def _has_sibling(self, index) -> bool:
+        return index.row() < index.model().rowCount(index.parent()) - 1
+
+    def _ancestor_has_sibling(self, index, level: int) -> bool:
+        node = index
+        for _ in range(self._depth(index) - level):
+            node = node.parent()
+        return self._has_sibling(node)
+
+    def drawBranches(self, painter, rect, index) -> None:
+        """Guide lines and disclosure arrows, drawn by hand.
+
+        The default branch is a bare triangle with nothing joining it to its
+        parent.  Here every child is tied to its parent's column with an elbow
+        and a short guide, and anything that can be folded gets a triangle, so
+        the shape of the scene is visible at a glance.
+        """
+        painter.save()
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        indent = self.indentation()
+        depth = self._depth(index)
+        middle = rect.top() + rect.height() // 2
+        has_children = index.model().rowCount(index) > 0
+        has_sibling = self._has_sibling(index)
+
+        painter.setPen(QPen(QColor(COLORS["text_faint"]), 1))
+        # Guides for the ancestors that still have rows below them.
+        for level in range(max(0, depth - 1)):
+            if self._ancestor_has_sibling(index, level):
+                x = level * indent + indent // 2
+                painter.drawLine(x, rect.top(), x, rect.bottom())
+
+        if depth > 0:
+            x_parent = (depth - 1) * indent + indent // 2
+            bottom = rect.bottom() if has_sibling else middle
+            painter.drawLine(x_parent, rect.top(), x_parent, bottom)
+            painter.drawLine(x_parent, middle, rect.right(), middle)
+
+        if has_children:
+            x = depth * indent + indent // 2
+            painter.drawLine(x, middle, x, rect.bottom())
+            self._draw_arrow(painter, x, middle, self.isExpanded(index))
+        painter.restore()
+
+    @staticmethod
+    def _draw_arrow(painter, x: int, y: int, expanded: bool) -> None:
+        painter.save()
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor(COLORS["text"]))
+        path = QPainterPath(QPointF(x - 4.5, y - 5.5))
+        if expanded:
+            path.lineTo(QPointF(x + 4.5, y - 5.5))
+            path.lineTo(QPointF(x, y + 3.5))
+        else:
+            path.lineTo(QPointF(x + 3.5, y))
+            path.lineTo(QPointF(x - 4.5, y + 5.5))
+        path.closeSubpath()
+        painter.drawPath(path)
+        painter.restore()
+
+    def mousePressEvent(self, event) -> None:
+        """Clicking the disclosure arrow folds the branch."""
+        if event.button() == Qt.LeftButton:
+            point = event.position().toPoint()
+            index = self.indexAt(QPoint(self.viewport().width() - 4, point.y()))
+            if index.isValid() and self.model().rowCount(index) > 0:
+                arrow_x = self._depth(index) * self.indentation() + self.indentation() // 2
+                if abs(point.x() - arrow_x) <= 8:
+                    self.setExpanded(index, not self.isExpanded(index))
+                    event.accept()
+                    return
+        super().mousePressEvent(event)
 
     def dropEvent(self, event) -> None:
         target = self.itemAt(event.position().toPoint())

@@ -273,6 +273,29 @@ QTreeView::branch:open:has-children:!has-siblings,
 QTreeView::branch:open:has-children:has-siblings {
     image: url("%(branch_down)s");
 }
+/* The hierarchy draws its own guides and arrows, so it only needs the box. */
+QTreeView#HierarchyTree {
+    background: %(panel)s;
+    border: none;
+    outline: none;
+    show-decoration-selected: 1;
+}
+QTreeView#HierarchyTree::item {
+    background: %(panel_alt)s;
+    border: 1px solid %(border_light)s;
+    border-radius: 5px;
+    margin: 2px 3px 2px 0;
+    padding: 3px 4px;
+}
+QTreeView#HierarchyTree::item:hover {
+    background: %(panel_light)s;
+    border-color: %(border_light)s;
+}
+QTreeView#HierarchyTree::item:selected {
+    background: #2b3a4f;
+    border-color: %(accent)s;
+    color: #ffffff;
+}
 QHeaderView::section {
     background: %(panel_alt)s;
     color: %(text_dim)s;

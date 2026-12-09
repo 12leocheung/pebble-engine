@@ -80,6 +80,30 @@ def test_hierarchy_keeps_open_branches_open(window, qapp):
     assert panel._items[parent.id].isExpanded()
 
 
+def test_clicking_the_arrow_folds_a_branch(window, qapp):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+
+    panel = window.hierarchy
+    document = window.document
+    parent = document.create_object("Group")
+    child = document.create_object("Child")
+    document.set_parent(child, parent)
+    qapp.processEvents()
+
+    item = panel._items[parent.id]
+    item.setExpanded(True)
+    qapp.processEvents()
+    tree = panel.tree
+    tree.scrollToItem(item)
+    qapp.processEvents()
+    rect = tree.visualItemRect(item)
+    QTest.mouseClick(tree.viewport(), Qt.LeftButton, Qt.NoModifier,
+                     QPoint(tree.indentation() // 2, rect.center().y()))
+    qapp.processEvents()
+    assert not item.isExpanded()
+
+
 def test_selection_inspector_and_property_edit(window, qapp):
     document = window.document
     player = document.scene.find("Player")
