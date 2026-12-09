@@ -426,6 +426,17 @@ test("3D templates walk relative to the camera and lock the mouse", () => {
   look.yaw = 90;
   tick(runtime, 6);
   assert.ok(arm.transform.position.x > 0.25);
+
+  // Walking swings the arms, and opposite arms swing opposite ways.
+  const leftArm = model.children.find((child) => child.name === "Arm Left").getComponent("MeshRenderer");
+  const rightArm = arm.getComponent("MeshRenderer");
+  runtime.input.feedKeyDown("w");
+  tick(runtime, 20);
+  runtime.input.feedKeyUp("w");
+  assert.ok(Math.abs(rightArm.roll) > 3);
+  assert.ok(Math.abs(rightArm.roll + leftArm.roll) < 1);
+  tick(runtime, 40);
+  assert.ok(Math.abs(rightArm.roll) < 0.6);        // back to standing
   assert.deepEqual(runtime.errors, []);
 });
 

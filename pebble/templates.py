@@ -390,12 +390,20 @@ class Player3D(Behaviour):
         # Remember where each part sits, so the whole body can be spun around
         # the vertical axis to any angle instead of only flipped left or right.
         self.parts = []
+        self.limbs = {}
         if self.model is not None:
             for child in self.model.children:
+                mesh = child.get_component(MeshRenderer)
                 self.parts.append((child, child.transform.position.x,
-                                   child.transform.position_z,
-                                   child.get_component(MeshRenderer)))
+                                   child.transform.position_z, mesh))
+                if mesh is not None:
+                    self.limbs[child.name] = (child, mesh, float(mesh.roll),
+                                              float(mesh.pitch),
+                                              child.transform.position.y)
         self.facing = 90.0          # the model is built facing +X, like yaw 90
+        self.model_height = self.model.transform.position.y if self.model is not None else 0.0
+        self.stride = 0.0           # walk-cycle phase, in radians
+        self.swing = 0.0            # how much of the walk pose is showing, 0..1
         self.start_position = self.position.copy()
         self.coyote = 0.0
 
@@ -414,6 +422,35 @@ class Player3D(Behaviour):
             child.transform.position_z = -rest_x * sin_turn + rest_z * cos_turn
             if mesh is not None:
                 mesh.yaw = angle - 90.0
+
+    def animate(self, dt, walking):
+        """Swing the arms and legs so walking reads as walking, not sliding.
+
+        Limbs roll about their own forward axis, which swings them front to
+        back in the plane the body walks in; opposite limbs get opposite
+        phases.  Standing still eases the pose back to the rest stance.
+        """
+        if not self.limbs:
+            return
+        target = 1.0 if walking else 0.0
+        self.swing += (target - self.swing) * min(1.0, dt * 12.0)
+        if walking:
+            self.stride += dt * 13.0
+        phase = math.sin(self.stride) * self.swing
+        swing = {"Arm Left": -28.0, "Arm Right": 28.0,
+                 "Leg Left": 22.0, "Leg Right": -22.0}
+        for name, (child, mesh, rest_roll, rest_pitch, rest_y) in self.limbs.items():
+            amount = swing.get(name)
+            if amount is None:
+                continue
+            mesh.roll = rest_roll + amount * phase
+            # A little sway out to the side and a lift on each swing, so the
+            # walk reads from behind the character as well as from the side.
+            mesh.pitch = rest_pitch + amount * 0.4 * phase
+            child.transform.position.y = rest_y + amount * 0.0012 * phase
+        if self.model is not None:
+            # A shallow bob on every step, so the body has weight.
+            self.model.transform.position.y = self.model_height - abs(phase) * 0.03
 
     def update(self, dt):
         if self.body is None:
@@ -443,6 +480,7 @@ class Player3D(Behaviour):
         # walking turns it to the direction it actually moves in.
         if length > 0.001:
             self.face(math.degrees(math.atan2(-wish_z, wish_x)) + 90.0)
+        self.animate(dt, length > 0.001 and self.body.grounded)
 
         if wish_z:
             limit = max(0.0, self.values["walk_half_depth"])
@@ -985,28 +1023,6 @@ def _build_depth3d(project, art: Dict[str, str], audio: Dict[str, str]) -> None:
     goal_script = goal.add_component(VisualScript)
     goal_script.graph = create_goal_graph(audio["win.wav"])
 
-    # Foreground fireflies sit in front of the play plane, so they read as
-    # depth rather than as part of the level.
-    ambient = scene.create_object("Fireflies")
-    ambient.transform.position = Vec2(2.5, 1.0)
-    ambient.transform.position_z = -2.5
-    ambient_emitter = ambient.add_component(ParticleEmitter)
-    ambient_emitter.texture = art["particle.png"]
-    ambient_emitter.rate = 10
-    ambient_emitter.lifetime = 4.0
-    ambient_emitter.lifetime_variance = 0.4
-    ambient_emitter.speed = 0.35
-    ambient_emitter.speed_variance = 0.3
-    ambient_emitter.angle = -90
-    ambient_emitter.spread = 360
-    ambient_emitter.gravity = Vec2(0, -0.2)
-    ambient_emitter.start_size = 7
-    ambient_emitter.end_size = 2
-    ambient_emitter.start_color = Color.from_hex("#ffe9a8")
-    ambient_emitter.end_color = Color(1.0, 0.9, 0.6, 0.0)
-    ambient_emitter.max_particles = 90
-    ambient_emitter.sorting_layer = 6
-
     _add_depth_hud(scene)
 
     project.save_scene(scene, "scenes/Main.pebblescene")
@@ -1387,26 +1403,6 @@ def _build_world3d(project, art: Dict[str, str], audio: Dict[str, str],
     goal_collider.is_trigger = True
     goal_script = goal.add_component(VisualScript)
     goal_script.graph = create_goal_graph(audio["win.wav"])
-
-    ambient = scene.create_object("Fireflies")
-    ambient.transform.position = Vec2(0.0, -2.2)
-    ambient.transform.position_z = -3.0
-    ambient_emitter = ambient.add_component(ParticleEmitter)
-    ambient_emitter.texture = art["particle.png"]
-    ambient_emitter.rate = 9
-    ambient_emitter.lifetime = 4.0
-    ambient_emitter.lifetime_variance = 0.4
-    ambient_emitter.speed = 0.35
-    ambient_emitter.speed_variance = 0.3
-    ambient_emitter.angle = -90
-    ambient_emitter.spread = 360
-    ambient_emitter.gravity = Vec2(0, -0.2)
-    ambient_emitter.start_size = 6
-    ambient_emitter.end_size = 2
-    ambient_emitter.start_color = Color.from_hex("#ffe9a8")
-    ambient_emitter.end_color = Color(1.0, 0.9, 0.6, 0.0)
-    ambient_emitter.max_particles = 70
-    ambient_emitter.sorting_layer = 6
 
     _add_world3d_hud(scene, first_person)
 

@@ -165,9 +165,45 @@ export class Player3D extends Behaviour {
           mesh: child.getComponent("MeshRenderer"),
         }))
       : [];
+    this.limbs = new Map();
+    for (const part of this.parts) {
+      if (!part.mesh) continue;
+      this.limbs.set(part.child.name, {
+        child: part.child,
+        mesh: part.mesh,
+        restRoll: Number(part.mesh.roll) || 0,
+        restPitch: Number(part.mesh.pitch) || 0,
+        restY: part.child.transform.position.y,
+      });
+    }
+    this.modelHeight = this.model ? this.model.transform.position.y : 0;
+    this.stride = 0;
+    this.swing = 0;
     this.facing = 90;
     this.startPosition = this.position.copy();
     this.coyote = 0;
+  }
+
+  // Swing the arms and legs so walking reads as walking, not sliding. Limbs
+  // roll about their own forward axis, which swings them front to back in the
+  // plane the body walks in; opposite limbs get opposite phases.
+  animate(dt, walking) {
+    if (!this.limbs.size) return;
+    this.swing += ((walking ? 1 : 0) - this.swing) * Math.min(1, dt * 12);
+    if (walking) this.stride += dt * 13;
+    const phase = Math.sin(this.stride) * this.swing;
+    const swing = { "Arm Left": -28, "Arm Right": 28, "Leg Left": 22, "Leg Right": -22 };
+    for (const [name, limb] of this.limbs) {
+      const amount = swing[name];
+      if (amount === undefined) continue;
+      limb.mesh.roll = limb.restRoll + amount * phase;
+      // A little sway out to the side and a lift on each swing, so the walk
+      // reads from behind the character as well as from the side.
+      limb.mesh.pitch = limb.restPitch + amount * 0.4 * phase;
+      limb.child.transform.position.y = limb.restY + amount * 0.0012 * phase;
+    }
+    // A shallow bob on every step, so the body has weight.
+    if (this.model) this.model.transform.position.y = this.modelHeight - Math.abs(phase) * 0.03;
   }
 
   // Turn the modelled body to face `angle` (camera yaw degrees).
@@ -210,6 +246,7 @@ export class Player3D extends Behaviour {
     // orbiting the view leaves the character standing as it was, and walking
     // turns it to the direction it actually moves in.
     if (length > 0.001) this.face((Math.atan2(-wishZ, wishX) * 180) / Math.PI + 90);
+    this.animate(dt, length > 0.001 && this.body.grounded);
 
     if (wishZ) {
       const limit = Math.max(0, values.walk_half_depth);

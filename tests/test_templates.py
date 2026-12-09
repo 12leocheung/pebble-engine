@@ -402,6 +402,29 @@ def test_the_world_template_needs_you_to_line_up_with_pickups(world_project):
     assert player.transform.world_position.x < -10.0      # sent back to the start
 
 
+def test_walking_swings_the_arms_and_legs(world_project):
+    from pebble.components import MeshRenderer
+
+    runtime = _runtime(world_project, 10)
+    player = runtime.scene.find("Player")
+    model = next(child for child in player.children if child.name == "Model")
+    left = next(child for child in model.children if child.name == "Arm Left").get_component(MeshRenderer)
+    right = next(child for child in model.children if child.name == "Arm Right").get_component(MeshRenderer)
+    assert left.roll == pytest.approx(0.0, abs=1e-6)
+
+    runtime.input.feed_key_down("w")
+    for _ in range(20):
+        runtime.tick(1 / 60)
+    # The arms swing out of the rest pose, and opposite arms swing opposite ways.
+    assert abs(right.roll) > 3.0
+    assert right.roll == pytest.approx(-left.roll, abs=0.5)
+
+    runtime.input.feed_key_up("w")
+    for _ in range(40):
+        runtime.tick(1 / 60)
+    assert right.roll == pytest.approx(0.0, abs=0.6)      # standing again
+
+
 def test_the_modelled_player_keeps_its_shape_whichever_way_it_faces(world_project):
     """Turning the body must rotate it, never squash it sideways."""
     from pebble.components import MeshRenderer, ScriptComponent
@@ -434,6 +457,17 @@ def test_the_modelled_player_keeps_its_shape_whichever_way_it_faces(world_projec
     assert turned_tall == pytest.approx(tall, abs=1e-6)    # no vertical squash
     assert along > across                                  # arms sit out to the sides
     assert turned_across > across * 1.5                    # the long axis turns into X
+
+
+def test_3d_templates_have_no_stray_particle_cloud(world_project, world_fps_project):
+    """A single emitter in the middle of the plaza reads as floating specks."""
+    for project in (world_project, world_fps_project):
+        runtime = _runtime(project, 2)
+        assert runtime.scene.find("Fireflies") is None
+        for obj in runtime.scene.iter_objects():
+            for comp in obj.components:
+                if comp.type_name == "ParticleEmitter":
+                    assert not comp.emitting
 
 
 def test_first_person_movement_follows_the_mouse(world_fps_project):
