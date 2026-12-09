@@ -460,45 +460,38 @@ def icon(name: str, color: str = None, size: int = 64) -> QIcon:
 
 
 def editor_logo(size: int = 128) -> QPixmap:
-    """The Pebble mascot/logo, painted procedurally."""
+    """The Pebble mark: a stone silhouette with a geometric P cut into it.
+
+    Black and white only, and drawn on a 128-unit grid so the Qt, SVG and ICO
+    versions of the mark stay identical. A white body with a black rim reads on
+    both the dark editor chrome and a light browser tab.
+    """
     result = QPixmap(size, size)
     result.fill(Qt.transparent)
     painter = QPainter(result)
     painter.setRenderHint(QPainter.Antialiasing, True)
     painter.scale(size / 128.0, size / 128.0)
 
-    # Soft shadow under the stone.
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(QColor(0, 0, 0, 40))
-    painter.drawEllipse(QRectF(24.5, 95, 79, 20))
-
-    # Warm stone body with an outline and a soft top highlight.
-    painter.setPen(QPen(QColor("#c4602a"), 1.8))
-    painter.setBrush(QColor("#ee8b4a"))
-    painter.drawRoundedRect(QRectF(22, 19, 84, 84), 24, 24)
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(QColor("#f8b076"))
-    painter.drawRoundedRect(QRectF(30.5, 27, 67, 23), 15, 15)
-
-    # Eyes with highlights.
-    painter.setBrush(QColor("#261f23"))
-    painter.drawEllipse(QRectF(41.25, 49, 16.5, 21))
-    painter.drawEllipse(QRectF(70.25, 49, 16.5, 21))
-    painter.setBrush(QColor("#ffffff"))
-    painter.drawEllipse(QRectF(45.75, 52.25, 5.5, 6))
-    painter.drawEllipse(QRectF(74.75, 52.25, 5.5, 6))
-
-    # Smile.
-    pen = QPen(QColor("#261f23"), 4.25)
-    pen.setCapStyle(Qt.RoundCap)
+    # Stone body. The pen is centred on the path, so the rect is inset by half
+    # the rim width to keep the whole mark inside the 128 box.
+    pen = QPen(QColor("#000000"), 5)
+    pen.setJoinStyle(Qt.RoundJoin)
     painter.setPen(pen)
-    painter.setBrush(Qt.NoBrush)
-    painter.drawArc(QRectF(44.5, 62, 39, 26.5), 200 * 16, 140 * 16)
+    painter.setBrush(QColor("#ffffff"))
+    painter.drawRoundedRect(QRectF(14.5, 18.5, 99, 91), 27.5, 27.5)
 
-    # Cheeks.
+    # The P: a stem united with a round-cornered bowl, with the counter cut out
+    # so the stone shows through the hole.
+    stem = QPainterPath()
+    stem.addRect(QRectF(36, 30, 15, 68))
+    bowl = QPainterPath()
+    bowl.addRoundedRect(QRectF(36, 30, 56, 48), 17, 17)
+    counter = QPainterPath()
+    counter.addRoundedRect(QRectF(51, 45, 26, 18), 9, 9)
+    letter = stem.united(bowl).subtracted(counter)
+
     painter.setPen(Qt.NoPen)
-    painter.setBrush(QColor("#e2704a"))
-    painter.drawEllipse(QRectF(33.25, 70, 10.25, 7.75))
-    painter.drawEllipse(QRectF(84.5, 70, 10.25, 7.75))
+    painter.setBrush(QColor("#000000"))
+    painter.drawPath(letter)
     painter.end()
     return result
