@@ -18,7 +18,7 @@
   "render_mode": "2d",
   "objects": [
     {
-      "id": "5f3143fc044e",
+      "id": "bb862c52e40e",
       "name": "Background",
       "active": true,
       "tag": "Untagged",
@@ -26,7 +26,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "b59061c6aed5",
+          "id": "f0b8e7b6f5a3",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -45,7 +45,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "6d50dfe2605a",
+          "id": "39802470d8ee",
           "enabled": true,
           "sprite": "assets/background.png",
           "color": {
@@ -81,7 +81,7 @@
       "children": []
     },
     {
-      "id": "0ee3de5960f6",
+      "id": "4c553e58db5a",
       "name": "Main Camera",
       "active": true,
       "tag": "Untagged",
@@ -89,7 +89,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "c2228926b14a",
+          "id": "07ec35b916f4",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -108,7 +108,7 @@
         },
         {
           "type": "Camera",
-          "id": "3dd51eaef469",
+          "id": "af1f29d9865c",
           "enabled": true,
           "primary": true,
           "background": {
@@ -145,7 +145,7 @@
       "children": []
     },
     {
-      "id": "f8af479a54b5",
+      "id": "8ac38f72904a",
       "name": "Title",
       "active": true,
       "tag": "Untagged",
@@ -153,7 +153,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "0406c32d0288",
+          "id": "e37c7e5c8b29",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -172,7 +172,7 @@
         },
         {
           "type": "TextRenderer",
-          "id": "a0dfe5216e9a",
+          "id": "bd0e290dbbc6",
           "enabled": true,
           "text": "Hello, Pebble!",
           "font": "",
@@ -198,7 +198,7 @@
       "children": []
     },
     {
-      "id": "e1b387d132a5",
+      "id": "e1c9bd4fc065",
       "name": "Subtitle",
       "active": true,
       "tag": "Untagged",
@@ -206,7 +206,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "64a9112ed2ba",
+          "id": "41bf0ac35b39",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -225,7 +225,7 @@
         },
         {
           "type": "TextRenderer",
-          "id": "83b750da795e",
+          "id": "7e4ab565f74b",
           "enabled": true,
           "text": "Add objects with the toolbar, or drag art from the Assets panel.",
           "font": "",
@@ -251,7 +251,7 @@
       "children": []
     },
     {
-      "id": "8b9cc14bd718",
+      "id": "699c0af8aeea",
       "name": "Mascot",
       "active": true,
       "tag": "Untagged",
@@ -259,7 +259,7 @@
       "components": [
         {
           "type": "Transform",
-          "id": "34b8539671ca",
+          "id": "263c84fa3580",
           "enabled": true,
           "position": {
             "$vec2": [
@@ -278,7 +278,7 @@
         },
         {
           "type": "SpriteRenderer",
-          "id": "6aca03245337",
+          "id": "59c601724fc5",
           "enabled": true,
           "sprite": "assets/player.png",
           "color": {
@@ -312,7 +312,7 @@
         },
         {
           "type": "SpriteAnimator",
-          "id": "725abb19bf2a",
+          "id": "b18e13e347e1",
           "enabled": true,
           "autoplay": true,
           "clip": "Idle",

@@ -365,10 +365,20 @@ async function runSelftest() {
       }
       if (player && entry.slug.startsWith("world3d")) {
         const start = player.transform.worldPosition.x;
+        const model = player.children.find((child) => child.name === "Model");
+        const arm = model && model.children.find((child) => child.name === "Arm Right");
+        const armMesh = arm ? arm.getComponent("MeshRenderer") : null;
+        let swing = 0;
         runtime.input.feedKeyDown("w");
-        for (let frame = 0; frame < 24; frame += 1) runtime.tick(1 / 60);
+        for (let frame = 0; frame < 24; frame += 1) {
+          runtime.tick(1 / 60);
+          if (armMesh) swing = Math.max(swing, Math.abs(armMesh.roll));
+        }
         runtime.input.feedKeyUp("w");
         record.checks.walked = player.transform.worldPosition.x > start + 0.4;
+        // The arms must leave their rest pose while walking.
+        record.checks.swings = swing > 3;
+        record.swing = Math.round(swing * 10) / 10;
       }
       record.ok = record.errors.length === 0 && stats.colors > 2 && stats.filled > 20
         && Object.values(record.checks).every(Boolean);

@@ -192,18 +192,18 @@ export class Player3D extends Behaviour {
     this.swing += ((walking ? 1 : 0) - this.swing) * Math.min(1, dt * 12);
     if (walking) this.stride += dt * 13;
     const phase = Math.sin(this.stride) * this.swing;
-    const swing = { "Arm Left": -28, "Arm Right": 28, "Leg Left": 22, "Leg Right": -22 };
+    const swing = { "Arm Left": -34, "Arm Right": 34, "Leg Left": 26, "Leg Right": -26 };
     for (const [name, limb] of this.limbs) {
       const amount = swing[name];
       if (amount === undefined) continue;
       limb.mesh.roll = limb.restRoll + amount * phase;
       // A little sway out to the side and a lift on each swing, so the walk
       // reads from behind the character as well as from the side.
-      limb.mesh.pitch = limb.restPitch + amount * 0.4 * phase;
-      limb.child.transform.position.y = limb.restY + amount * 0.0012 * phase;
+      limb.mesh.pitch = limb.restPitch + amount * 0.55 * phase;
+      limb.child.transform.position.y = limb.restY + amount * 0.0016 * phase;
     }
     // A shallow bob on every step, so the body has weight.
-    if (this.model) this.model.transform.position.y = this.modelHeight - Math.abs(phase) * 0.03;
+    if (this.model) this.model.transform.position.y = this.modelHeight - Math.abs(phase) * 0.045;
   }
 
   // Turn the modelled body to face `angle` (camera yaw degrees).

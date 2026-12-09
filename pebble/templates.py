@@ -437,8 +437,8 @@ class Player3D(Behaviour):
         if walking:
             self.stride += dt * 13.0
         phase = math.sin(self.stride) * self.swing
-        swing = {"Arm Left": -28.0, "Arm Right": 28.0,
-                 "Leg Left": 22.0, "Leg Right": -22.0}
+        swing = {"Arm Left": -34.0, "Arm Right": 34.0,
+                 "Leg Left": 26.0, "Leg Right": -26.0}
         for name, (child, mesh, rest_roll, rest_pitch, rest_y) in self.limbs.items():
             amount = swing.get(name)
             if amount is None:
@@ -446,11 +446,11 @@ class Player3D(Behaviour):
             mesh.roll = rest_roll + amount * phase
             # A little sway out to the side and a lift on each swing, so the
             # walk reads from behind the character as well as from the side.
-            mesh.pitch = rest_pitch + amount * 0.4 * phase
-            child.transform.position.y = rest_y + amount * 0.0012 * phase
+            mesh.pitch = rest_pitch + amount * 0.55 * phase
+            child.transform.position.y = rest_y + amount * 0.0016 * phase
         if self.model is not None:
             # A shallow bob on every step, so the body has weight.
-            self.model.transform.position.y = self.model_height - abs(phase) * 0.03
+            self.model.transform.position.y = self.model_height - abs(phase) * 0.045
 
     def update(self, dt):
         if self.body is None:
