@@ -17,6 +17,7 @@ export class Editor {
     this.elements = elements;
     this.onStatus = onStatus;
     this.selection = null;
+    this.expanded = new Set();
     this.playing = false;
     this.paused = false;
     this.runtime = this._makeRuntime(scene, false);
@@ -151,22 +152,87 @@ export class Editor {
     container.innerHTML = "";
     const source = this.runtime.running ? this.runtime.scene : this.scene;
     const currentId = this.selection ? this.selection.id : null;
+    // A selected child must never sit hidden inside a folded parent.
+    for (let node = this.selection ? this.selection.parent : null; node; node = node.parent) {
+      this.expanded.add(node.id);
+    }
 
-    const addRow = (object, depth) => {
+    const indent = 16;
+    const column = (level) => level * indent + 8;
+
+    // Each row sits in its own wrapper: the wrapper is indented by the depth,
+    // so the box inside it is a nested card, and the guide lines are drawn in
+    // the gutter the wrapper leaves on the left.
+    // `siblings[level]` is true when the object at that level has a row after
+    // it, which is what keeps a guide line running down the tree.
+    const addRow = (object, depth, siblings) => {
+      const hasChildren = object.children.length > 0;
+      const open = hasChildren && this.expanded.has(object.id);
+      const node = document.createElement("div");
+      node.className = "tree-node";
+      node.style.paddingLeft = `${depth * indent}px`;
+
+      const guide = (left, bottom) => {
+        const line = document.createElement("span");
+        line.className = "tree-guide";
+        line.style.left = `${left}px`;
+        line.style.bottom = bottom;
+        node.appendChild(line);
+      };
+      // Guides down the columns of ancestors that still have rows below them.
+      for (let level = 0; level < depth - 1; level += 1) {
+        if (siblings[level]) guide(column(level), "-3px");
+      }
+      if (depth > 0) {
+        // The parent's column, joined to this box by a short elbow.
+        guide(column(depth - 1), siblings[depth] ? "-3px" : "50%");
+        const elbow = document.createElement("span");
+        elbow.className = "tree-elbow";
+        elbow.style.left = `${column(depth - 1)}px`;
+        elbow.style.width = `${indent - 8}px`;
+        node.appendChild(elbow);
+      }
+
       const row = document.createElement("button");
       row.type = "button";
       row.className = `tree-row${object.id === currentId ? " selected" : ""}${object.active ? "" : " inactive"}`;
-      row.style.paddingLeft = `${10 + depth * 14}px`;
-      row.innerHTML = `<span class="dot" style="background:${object.active ? "#7bd88f" : "#4a5a70"}"></span><span class="tree-name"></span>`;
-      row.querySelector(".tree-name").textContent = object.name;
-      row.addEventListener("click", () => {
+      if (hasChildren) {
+        const arrow = document.createElement("span");
+        arrow.className = "tree-arrow";
+        arrow.textContent = open ? "\u25be" : "\u25b8";
+        row.appendChild(arrow);
+      }
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.style.background = object.active ? "#7bd88f" : "#4a5a70";
+      row.appendChild(dot);
+      const name = document.createElement("span");
+      name.className = "tree-name";
+      name.textContent = object.name;
+      row.appendChild(name);
+
+      row.addEventListener("click", (event) => {
         if (this.runtime.running) return;
+        if (event.target.closest(".tree-arrow")) {
+          if (open) this.expanded.delete(object.id);
+          else this.expanded.add(object.id);
+          this.rebuildHierarchy();
+          return;
+        }
         this.select(object);
       });
-      container.appendChild(row);
-      for (const child of object.children) addRow(child, depth + 1);
+      node.appendChild(row);
+      container.appendChild(node);
+
+      if (open) {
+        object.children.forEach((child, index) => {
+          addRow(child, depth + 1, siblings.concat([index < object.children.length - 1]));
+        });
+      }
     };
-    for (const object of source.objects) addRow(object, 0);
+    source.objects.forEach((object, index) => {
+      addRow(object, 0, [index < source.objects.length - 1]);
+    });
     this.updateStatus();
   }
 
